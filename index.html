@@ -101,6 +101,11 @@ details[open]>summary{margin-bottom:12px}
 .metodo p,.metodo li{max-width:85ch}
 .metodo code{font-family:var(--f-mono);font-size:.85rem;background:var(--bg);padding:1px 5px;border-radius:3px}
 @media (max-width:520px){.fgrid{grid-template-columns:1fr}}
+.tip{position:fixed;z-index:4000;max-width:340px;background:var(--ink);color:var(--bg);font:400 .82rem/1.4 var(--f-body);padding:8px 11px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
+[data-tip]>select,[data-tip]>input{cursor:help}
+.refs{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.refs b{font-family:var(--f-disp);text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
+.refs span{border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--panel)}
 @media print{.noprint,.appnav,header .upd{display:none!important}body{background:#fff;color:#000}.panel,.card{break-inside:avoid}}
 </style>
 </head>
@@ -121,6 +126,17 @@ details[open]>summary{margin-bottom:12px}
 <nav class="appnav noprint" id="appNav" aria-label="Secciones">
   <button type="button" data-view="calc">Cálculo</button><button type="button" data-view="convoy">Convoy</button><button type="button" data-view="flota">Flota</button><button type="button" data-view="guard">Guardados</button><button type="button" data-view="metodo">Método</button>
 </nav>
+
+<div class="refs" id="refs" aria-label="Normas y referencias de cálculo">
+  <b>Normas y referencias</b>
+  <span data-tip="DNV-ST-N001 «Marine operations and marine warranty» (antes GL Noble Denton 0030/ND). Base del remolque en mar: condiciones de diseño (viento, corriente, Hs), mantener velocidad cero y eficiencia del remolcador Te.">DNV-ST-N001</span>
+  <span data-tip="IMO MSC/Circ.884 «Guidelines for safe ocean towing» y DNV. MBL del cable de remolque de mar según el BP; pennants y bridas.">IMO MSC/Circ.884</span>
+  <span data-tip="Reglas de clasificación DNV para remolcadores: largo mínimo de referencia del cable de remolque, 1800 × BP / MBL.">Reglas DNV de remolcadores</span>
+  <span data-tip="Línea de fricción ITTC 1957 para la resistencia friccional del casco, y fórmula de Denny–Mumford para la superficie mojada.">ITTC-57 · Denny–Mumford</span>
+  <span data-tip="OCIMF: coeficientes de viento lateral y de corriente de través según la relación profundidad / calado (curvas tipo «Prediction of Wind and Current Loads on VLCCs» y «Mooring Equipment Guidelines»).">OCIMF</span>
+  <span data-tip="Práctica de maniobra portuaria (PIANC): margen dinámico de 20 a 25 % sobre las fuerzas estáticas por ráfagas, inercia e interacción.">PIANC</span>
+  <span data-tip="Valores con criterio práctico, no normativos: Cp por tipo de proa, factor por varios remolcadores (0,9), eficiencia en abarloado (0,85) y tensiones estimadas de cabos y trincas. Están marcados y se pueden editar.">Criterios prácticos (editables)</span>
+</div>
 
 <!-- ===================== CÁLCULO ===================== -->
 <main id="vCalc" class="stack">
@@ -176,7 +192,7 @@ details[open]>summary{margin-bottom:12px}
         <ul id="avisos" class="note" style="margin:0;padding-left:18px"></ul>
       </section>
       <div class="panel row noprint">
-        <label class="flbl" style="flex:1;min-width:200px">Nombre del cálculo<input type="text" id="calcNom" maxlength="120" placeholder="Ej.: Pontón Poseidon · Ramallo → Mar del Plata"></label>
+        <label class="flbl" style="flex:1;min-width:200px" data-tip="Nombre para guardar el cálculo y para el informe PDF. Ej.: Pontón Poseidon · Ramallo → Mar del Plata.">Nombre del cálculo<input type="text" id="calcNom" maxlength="120" placeholder="Ej.: Pontón Poseidon · Ramallo → Mar del Plata"></label>
         <button type="button" id="btnGuardar">Guardar</button>
         <button type="button" class="ghost" id="btnPdf">Informe PDF</button>
       </div>
@@ -212,15 +228,15 @@ details[open]>summary{margin-bottom:12px}
       <h3 id="tugFormTit">Agregar remolcador</h3>
       <input type="hidden" id="tId">
       <div class="fgrid">
-        <label class="w2">Nombre<input type="text" id="tNom" maxlength="80" required></label>
-        <label>Tipo<select id="tTipo"><option>ASD</option><option>Tractor (Voith)</option><option>Convencional</option><option>Otro</option></select></label>
-        <label>Bollard pull certificado <i>(t)</i><input type="number" id="tBp" min="1" step="0.1" required></label>
-        <label>Matrícula / IMO<input type="text" id="tMat" maxlength="40"></label>
-        <label>Eslora <i>(m)</i><input type="number" id="tEsl" min="0" step="0.1"></label>
-        <label>Fecha de la prueba<input type="date" id="tFecha"></label>
-        <label>Vence<input type="date" id="tVence"></label>
-        <label class="w2">Notas<input type="text" id="tNotas" maxlength="200"></label>
-        <label class="w2">Certificado de bollard pull <i>(PDF o imagen, hasta 15 MB)</i><input type="file" id="tCert" accept="application/pdf,image/*"></label>
+        <label data-tip="Nombre del remolcador como figura en sus papeles. Ej.: Ona Triunfo." class="w2">Nombre<input type="text" id="tNom" maxlength="80" required></label>
+        <label data-tip="Tipo de propulsión. Define la eficiencia en tiro de proa (ASD y tractor 0,9; convencional 0,5). Ej.: ASD.">Tipo<select id="tTipo"><option>ASD</option><option>Tractor (Voith)</option><option>Convencional</option><option>Otro</option></select></label>
+        <label data-tip="Tiro continuo a punto fijo del último certificado, en toneladas. Ej.: 45 t.">Bollard pull certificado <i>(t)</i><input type="number" id="tBp" min="1" step="0.1" required></label>
+        <label data-tip="Matrícula de PNA o número IMO, para identificarlo en el informe. Ej.: 02345.">Matrícula / IMO<input type="text" id="tMat" maxlength="40"></label>
+        <label data-tip="Eslora total del remolcador; se usa para dibujarlo a escala en el convoy. Ej.: 32 m.">Eslora <i>(m)</i><input type="number" id="tEsl" min="0" step="0.1"></label>
+        <label data-tip="Fecha del ensayo de bollard pull que figura en el certificado.">Fecha de la prueba<input type="date" id="tFecha"></label>
+        <label data-tip="Fecha de vencimiento del certificado. La herramienta avisa 60 días antes y cuando vence.">Vence<input type="date" id="tVence"></label>
+        <label data-tip="Cualquier dato útil: casa clasificadora, guinche, gancho, observaciones. Ej.: Guinche de remolque 60 t, BV." class="w2">Notas<input type="text" id="tNotas" maxlength="200"></label>
+        <label data-tip="Archivo del certificado (PDF o foto) para guardarlo junto al remolcador y descargarlo cuando haga falta. Hasta 15 MB." class="w2">Certificado de bollard pull <i>(PDF o imagen, hasta 15 MB)</i><input type="file" id="tCert" accept="application/pdf,image/*"></label>
       </div>
       <div class="hint" id="tCertAct"></div>
       <div class="row">
@@ -295,7 +311,7 @@ details[open]>summary{margin-bottom:12px}
 
 <script>
 "use strict";
-const APP_VERSION="1.0.0";
+const APP_VERSION="1.1.0";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const G=9.80665, RHO_AIR=1.225, KN=0.514444, NU=1.19e-6;
@@ -442,59 +458,60 @@ function calcular(modo,v){
 
 /* ============================ ENTRADAS ============================ */
 const F_REM=[
-  {k:"tipo",l:"Tipo de remolcado",t:"sel",w2:1,opts:()=>Object.entries(TIPOS).map(([k,o])=>[k,o.n])},
-  {k:"L",l:"Eslora en la flotación",u:"m",d:60,st:.1},
-  {k:"B",l:"Manga",u:"m",d:20,st:.1},
-  {k:"T",l:"Calado",u:"m",d:3,st:.05},
-  {k:"cb",l:"Coeficiente de bloque Cb",d:1,st:.01},
-  {k:"hF",l:"Altura expuesta de frente",u:"m",d:4,st:.1,tip:"Francobordo + carga o superestructura vista de proa (promedio)"},
-  {k:"hL",l:"Altura expuesta de costado",u:"m",d:4,st:.1,tip:"Promedio a lo largo de la eslora"},
-  {k:"hel",l:"Hélices del remolcado",t:"sel",opts:()=>[["no","No tiene"],["trab","Trabadas"],["libre","Girando libres"]],d:"no"},
-  {k:"nh",l:"Cantidad de hélices",d:1,st:1,show:v=>v.hel!=="no"},
-  {k:"D",l:"Diámetro de hélice",u:"m",d:4,st:.1,show:v=>v.hel!=="no"},
+  {k:"tipo",l:"Tipo de remolcado",t:"sel",w2:1,opts:()=>Object.entries(TIPOS).map(([k,o])=>[k,o.n]),tip:"Forma del casco. Carga coeficientes típicos (Cb, forma, viento, olas) que después podés ajustar. La proa es lo que más pesa: un pontón de proa recta tiene mucha más resistencia que una barcaza de proa lanzada. Ej.: pontón Poseidon de proa recta → «Pontón de proa y popa rectas»."},
+  {k:"L",l:"Eslora en la flotación",u:"m",d:60,st:.1,tip:"Largo del casco a la altura del agua. Si solo tenés la eslora total, usala (queda del lado seguro). Ej.: 58,96 m."},
+  {k:"B",l:"Manga",u:"m",d:20,st:.1,tip:"Ancho máximo del casco. Ej.: 14,78 m."},
+  {k:"T",l:"Calado",u:"m",d:3,st:.05,tip:"Profundidad del casco bajo el agua en la condición del remolque (media entre proa y popa). Ej.: 1,50 m."},
+  {k:"desp",l:"Desplazamiento (opcional)",u:"t",d:0,st:1,tip:"Peso total del remolcado con la carga. Si lo cargás, el Cb se calcula solo: Cb = Δ / (L × B × T × densidad). Dejalo en 0 para cargar el Cb a mano. Ej.: 1300 t."},
+  {k:"cb",l:"Coeficiente de bloque Cb",d:1,st:.01,tip:"Qué tan «lleno» es el casco: volumen sumergido / (L × B × T). Pontón ≈ 0,95 a 1; granelero ≈ 0,82; carga general ≈ 0,65. Si cargaste el desplazamiento, se calcula solo."},
+  {k:"hF",l:"Altura expuesta de frente",u:"m",d:4,st:.1,tip:"Altura promedio al viento vista de proa, desde el agua: puntal − calado + carga o superestructura. Ej.: 4,55 − 1,50 + 8,00 = 11,05 m."},
+  {k:"hL",l:"Altura expuesta de costado",u:"m",d:4,st:.1,tip:"Altura promedio al viento vista de costado, a lo largo de toda la eslora. Si la carga ocupa solo una parte, promediá. Ej.: carga de 8 m en la mitad de la eslora → 3,05 + 4,00 = 7,05 m."},
+  {k:"hel",l:"Hélices del remolcado",t:"sel",opts:()=>[["no","No tiene"],["trab","Trabadas"],["libre","Girando libres"]],d:"no",tip:"Un buque muerto con hélices suma resistencia. Trabadas frena más que girando libres. Ej.: pontón → «No tiene»."},
+  {k:"nh",l:"Cantidad de hélices",d:1,st:1,show:v=>v.hel!=="no",tip:"Número de hélices del remolcado. Ej.: 2."},
+  {k:"D",l:"Diámetro de hélice",u:"m",d:4,st:.1,show:v=>v.hel!=="no",tip:"Diámetro de cada hélice. Ej.: 4,2 m."},
 ];
 const F_COND={
   mar:[
-    {k:"preset",l:"Condición de diseño",t:"sel",w2:1,opts:()=>[...Object.entries(PRESETS_MAR).map(([k,o])=>[k,o.n]),["pers","Personalizada"]],d:"abierto"},
-    {k:"vw",l:"Viento sostenido",u:"kn",d:38.9,st:.1},
-    {k:"vc",l:"Corriente de proa",u:"kn",d:1.0,st:.1},
-    {k:"hs",l:"Altura significativa de ola Hs",u:"m",d:5,st:.1},
-    {k:"vt",l:"Velocidad de tránsito con calma",u:"kn",d:5,st:.1},
-    {k:"agua",l:"Agua",t:"sel",opts:()=>[["mar","De mar (1025)"],["salobre","Salobre (1012)"],["dulce","Dulce (1000)"]],d:"mar"},
-    {k:"marg",l:"Margen adicional",u:"%",d:0,st:1,tip:"El criterio de DNV ya es conservador; agregá margen si el caso lo pide"},
+    {k:"preset",l:"Condición de diseño",t:"sel",w2:1,opts:()=>[...Object.entries(PRESETS_MAR).map(([k,o])=>[k,o.n]),["pers","Personalizada"]],d:"abierto",tip:"Clima en el que el remolcador tiene que poder sostener el remolque sin avanzar (DNV-ST-N001). Mar abierto: 20 m/s, 0,5 m/s y Hs 5 m. Con ventana meteorológica corresponden valores menores."},
+    {k:"vw",l:"Viento sostenido",u:"kn",d:38.9,st:.1,tip:"Viento medio de diseño, de proa. 20 m/s = 38,9 kn (mar abierto según DNV). Ej.: 29 kn para un tramo costero con ventana."},
+    {k:"vc",l:"Corriente de proa",u:"kn",d:1.0,st:.1,tip:"Corriente en contra que hay que sostener. 0,5 m/s ≈ 1 kn (DNV). Ej.: 1,0 kn."},
+    {k:"hs",l:"Altura significativa de ola Hs",u:"m",d:5,st:.1,tip:"Promedio del tercio de olas más altas, la que dan los pronósticos. Mar abierto DNV: 5 m. Ej.: 2,5 m costero."},
+    {k:"vt",l:"Velocidad de tránsito con calma",u:"kn",d:5,st:.1,tip:"Velocidad en el agua que querés alcanzar con buen tiempo. Ej.: 5 kn."},
+    {k:"agua",l:"Agua",t:"sel",opts:()=>[["mar","De mar (1025)"],["salobre","Salobre (1012)"],["dulce","Dulce (1000)"]],d:"mar",tip:"Densidad del agua en kg/m³. Río de la Plata exterior: salobre; Paraná: dulce."},
+    {k:"marg",l:"Margen adicional",u:"%",d:0,st:1,tip:"Margen sobre la fuerza total. El criterio de DNV ya es conservador; agregá margen si el caso lo pide. Ej.: 10 %."},
   ],
   rio:[
-    {k:"vc",l:"Corriente del río",u:"kn",d:2,st:.1},
-    {k:"vs",l:"Velocidad aguas arriba sobre el fondo",u:"kn",d:4,st:.1},
-    {k:"vw",l:"Viento de proa",u:"kn",d:25,st:.1},
-    {k:"hs",l:"Altura de ola Hs",u:"m",d:.5,st:.1},
-    {k:"h",l:"Profundidad mínima del canal",u:"m",d:10,st:.1},
-    {k:"somera",l:"Corregir por poca profundidad",t:"chk",d:true},
-    {k:"agua",l:"Agua",t:"sel",opts:()=>[["dulce","Dulce (1000)"],["salobre","Salobre (1012)"],["mar","De mar (1025)"]],d:"dulce"},
-    {k:"marg",l:"Margen adicional",u:"%",d:15,st:1,tip:"Para gobierno en curvas y cruces de canal"},
+    {k:"vc",l:"Corriente del río",u:"kn",d:2,st:.1,tip:"Corriente en contra al remontar. Ej.: Paraná con creciente, 2 a 3 kn."},
+    {k:"vs",l:"Velocidad aguas arriba sobre el fondo",u:"kn",d:4,st:.1,tip:"Velocidad que querés hacer respecto de la costa, remontando. En el agua va a ser esta más la corriente. Ej.: 4 kn."},
+    {k:"vw",l:"Viento de proa",u:"kn",d:25,st:.1,tip:"Viento en contra de diseño. Ej.: 25 kn."},
+    {k:"hs",l:"Altura de ola Hs",u:"m",d:.5,st:.1,tip:"Ola en el río. Ej.: 0,5 m; en el Río de la Plata con sudeste, 1,5 m o más."},
+    {k:"h",l:"Profundidad mínima del canal",u:"m",d:10,st:.1,tip:"Profundidad más chica del tramo. Con poca agua bajo la quilla la resistencia sube. Ej.: 10 m (34 pies)."},
+    {k:"somera",l:"Corregir por poca profundidad",t:"chk",d:true,tip:"Aumenta la resistencia del casco según calado / profundidad: × (1 + (T/h)²)."},
+    {k:"agua",l:"Agua",t:"sel",opts:()=>[["dulce","Dulce (1000)"],["salobre","Salobre (1012)"],["mar","De mar (1025)"]],d:"dulce",tip:"Densidad del agua en kg/m³. Paraná: dulce."},
+    {k:"marg",l:"Margen adicional",u:"%",d:15,st:1,tip:"Margen por gobierno en curvas, cruces y pasos estrechos. Ej.: 15 %."},
   ],
   puerto:[
-    {k:"vw",l:"Viento (ráfaga de diseño)",u:"kn",d:30,st:1},
-    {k:"aw",l:"Ángulo del viento respecto a crujía",u:"°",d:90,st:5,tip:"90° = de través (peor caso)"},
-    {k:"vc",l:"Corriente",u:"kn",d:1,st:.1},
-    {k:"ac",l:"Ángulo de la corriente",u:"°",d:90,st:5},
-    {k:"h",l:"Profundidad en el muelle",u:"m",d:12,st:.1},
-    {k:"agua",l:"Agua",t:"sel",opts:()=>[["mar","De mar (1025)"],["salobre","Salobre (1012)"],["dulce","Dulce (1000)"]],d:"salobre"},
-    {k:"ntug",l:"Remolcadores en la maniobra",d:2,st:1},
-    {k:"proa",l:"Parte que toma el de proa",u:"%",d:55,st:1,show:v=>Math.round(v.ntug)===2,tip:"El centro de presión del viento suele quedar a proa del medio"},
-    {k:"eta",l:"Eficiencia del remolcador en la maniobra",d:.9,st:.05,tip:"0,9 ASD/tractor empujando; 0,75 convencional tirando"},
-    {k:"marg",l:"Margen dinámico",u:"%",d:25,st:1,tip:"PIANC: 20 a 25 % por ráfagas, inercia e interacción"},
-    {k:"fren",l:"Verificar frenado del buque",t:"chk",d:false,w2:1},
-    {k:"vb",l:"Velocidad a frenar",u:"kn",d:2,st:.1,show:v=>v.fren},
-    {k:"db",l:"Distancia para frenar",u:"m",d:150,st:5,show:v=>v.fren},
+    {k:"vw",l:"Viento (ráfaga de diseño)",u:"kn",d:30,st:1,tip:"Viento máximo con el que se hace la maniobra (ráfaga de 1 minuto). Ej.: 30 kn."},
+    {k:"aw",l:"Ángulo del viento respecto a crujía",u:"°",d:90,st:5,tip:"De dónde viene el viento respecto de la proa: 0° de proa, 90° de estribor (de través, el peor caso), 270° de babor. Ej.: 90°."},
+    {k:"vc",l:"Corriente",u:"kn",d:1,st:.1,tip:"Corriente en el muelle durante la maniobra. Ej.: 1 kn."},
+    {k:"ac",l:"Ángulo de la corriente",u:"°",d:90,st:5,tip:"De dónde viene la corriente respecto de la proa, como el viento. Ej.: 90° de través."},
+    {k:"h",l:"Profundidad en el muelle",u:"m",d:12,st:.1,tip:"Profundidad al pie del muelle. Con poca agua bajo la quilla la fuerza de la corriente de través crece mucho. Ej.: 12 m."},
+    {k:"agua",l:"Agua",t:"sel",opts:()=>[["mar","De mar (1025)"],["salobre","Salobre (1012)"],["dulce","Dulce (1000)"]],d:"salobre",tip:"Densidad del agua en kg/m³. Puerto de Buenos Aires: dulce o salobre; Bahía Blanca: de mar."},
+    {k:"ntug",l:"Remolcadores en la maniobra",d:2,st:1,tip:"Cantidad de remolcadores para repartir la fuerza. Ej.: 2 (proa y popa)."},
+    {k:"proa",l:"Parte que toma el de proa",u:"%",d:55,st:1,show:v=>Math.round(v.ntug)===2,tip:"Reparto entre proa y popa. El centro de presión del viento suele quedar a proa del medio. Ej.: 55 %."},
+    {k:"eta",l:"Eficiencia del remolcador en la maniobra",d:.9,st:.05,tip:"Qué parte de su BP entrega el remolcador en esta maniobra. Ej.: 0,9 ASD o tractor empujando; 0,75 convencional tirando."},
+    {k:"marg",l:"Margen dinámico",u:"%",d:25,st:1,tip:"Margen por ráfagas, inercia del buque e interacción con el muelle (PIANC: 20 a 25 %). Ej.: 25 %."},
+    {k:"fren",l:"Verificar frenado del buque",t:"chk",d:false,w2:1,tip:"Calcula también la fuerza para frenar el buque en una distancia dada."},
+    {k:"vb",l:"Velocidad a frenar",u:"kn",d:2,st:.1,show:v=>v.fren,tip:"Velocidad del buque al empezar a frenar. Ej.: 2 kn."},
+    {k:"db",l:"Distancia para frenar",u:"m",d:150,st:5,show:v=>v.fren,tip:"Distancia disponible para detenerlo. Ej.: 150 m."},
   ],
 };
 const F_COEF=[
-  {k:"k",l:"Factor de forma (1+k): k",d:.3,st:.01},
-  {k:"cp",l:"Coeficiente de forma Cp",d:1,st:.01},
-  {k:"cdF",l:"Cd viento de frente",d:1,st:.05},
-  {k:"cdL",l:"Cd viento de costado",d:1,st:.05},
-  {k:"r2",l:"Reflexión de olas R²",d:.7,st:.05},
+  {k:"k",l:"Factor de forma (1+k): k",d:.3,st:.01,tip:"Aumento de la fricción por la forma del casco (ITTC). Ej.: 0,15 buque fino; 0,3 barcaza o pontón."},
+  {k:"cp",l:"Coeficiente de forma Cp",d:1,st:.01,tip:"Resistencia de presión sobre la sección B × T. Es lo que más pesa en barcazas. Ej.: 1,0 pontón de proa recta; 0,35 proa lanzada; 0,01 a 0,03 buques."},
+  {k:"cdF",l:"Cd viento de frente",d:1,st:.05,tip:"Coeficiente de arrastre del viento sobre el área frontal. Ej.: 1,0 pontón con carga; 0,8 buque."},
+  {k:"cdL",l:"Cd viento de costado",d:1,st:.05,tip:"Coeficiente de arrastre del viento sobre el área lateral (OCIMF). Ej.: 0,9 buque; 1,0 pontón con carga."},
+  {k:"r2",l:"Reflexión de olas R²",d:.7,st:.05,tip:"Fracción de la ola que refleja el casco, para la deriva media. Ej.: 0,7 pontón de costados rectos; 0,4 buque fino."},
 ];
 const COEF_KEYS=["cb","k","cp","cdF","cdL","r2"];
 
@@ -507,9 +524,12 @@ function vModo(){const v=Object.assign({},S.v,S.v["_"+S.modo]||{});v.rho=AGUA[v.
 function setV(k,val){const shared=["agua","marg","vw","vc","hs","h"];if(shared.includes(k)){S.v["_"+S.modo]=S.v["_"+S.modo]||{};S.v["_"+S.modo][k]=val;}else S.v[k]=val;}
 function modeDefaults(){for(const m of Object.keys(F_COND)){S.v["_"+m]=S.v["_"+m]||{};for(const f of F_COND[m])if(["agua","marg","vw","vc","hs","h"].includes(f.k)&&!(f.k in S.v["_"+m]))S.v["_"+m][f.k]=f.d;}}
 
+function aplicarDesp(){const v=vModo();if(!(v.desp>0&&v.L>0&&v.B>0&&v.T>0))return;
+  S.v.cb=+Math.min(1.05,Math.max(.3,v.desp/(v.L*v.B*v.T*v.rho/1000))).toFixed(3);
+  const el=document.querySelector('[data-k="cb"]');if(el&&el!==document.activeElement)el.value=S.v.cb;}
 function campo(f,v){
   if(f.show&&!f.show(v))return "";
-  const val=v[f.k], cls=f.w2?' class="w2"':"", tip=f.tip?` title="${esc(f.tip)}"`:"";
+  const val=v[f.k], cls=f.w2?' class="w2"':"", tip=f.tip?` data-tip="${esc(f.tip)}"`:"";
   if(f.t==="sel")return `<label${cls}${tip}>${esc(f.l)}<select data-k="${f.k}">${f.opts().map(([k,n])=>`<option value="${esc(k)}"${k===val?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
   if(f.t==="chk")return `<label class="w2" style="display:flex;gap:8px;align-items:center"${tip}><input type="checkbox" data-k="${f.k}"${val?" checked":""} style="width:auto"> ${esc(f.l)}</label>`;
   return `<label${cls}${tip}>${esc(f.l)}${f.u?` <i>(${esc(f.u)})</i>`:""}<input type="number" data-k="${f.k}" step="${f.st||"any"}" value="${val==null?"":val}"></label>`;
@@ -525,7 +545,7 @@ function pintarTe(){
   $("teBox").innerHTML=S.modo==="puerto"?`<p class="note">En puerto se usa la eficiencia de la maniobra (en «Condiciones de diseño»), no la tabla por altura de ola.</p>`:
   `<div class="lbl">Eficiencia Te (% del BP certificado) por BP y Hs</div>
   <div class="tbl"><table class="tetbl"><thead><tr><th>Hs \\ BP (t)</th>${TE_BP.map(b=>`<th>${b}</th>`).join("")}</tr></thead><tbody>
-  ${TE_HS.map((h,i)=>`<tr><td>${h} m</td>${TE_BP.map((b,j)=>`<td><input type="number" data-te="${i},${j}" value="${+TE[i][j].toFixed(1)}" step="1" min="1" max="100"></td>`).join("")}</tr>`).join("")}
+  ${TE_HS.map((h,i)=>`<tr><td>${h} m</td>${TE_BP.map((b,j)=>`<td data-tip="Eficiencia del remolcador de ${b} t con olas de Hs ${h} m, en % de su BP certificado. Ej.: 80 en calma."><input type="number" data-te="${i},${j}" value="${+TE[i][j].toFixed(1)}" step="1" min="1" max="100"></td>`).join("")}</tr>`).join("")}
   </tbody></table></div>
   <div class="row"><button type="button" class="ghost small" id="teReset">Volver a los valores por defecto</button><span class="hint">Se interpola entre columnas y filas. Valores aproximados a GL Noble Denton 0030/ND: verificalos con DNV-ST-N001.</span></div>`;
 }
@@ -555,7 +575,7 @@ function combos(r){
 function pintarResultado(){
   const v=vModo(); const r=calcular(S.modo,v); ULT={modo:S.modo,v:JSON.parse(JSON.stringify(S.v)),r};
   const g=geo(v);
-  $("remCalc").textContent=`Área frontal ${fmt(g.AF,0)} m² · lateral ${fmt(g.AL,0)} m² · sup. mojada ${fmt(g.S,0)} m² · desplazamiento ≈ ${fmt(g.disp,0)} t`;
+  $("remCalc").textContent=(v.desp>0?`Cb ${fmt(v.cb,3)} calculado con el desplazamiento · `:"")+`Área frontal ${fmt(g.AF,0)} m² · lateral ${fmt(g.AL,0)} m² · sup. mojada ${fmt(g.S,0)} m² · desplazamiento ≈ ${fmt(g.disp,0)} t`;
   if(r.err){$("verd").className="verdict stop";$("verd").innerHTML=`<b class="big" style="font-size:1.4rem">Faltan datos</b><span>${esc(r.err)}</span>`;$("casos").innerHTML="";$("tblF").innerHTML="";$("flotaChk").innerHTML="";$("avisosBox").hidden=true;for(const g of ["gBar","gPolar","gVel"])$(g).innerHTML="";return;}
   const bp=r.bpReq, inf=!isFinite(bp);
   const sub=S.modo==="puerto"?`Suma de BP de los remolcadores · caso dominante: ${esc(r.caso.tit)}`:`Un remolcador · caso dominante: ${esc(r.caso.tit)} (Te ${fmt(te(bp,r.caso.hs)*100,0)} %)`;
@@ -709,6 +729,7 @@ function onInput(e){
   setV(k,val);
   let rep=false;
   if(k==="tipo"){Object.assign(S.v,coefTipo(val));rep=true;}
+  if(["desp","L","B","T","agua","tipo"].includes(k))aplicarDesp();
   if(k==="preset"&&PRESETS_MAR[val]){const p=PRESETS_MAR[val];S.v._mar=Object.assign(S.v._mar||{},{vw:p.vw,vc:p.vc,hs:p.hs});rep=true;}
   if(S.modo==="mar"&&["vw","vc","hs"].includes(k)&&S.v.preset!=="pers"){S.v.preset="pers";const s=document.querySelector('[data-k="preset"]');if(s)s.value="pers";}
   if(["hel","fren","ntug"].includes(k))rep=true;
@@ -716,7 +737,7 @@ function onInput(e){
 }
 for(const id of ["fRem","fCond","fCoef","teBox"]){$(id).addEventListener("input",onInput);$(id).addEventListener("change",e=>{if(["SELECT"].includes(e.target.tagName)||e.target.type==="checkbox"||e.target.dataset.k==="ntug")onInput(e);});}
 $("teBox").addEventListener("click",e=>{if(e.target.id==="teReset"){TE=teDef();Almacen.guardarConfig("te",TE).catch(()=>{});pintarTe();pintarResultado();}});
-$("coefReset").addEventListener("click",()=>{Object.assign(S.v,coefTipo(S.v.tipo));recalcular(true);});
+$("coefReset").addEventListener("click",()=>{Object.assign(S.v,coefTipo(S.v.tipo));aplicarDesp();recalcular(true);});
 $("modoSeg").addEventListener("click",e=>{const m=e.target.dataset.modo;if(!m)return;S.modo=m;pintarModo();recalcular(true);});
 function pintarModo(){for(const b of $("modoSeg").children)b.setAttribute("aria-pressed",String(b.dataset.modo===S.modo));$("modoHint").textContent=MODOS[S.modo].hint;}
 $("calcNom").addEventListener("input",()=>recalcular(false));
@@ -982,16 +1003,16 @@ function vecLayout(v,ev,P){
 /* ---- pantalla del convoy ---- */
 const CV_MAN_TOW=["guinche","gancho","proa","abarloado","empuje"], CV_MAN_PTO=["auto","proa","gancho","empuje"];
 function cvCampos(){
-  const c=S.cv, tow=S.modo!=="puerto", f=(k,l,inp)=>`<label>${esc(l)}${inp}</label>`;
+  const c=S.cv, tow=S.modo!=="puerto", f=(k,l,inp,tip)=>`<label data-tip="${esc(tip||"")}">${esc(l)}${inp}</label>`;
   const sel=(k,opts,val)=>`<select data-cv-k="${k}">${opts.map(([a,b])=>`<option value="${esc(a)}"${a===val?" selected":""}>${esc(b)}</option>`).join("")}</select>`;
   const num=(k,val,st,mn)=>`<input type="number" data-cv-k="${k}" value="${val}" step="${st}" min="${mn}">`;
-  let h=f("m","Maniobra",sel("maniobra",(tow?CV_MAN_TOW:CV_MAN_PTO).map(m=>[m,m==="auto"?"Según el lado del muelle":FORMAS[m].n]),c.maniobra||(tow?"guinche":"auto")));
-  h+=f("n","Cantidad de remolcadores",num("n",c.n,1,1));
-  if(tow)h+=f("a","Disposición",sel("arreglo",[["paralelo","En paralelo (abanico)"],["cola","Con remolcador de cola"]],c.arreglo));
-  else h+=f("l","Muelle",sel("lado",[["ninguno","Sin muelle (fondeo, boya)"],["babor","Muelle a babor"],["estribor","Muelle a estribor"]],c.lado));
-  if(S.modo==="mar")h+=f("p","Profundidad mínima de la ruta (m)",num("prof",c.prof,1,1));
-  if(tow)h+=f("k","Factor por varios remolcadores",num("kMulti",c.kMulti,.05,.5));
-  h+=f("r",S.modo==="mar"?"Factor MBL de cabos (no cable de mar)":"Factor de seguridad de líneas (MBL / carga)",num("fRP",c.fRP,.1,1));
+  let h=f("m","Maniobra",sel("maniobra",(tow?CV_MAN_TOW:CV_MAN_PTO).map(m=>[m,m==="auto"?"Según el lado del muelle":FORMAS[m].n]),c.maniobra||(tow?"guinche":"auto")),"Cómo trabajan los remolcadores. Tiro de popa con guinche: remolque de mar con cable largo. Con gancho: río y puerto con cabo corto. Tiro de proa: el cabo sale de la proa del remolcador (ASD). Abarloado: al costado. Empuje: empujando. Ej.: guinche para Ramallo → Mar del Plata.");
+  h+=f("n","Cantidad de remolcadores",num("n",c.n,1,1),"Cuántos remolcadores trabajan. Al cambiarlo, la configuración pasa a manual. Ej.: 2.");
+  if(tow)h+=f("a","Disposición",sel("arreglo",[["paralelo","En paralelo (abanico)"],["cola","Con remolcador de cola"]],c.arreglo),"En paralelo: todos tiran adelante, abiertos en abanico. Con remolcador de cola: el último va atado a la popa para gobernar y frenar, y no suma tiro.");
+  else h+=f("l","Muelle",sel("lado",[["ninguno","Sin muelle (fondeo, boya)"],["babor","Muelle a babor"],["estribor","Muelle a estribor"]],c.lado),"De qué lado queda el muelle. Define si los remolcadores tiran desde afuera o tienen que empujar. Ej.: muelle a babor.");
+  if(S.modo==="mar")h+=f("p","Profundidad mínima de la ruta (m)",num("prof",c.prof,1,1),"Profundidad más chica del recorrido, para verificar que la catenaria del cable no toque fondo. Ej.: 20 m en el canal de acceso.");
+  if(tow)h+=f("k","Factor por varios remolcadores",num("kMulti",c.kMulti,.05,.5),"Pérdida por interacción cuando tiran varios del mismo remolcado (estelas y ángulos). Criterio práctico, editable. Ej.: 0,9.");
+  h+=f("r",S.modo==="mar"?"Factor MBL de cabos (no cable de mar)":"Factor de seguridad de líneas (MBL / carga)",num("fRP",c.fRP,.1,1),"Cuántas veces la carga tiene que aguantar el MBL de las líneas que no son el cable de remolque de mar (cabos, brida en río, springs, trincas). Ej.: 2,5.");
   $("cvCfg").innerHTML=h;
 }
 function pintarConvoy(opt={}){
@@ -1010,20 +1031,20 @@ function pintarConvoy(opt={}){
   const fOpts=t=>`<option value="">Genérico</option>`+FLOTA.map(x=>`<option value="${esc(x.id)}"${x.id===t.flota?" selected":""}>${esc(x.nombre)} · ${fmt(x.bp,0)} t</option>`).join("");
   const forms=tow?CV_MAN_TOW.concat("cola"):["proa","gancho","empuje"];
   $("cvTugs").innerHTML=`<table><thead><tr><th>Posición</th><th style="text-align:left">Remolcador</th><th>BP cert.</th><th style="text-align:left">Forma de trabajo</th><th>Ángulo</th><th>Aporte</th><th>Necesita</th><th>Tensión</th><th style="text-align:left">Estado</th></tr></thead><tbody>${ev.tugs.map((x,i)=>{const t=x.t,g=x.g;
-    return `<tr data-i="${i}"><td class="txt"><b>${esc(t.slot)}</b></td><td class="txt"><select data-tg="flota">${fOpts(t)}</select></td>
-    <td>${t.flota?fmt(g.I.bp,1)+" t":`<input type="number" data-tg="bpGen" value="${t.bpGen||0}" step="0.5" min="0" style="width:6em">`}</td>
-    <td class="txt"><select data-tg="forma">${forms.map(f=>`<option value="${f}"${f===t.forma?" selected":""}>${esc(FORMAS[f].c)}</option>`).join("")}</select></td>
+    return `<tr data-i="${i}"><td class="txt"><b>${esc(t.slot)}</b></td><td class="txt" data-tip="Remolcador de la flota para esta posición, o Genérico para cargar un BP a mano."><select data-tg="flota">${fOpts(t)}</select></td>
+    <td>${t.flota?fmt(g.I.bp,1)+" t":`<input type="number" data-tip="BP del remolcador genérico, en t. Ej.: 40." data-tg="bpGen" value="${t.bpGen||0}" step="0.5" min="0" style="width:6em">`}</td>
+    <td class="txt" data-tip="Forma de trabajo de este remolcador: guinche, gancho, proa, abarloado, empuje o cola. Cambia su eficiencia y su posición en el dibujo."><select data-tg="forma">${forms.map(f=>`<option value="${f}"${f===t.forma?" selected":""}>${esc(FORMAS[f].c)}</option>`).join("")}</select></td>
     <td>${fmt(x.ang,0)}°</td><td>${fmt(x.aporte,1)} t</td><td>${fmt(x.need,1)} t</td><td>${isFinite(x.tens)?fmt(x.tens,1)+" t":"—"}</td>
     <td class="txt">${t.forma==="cola"?'<span class="chip na">Gobierno</span>':tow?(x.aporte>0?'<span class="chip go">Tira</span>':'<span class="chip stop">No aporta</span>'):(x.ok?'<span class="chip go">Alcanza</span>':'<span class="chip stop">'+(isFinite(x.tens)?"No alcanza":"Mal orientado")+'</span>')}${(()=>{const vg=g.I.f&&vigencia(g.I.f);return vg==="stop"?' <span class="chip stop">Cert. vencido</span>':""})()}</td></tr>`;}).join("")}</tbody></table>
     <p class="note" style="margin-top:6px">${tow?"Aporte: BP × eficiencia Te con las olas del peor caso × forma de trabajo × coseno del ángulo de la línea"+(ev.km<1?` × ${fmt(ev.km,2)} por varios remolcadores`:"")+". Necesita: la parte de la fuerza total que le toca en el caso que manda.":"Aporte: BP × forma de trabajo × coseno del ángulo entre la línea (o el empuje) y la dirección en que hay que llevar el buque. Necesita: su parte de la fuerza de través con margen."} Forma de trabajo: proa 0,9 (convencional 0,5), abarloado 0,85.</p>`;
   // líneas
   $("cvLin").innerHTML=ev.lineas.length?`<table><thead><tr><th>Línea</th><th style="text-align:left">Material</th><th>Largo (m)</th><th>Peso sum. (kg/m)</th><th>Tensión</th><th>MBL requerido</th><th>MBL (t)</th><th style="text-align:left">Estado</th></tr></thead><tbody>${ev.lineas.map((l,j)=>{const ed=l.k==="cable"&&l.t.forma==="guinche"||l.k==="pennant";
     return `<tr data-j="${j}"><td class="txt">${esc(l.nom)}${l.est?' <span class="muted">(estimada)</span>':""}</td>
-    <td class="txt"><select data-ln="material"><option value="acero"${l.pr.material==="acero"?" selected":""}>Cable de acero</option><option value="sintetico"${l.pr.material==="sintetico"?" selected":""}>Sintético</option></select></td>
-    <td>${ed?`<input type="number" data-ln="largo" value="${l.pr.largo}" step="5" min="1" style="width:6em">`:fmt(l.largo,0)}</td>
-    <td>${l.cat?`<input type="number" data-ln="peso" value="${l.pr.peso}" step="0.5" min="0" style="width:5em">`:"—"}</td>
+    <td class="txt" data-tip="Cable de acero o cabo sintético. En pennant y brida de mar, el sintético pide más MBL (DNV)."><select data-ln="material"><option value="acero"${l.pr.material==="acero"?" selected":""}>Cable de acero</option><option value="sintetico"${l.pr.material==="sintetico"?" selected":""}>Sintético</option></select></td>
+    <td>${ed?`<input type="number" data-tip="Largo de la línea en metros. Ej.: cable de remolque 600 m; pennant 30 m." data-ln="largo" value="${l.pr.largo}" step="5" min="1" style="width:6em">`:fmt(l.largo,0)}</td>
+    <td>${l.cat?`<input type="number" data-tip="Peso por metro del cable sumergido en agua, para la catenaria. Ej.: cable de acero de 52 mm ≈ 9,5 kg/m." data-ln="peso" value="${l.pr.peso}" step="0.5" min="0" style="width:5em">`:"—"}</td>
     <td>${isFinite(l.tens)?fmt(l.tens,1)+" t":"—"}</td><td>${isFinite(l.req)?fmt(l.req,1)+" t":"—"}</td>
-    <td><input type="number" data-ln="mbl" value="${l.pr.mbl||""}" step="1" min="0" placeholder="—" style="width:6em"></td>
+    <td data-tip="Carga de rotura mínima (MBL) del certificado de la línea, en t. Ej.: 180 t."><input type="number" data-ln="mbl" value="${l.pr.mbl||""}" step="1" min="0" placeholder="—" style="width:6em"></td>
     <td class="txt"><span class="chip ${l.st}">${l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"}</span></td></tr>`;}).join("")}</tbody></table>
     <p class="note" style="margin-top:6px">${S.modo==="mar"?"Cable de remolque de mar: MBL ≥ 3 × BP hasta 40 t, (3,8 − BP/50) × BP de 40 a 90 t y 2 × BP por encima (DNV / IMO MSC/Circ.884). Pennant y brida de acero: igual que el cable; de fibra: 2,3 × MBL del cable si el BP es menor a 50 t, 1,5 × si es mayor. ":""}Demás líneas: factor ${fmt(S.cv.fRP,1)} sobre el BP del remolcador o sobre la tensión estimada.</p>`:`<p class="note">Esta configuración no usa líneas.</p>`;
   // catenaria
@@ -1075,6 +1096,17 @@ window.addEventListener("pointermove",e=>{if(!DRAG)return;const p=new DOMPoint(e
   else if(t.forma==="empuje"){if(S.modo==="puerto"){t.x=Math.max(-v.L/2,Math.min(v.L/2,m.x));t.y=m.y>=0?1:-1;}else t.y=Math.max(-v.B/2,Math.min(v.B/2,m.y));}
   cancelAnimationFrame(dragRaf);dragRaf=requestAnimationFrame(()=>pintarConvoy({keep:true,soloDibujo:true,vb:DRAG&&DRAG.vb}));});
 window.addEventListener("pointerup",()=>{if(!DRAG)return;const mv=DRAG.moved;DRAG=null;if(mv){pintarConvoy({keep:true});cvCambio();}});
+
+/* ============================ AYUDAS AL PASAR EL MOUSE ============================ */
+(()=>{let tipEl=null,cur=null;
+  const show=el=>{const t=el.getAttribute("data-tip");if(!t){hide();return;}if(!tipEl){tipEl=document.createElement("div");tipEl.className="tip";tipEl.setAttribute("role","tooltip");document.body.appendChild(tipEl);}
+    cur=el;tipEl.textContent=t;tipEl.hidden=false;const r=el.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight;
+    let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);tipEl.style.left=x+"px";tipEl.style.top=y+"px";};
+  const hide=()=>{cur=null;if(tipEl)tipEl.hidden=true;};
+  document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el!==cur){if(el)show(el);else hide();}});
+  document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el)show(el);else hide();});
+  document.addEventListener("focusout",hide);window.addEventListener("scroll",hide,{passive:true});
+})();
 
 /* ============================ NAVEGACIÓN ============================ */
 const VISTAS={calc:"vCalc",convoy:"vConvoy",flota:"vFlota",guard:"vGuard",metodo:"vMetodo"};
@@ -1218,7 +1250,7 @@ async function informePdf(){
       doc.setFontSize(8.5);doc.text(doc.splitTextToSize(pdfT(`${l.nom}: largo ${fmt(l.pr.largo,0)} m, mínimo DNV ${fmt(1800*bp/mbl,0)} m. ${cc?`Flecha ${fmt(cc.flecha,1)} m con ${fmt(Hc,1)} t y ${fmt(cd.flecha,1)} m con ${fmt(l.tens,1)} t; profundidad mínima ${fmt(pr,0)} m (${cc.flecha<pr*.8?"no toca fondo":"riesgo de tocar fondo"}).`:""}`),186),12,y);y+=8;}
     if(ev.msgs.length){doc.setFontSize(8);doc.setTextColor(90);doc.text(doc.splitTextToSize(pdfT(ev.msgs.join(" ")),186),12,y);doc.setTextColor(0);y+=12;}
     if(y>270){doc.addPage();y=16;}
-    const notas=[...r.avisos,"Estimación para planificación: resistencias de viento, casco (ITTC-57 + forma), hélices y deriva de olas; eficiencia Te por BP y Hs según tabla configurada (aprox. GL Noble Denton 0030/ND). No reemplaza el cálculo aprobado por la sociedad de clasificación o el surveyor de garantía."];
+    const notas=[...r.avisos,"Normas y referencias: DNV-ST-N001 (ex GL Noble Denton 0030/ND) para remolque en mar y eficiencia Te; IMO MSC/Circ.884 y reglas DNV de remolcadores para cable, pennant, brida y largo mínimo; ITTC-57 y Denny-Mumford para la resistencia del casco; OCIMF para viento lateral y corriente de través; PIANC para el margen dinámico en puerto. Cp por tipo de proa, factor por varios remolcadores, eficiencia en abarloado y tensiones de cabos y trincas son criterios prácticos editables.","Estimación para planificación. No reemplaza el cálculo aprobado por la sociedad de clasificación o el surveyor de garantía."];
     if(y>260){doc.addPage();y=16;}
     doc.setFontSize(8);doc.setTextColor(90);doc.text(doc.splitTextToSize(pdfT(notas.join(" ")),186),12,y);
     doc.save(`BP-cal ${nom.replace(/[^\w\sáéíóúñÁÉÍÓÚÑ.-]/g,"").slice(0,60)}.pdf`);

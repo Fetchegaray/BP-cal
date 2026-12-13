@@ -11,6 +11,14 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [1.1.0] · 2026-12-13
+### Agregado
+- **Normas y referencias** a la vista en todas las pestañas: DNV-ST-N001, IMO MSC/Circ.884, reglas DNV de remolcadores, ITTC-57 y Denny–Mumford, OCIMF y PIANC. Al pasar el mouse sobre cada una se ve qué parte del cálculo o del gráfico sale de ella. Los criterios prácticos no normativos están marcados aparte. El informe PDF también lista las referencias.
+- **Ayuda al pasar el mouse** (o al entrar al campo con el teclado o el dedo) en todos los datos a cargar: cálculo, coeficientes, tabla Te, flota, convoy, remolcadores y líneas. Cada ayuda dice qué es el dato y trae un ejemplo.
+- **Desplazamiento (opcional)** del remolcado: si se carga, el Cb se calcula solo (Δ / (L × B × T × densidad)).
+### Cambiado
+- La ayuda de «Altura expuesta de frente» explica cómo armarla: puntal − calado + altura de carga.
+
 ## [1.0.0] · 2026-12-13
 ### Agregado
 - **Cálculo del bollard pull mínimo** para tres maniobras:
@@ -42,4 +50,5 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 | Versión | Commit |
 |---|---|
+| 1.1.0 | (se completa al publicar) |
 | 1.0.0 | 89f9c3d |

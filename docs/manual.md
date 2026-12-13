@@ -5,6 +5,10 @@ BP-cal estima el **bollard pull (BP) mínimo** que necesita un remolcador, o un 
 
 Es una herramienta de planificación. No reemplaza el cálculo aprobado por la sociedad de clasificación o el surveyor de garantía.
 
+## Ayudas y referencias
+- Al pasar el mouse sobre cualquier dato a cargar (o al tocarlo en el celular) aparece qué es y un ejemplo.
+- Debajo de las pestañas está la franja **Normas y referencias**: DNV-ST-N001, IMO MSC/Circ.884, reglas DNV de remolcadores, ITTC-57 y Denny–Mumford, OCIMF y PIANC. Al pasar el mouse sobre cada una se ve qué parte del cálculo sale de ella. Los criterios prácticos que no son de norma están marcados aparte y se pueden editar.
+
 ## Pestañas
 - **Cálculo:** datos del remolcado, condiciones de diseño y coeficientes. El resultado se actualiza solo. Muestra el BP mínimo, los casos verificados, la tabla de fuerzas, los gráficos y qué remolcadores de la flota alcanzan. Desde acá se guarda el cálculo y se arma el informe PDF.
 - **Convoy:** dibujo a escala en planta. Con «Propuesta automática», la herramienta elige maniobra, cantidad de remolcadores y cuáles de la flota usar. Con «Manual» elegís todo vos. Los remolcadores y los puntos de amarre (círculos naranja) se pueden arrastrar; al mover algo, la configuración pasa a manual. «Rehacer propuesta» vuelve a la automática.
@@ -14,8 +18,9 @@ Es una herramienta de planificación. No reemplaza el cálculo aprobado por la s
 
 ## Datos del remolcado
 - **Tipo:** buque de formas finas, buque de formas llenas, barcaza con proa lanzada o pontón de proa y popa rectas. El tipo carga coeficientes típicos (Cb, factor de forma, Cp, Cd de viento, reflexión de olas), que se pueden cambiar en «Coeficientes y eficiencia».
-- **Eslora, manga y calado:** en la flotación.
-- **Alturas expuestas:** de frente (francobordo más carga o superestructura vista de proa) y de costado (promedio a lo largo de la eslora). Con ellas salen las áreas al viento.
+- **Eslora, manga y calado:** en la flotación. Si solo tenés la eslora total, usala: queda del lado seguro.
+- **Desplazamiento (opcional):** si lo cargás, el Cb se calcula solo como Δ / (L × B × T × densidad).
+- **Alturas expuestas:** de frente (puntal − calado + carga o superestructura, vista de proa) y de costado (promedio a lo largo de la eslora). Con ellas salen las áreas al viento. Ej.: 4,55 − 1,50 + 8,00 = 11,05 m.
 - **Hélices:** si el remolcado tiene hélices, trabadas o girando libres, suman resistencia.
 
 ## Cómo calcula
