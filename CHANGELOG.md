@@ -1,0 +1,45 @@
+# Registro de cambios · BP-cal
+
+Cada versión indica qué cambió en la **app** y, cuando corresponda, en la **base de datos** (SQL de Supabase) y en el **servidor**.
+
+**Numeración `MAYOR.MENOR.CORRECCIÓN`:**
+- **MAYOR:** cambia la forma de trabajar o hay que migrar datos.
+- **MENOR:** funciones nuevas.
+- **CORRECCIÓN:** arreglos y ajustes chicos.
+
+El commit de cada versión figura al final, en «Commits de cada versión».
+
+---
+
+## [1.0.0] · 2026-12-13
+### Agregado
+- **Cálculo del bollard pull mínimo** para tres maniobras:
+  - **Remolque en mar:** criterio DNV-ST-N001, con condiciones de diseño predefinidas (mar abierto, costero con ventana, restringido) o personalizadas. Caso A: sostener a velocidad cero con viento, corriente y olas. Caso B: tránsito con calma.
+  - **Remolque en río:** remontar a una velocidad sobre el fondo contra corriente y viento, y sostener posición, con corrección por poca profundidad.
+  - **Maniobra en puerto:** viento y corriente de través con ángulo, Cd de corriente según profundidad/calado, margen dinámico, eficiencia de la maniobra, reparto proa/popa y verificación de frenado.
+- **Resistencias:** viento, casco (ITTC-57 y forma), hélices trabadas o libres y deriva media de olas. Hay coeficientes por tipo de remolcado (buque fino, buque lleno, barcaza, pontón), editables.
+- **Eficiencia Te** por BP y altura de ola, con tabla editable (valores por defecto aproximados a GL Noble Denton 0030/ND).
+- **Gráficos:** fuerzas por componente, polar por ángulo y BP según la velocidad de remolque (o según el viento en puerto), con la flota marcada.
+- **Convoy:**
+  - Dibujo a escala en planta con vectores de fuerza.
+  - Propuesta automática, o configuración manual arrastrando remolcadores y puntos de amarre.
+  - Maniobras: abarloado (acoderado), empuje, tiro de proa, tiro de popa con gancho, tiro de popa con guinche y remolcador de cola, de 1 a 8 remolcadores, en paralelo o con remolcador de cola. En puerto, lado del muelle.
+- **Líneas:**
+  - Tensión por línea y MBL requerido: DNV / IMO MSC/Circ.884 en mar, con pennant y brida de fibra; factor editable en río y puerto.
+  - Largo mínimo del cable de remolque y catenaria contra la profundidad mínima.
+- **Flota:** alta de remolcadores con BP certificado, fechas de prueba y vencimiento, y certificado adjunto (PDF o imagen) para ver y descargar. Verificación de qué remolcadores o combinaciones alcanzan.
+- **Guardados:** cálculos con su convoy, y respaldo completo (flota, certificados, cálculos y tabla Te) en un archivo para pasar a otra PC.
+- **Informe PDF** con datos, fuerzas por caso, flota, gráficos y convoy.
+- **Método:** explicación de las fórmulas, los criterios y el alcance.
+### Base de datos
+- Sin base: todo se guarda en el navegador (IndexedDB). El borrador `supabase/borrador_bpcal.sql` queda listo para cuando se pase a Supabase; no se ejecuta todavía.
+### Servidor
+- Sin cambios. Bibliotecas externas: jsPDF y jsPDF-AutoTable desde cdnjs, y fuentes de Google. Al migrar al VPS hay que sumarlas a `VENDOR` y a la CSP.
+
+---
+
+## Commits de cada versión
+
+| Versión | Commit |
+|---|---|
+| 1.0.0 | (se completa al publicar) |

@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BP-cal · Bollard pull requerido</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* BP-cal: misma consola visual que Previsión meteorológica v2 (colores, tipografías, paneles, veredicto) */
+:root{
+  --bg:#eef2f4; --panel:#ffffff; --ink:#0f2230; --muted:#5a6b78; --line:#d3dce2;
+  --accent:#e2561f; --wave:#1f6f9f; --silt:#9a6a2c;
+  --go:#2f8f4e; --go-bg:#dcf0e2; --warn:#c98a0b; --warn-bg:#fbefd2; --stop:#c23b2e; --stop-bg:#f8dcd8;
+  --f-disp:"Barlow Condensed","Arial Narrow",sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1820; --panel:#11232e; --ink:#e3ecf1; --muted:#8ea2b0; --line:#22394a;
+  --accent:#ff7a45; --wave:#5db3e6; --silt:#d6a660;
+  --go:#5cc47e; --go-bg:#173826; --warn:#e7b443; --warn-bg:#3b2f12; --stop:#f07062; --stop-bg:#45201c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1820; --panel:#11232e; --ink:#e3ecf1; --muted:#8ea2b0; --line:#22394a;
+  --accent:#ff7a45; --wave:#5db3e6; --silt:#d6a660;
+  --go:#5cc47e; --go-bg:#173826; --warn:#e7b443; --warn-bg:#3b2f12; --stop:#f07062; --stop-bg:#45201c; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2,h3{font-family:var(--f-disp);font-weight:600;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1{font-size:2rem;line-height:1.05}
+h2{font-size:1.25rem;text-transform:uppercase;letter-spacing:.06em}
+h3{font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.upd{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+button{font:600 .85rem var(--f-body);background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.small{padding:4px 10px;font-size:.78rem}
+button.danger{background:transparent;color:var(--stop);border:1px solid var(--stop)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--panel);flex-wrap:wrap}
+.seg button{border-radius:0;background:transparent;color:var(--ink);padding:8px 14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+input[type=number],input[type=text],input[type=date],select,textarea{font:500 .95rem var(--f-body);padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);width:100%;min-width:0}
+input[type=number]{font-family:var(--f-mono)}
+.plan{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.plan{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-width:0}
+.stack{display:grid;gap:12px;align-content:start}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fgrid label,.flbl{display:grid;gap:3px;font-size:.8rem;color:var(--muted);align-content:start}
+.fgrid label.w2{grid-column:1/-1}
+.fgrid label i{font-style:normal;font-size:.72rem}
+.calc{font:500 .8rem var(--f-mono);color:var(--muted)}
+.hint,.note{font-size:.82rem;color:var(--muted);margin:0;max-width:80ch}
+.verdict{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-radius:6px;border-left:6px solid var(--accent);background:var(--panel)}
+.verdict.go{border-color:var(--go);background:var(--go-bg)}
+.verdict.warn{border-color:var(--warn);background:var(--warn-bg)}
+.verdict.stop{border-color:var(--stop);background:var(--stop-bg)}
+.verdict .lbl{color:inherit;opacity:.8}
+.big{font-family:var(--f-disp);font-size:2.7rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:1rem;font-weight:500;color:var(--muted);margin-left:4px}
+.inst{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:4px;align-content:start;min-width:0}
+.card.top{border-top:4px solid var(--accent)}
+.chip{display:inline-block;font:600 .7rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;justify-self:start;white-space:nowrap}
+.chip.go{background:var(--go-bg);color:var(--go)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.stop{background:var(--stop-bg);color:var(--stop)} .chip.na{background:var(--line);color:var(--muted)}
+section{display:grid;gap:10px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 .7rem var(--f-body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:var(--panel)}
+td:first-child,th:first-child{text-align:left}
+td{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+td.txt{font-family:var(--f-body);text-align:left;white-space:normal}
+tr.tot td{font-weight:600;border-top:2px solid var(--ink)}
+.bars{display:grid;gap:6px;font-size:.82rem}
+.bars div{display:grid;grid-template-columns:minmax(8em,13em) 1fr 4.5em;gap:8px;align-items:center}
+.bars i{display:block;height:9px;border-radius:2px;background:var(--wave);min-width:2px}
+.bars b{font:500 .8rem var(--f-mono);text-align:right}
+details>summary{cursor:pointer;font-family:var(--f-disp);font-weight:600;font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em}
+details[open]>summary{margin-bottom:12px}
+.appnav{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:900;background:var(--bg);padding:6px 0}
+.appnav button{background:var(--panel);color:var(--ink);border:1px solid var(--line);min-height:44px;padding:0 16px;border-radius:8px;font-weight:600}
+.appnav button[aria-current="page"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+@media (max-width:760px){.appnav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:1500;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:4px;border-top:1px solid var(--line);background:var(--panel)}
+  .appnav button{padding:0 2px;font-size:.78rem;min-height:50px;border:0}.wrap{padding-bottom:96px}}
+.err{color:var(--stop);font-size:.85rem}
+.ok{color:var(--go);font-size:.85rem}
+.row{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.tug{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start;border-top:1px solid var(--line);padding-top:10px}
+.tug:first-child{border-top:0;padding-top:0}
+.tug b{font-family:var(--f-disp);font-size:1.25rem;letter-spacing:.02em}
+.tetbl input{width:4.6em;padding:3px 5px;text-align:right}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:3000;font-size:.9rem;max-width:90vw}
+@media (max-width:760px){.toast{bottom:84px}}
+.metodo p,.metodo li{max-width:85ch}
+.metodo code{font-family:var(--f-mono);font-size:.85rem;background:var(--bg);padding:1px 5px;border-radius:3px}
+@media (max-width:520px){.fgrid{grid-template-columns:1fr}}
+@media print{.noprint,.appnav,header .upd{display:none!important}body{background:#fff;color:#000}.panel,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="lbl">Remolque en mar y río · maniobras de amarre en puerto</div>
+    <h1>BP-cal · Bollard pull requerido</h1>
+  </div>
+  <div class="upd">
+    <div><div class="lbl">Versión</div><div class="mono" id="verTxt">—</div></div>
+    <div><div class="lbl">Datos</div><div class="mono" id="almTxt">en este equipo</div></div>
+  </div>
+</header>
+
+<nav class="appnav noprint" id="appNav" aria-label="Secciones">
+  <button type="button" data-view="calc">Cálculo</button><button type="button" data-view="convoy">Convoy</button><button type="button" data-view="flota">Flota</button><button type="button" data-view="guard">Guardados</button><button type="button" data-view="metodo">Método</button>
+</nav>
+
+<!-- ===================== CÁLCULO ===================== -->
+<main id="vCalc" class="stack">
+  <div class="row noprint">
+    <div class="seg" id="modoSeg" role="group" aria-label="Tipo de maniobra">
+      <button type="button" data-modo="mar">Remolque en mar</button><button type="button" data-modo="rio">Remolque en río</button><button type="button" data-modo="puerto">Maniobra en puerto</button>
+    </div>
+    <span class="hint" id="modoHint"></span>
+  </div>
+
+  <div class="plan">
+    <div class="stack noprint">
+      <div class="panel stack">
+        <h3>Remolcado</h3>
+        <div class="fgrid" id="fRem"></div>
+        <div class="calc" id="remCalc"></div>
+      </div>
+      <div class="panel stack">
+        <h3>Condiciones de diseño</h3>
+        <div class="fgrid" id="fCond"></div>
+      </div>
+      <details class="panel" id="fAvz">
+        <summary>Coeficientes y eficiencia</summary>
+        <div class="stack">
+          <div class="fgrid" id="fCoef"></div>
+          <div id="teBox" class="stack"></div>
+          <div class="row"><button type="button" class="ghost small" id="coefReset">Volver a los coeficientes del tipo de remolcado</button></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="stack" id="resBox">
+      <div class="verdict" id="verd"></div>
+      <div class="inst" id="casos"></div>
+      <section class="panel stack">
+        <h3>Gráfico de fuerzas</h3>
+        <div id="gBar"></div>
+      </section>
+      <section class="panel">
+        <h3>Fuerzas por caso</h3>
+        <div class="tbl" id="tblF"></div>
+      </section>
+      <div class="inst" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr))">
+        <section class="panel stack"><h3>Polar por ángulo</h3><div id="gPolar" style="display:grid;justify-items:center"></div></section>
+        <section class="panel stack"><h3 id="gVelTit">BP según la velocidad</h3><div id="gVel"></div></section>
+      </div>
+      <section class="panel">
+        <h3>Flota</h3>
+        <div id="flotaChk"></div>
+      </section>
+      <section class="panel stack" id="avisosBox" hidden>
+        <h3>Avisos</h3>
+        <ul id="avisos" class="note" style="margin:0;padding-left:18px"></ul>
+      </section>
+      <div class="panel row noprint">
+        <label class="flbl" style="flex:1;min-width:200px">Nombre del cálculo<input type="text" id="calcNom" maxlength="120" placeholder="Ej.: Pontón Poseidon · Ramallo → Mar del Plata"></label>
+        <button type="button" id="btnGuardar">Guardar</button>
+        <button type="button" class="ghost" id="btnPdf">Informe PDF</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===================== CONVOY ===================== -->
+<main id="vConvoy" class="stack" hidden>
+  <div class="panel stack noprint">
+    <div class="row">
+      <div class="seg" id="cvModo" role="group" aria-label="Configuración"><button type="button" data-cv="auto">Propuesta automática</button><button type="button" data-cv="manual">Manual</button></div>
+      <button type="button" class="ghost small" id="cvRehacer">Rehacer propuesta</button>
+      <span class="hint" id="cvModoTxt"></span>
+    </div>
+    <div class="fgrid" id="cvCfg" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))"></div>
+  </div>
+  <div class="verdict" id="cvVerd"></div>
+  <section class="panel stack">
+    <div class="row" style="justify-content:space-between"><h3>Convoy en planta</h3><label class="row hint" style="gap:6px"><input type="checkbox" id="cvVec" checked style="width:auto"> Vectores de fuerza</label></div>
+    <div id="cvDib"></div>
+    <p class="hint">Arrastrá los remolcadores y los puntos de amarre (círculos naranja). Al mover algo, la configuración pasa a manual. Líneas: verde, el MBL alcanza; rojo, no alcanza; oscuro, falta cargar el MBL; punteadas, tensión estimada. Flechas de colores: fuerzas del ambiente; naranja: tiro de cada remolcador.</p>
+  </section>
+  <section class="panel stack"><h3>Remolcadores</h3><div class="tbl" id="cvTugs"></div></section>
+  <section class="panel stack"><h3>Líneas</h3><div class="tbl" id="cvLin"></div><div id="cvCat" class="inst"></div></section>
+  <section class="panel stack" id="cvAvBox" hidden><h3>Avisos</h3><ul id="cvAv" class="note" style="margin:0;padding-left:18px"></ul></section>
+</main>
+
+<!-- ===================== FLOTA ===================== -->
+<main id="vFlota" class="stack" hidden>
+  <div class="plan">
+    <form class="panel stack" id="tugForm" autocomplete="off">
+      <h3 id="tugFormTit">Agregar remolcador</h3>
+      <input type="hidden" id="tId">
+      <div class="fgrid">
+        <label class="w2">Nombre<input type="text" id="tNom" maxlength="80" required></label>
+        <label>Tipo<select id="tTipo"><option>ASD</option><option>Tractor (Voith)</option><option>Convencional</option><option>Otro</option></select></label>
+        <label>Bollard pull certificado <i>(t)</i><input type="number" id="tBp" min="1" step="0.1" required></label>
+        <label>Matrícula / IMO<input type="text" id="tMat" maxlength="40"></label>
+        <label>Eslora <i>(m)</i><input type="number" id="tEsl" min="0" step="0.1"></label>
+        <label>Fecha de la prueba<input type="date" id="tFecha"></label>
+        <label>Vence<input type="date" id="tVence"></label>
+        <label class="w2">Notas<input type="text" id="tNotas" maxlength="200"></label>
+        <label class="w2">Certificado de bollard pull <i>(PDF o imagen, hasta 15 MB)</i><input type="file" id="tCert" accept="application/pdf,image/*"></label>
+      </div>
+      <div class="hint" id="tCertAct"></div>
+      <div class="row">
+        <button type="submit" id="tGuardar">Guardar remolcador</button>
+        <button type="button" class="ghost" id="tCancelar" hidden>Cancelar</button>
+        <span id="tMsg" class="hint"></span>
+      </div>
+    </form>
+    <div class="stack">
+      <section class="panel stack">
+        <h3>Remolcadores</h3>
+        <div id="tugList" class="stack"></div>
+      </section>
+      <section class="panel stack">
+        <h3>Respaldo</h3>
+        <p class="note">La flota, los certificados y los cálculos se guardan en este navegador. Para pasarlos a otra PC o tener una copia, descargá el respaldo y cargalo en la otra.</p>
+        <div class="row">
+          <button type="button" class="ghost" id="bkExp">Descargar respaldo</button>
+          <button type="button" class="ghost" id="bkImpBtn">Cargar respaldo…</button><input type="file" id="bkImp" accept="application/json,.json" hidden>
+          <span id="bkMsg" class="hint"></span>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ===================== GUARDADOS ===================== -->
+<main id="vGuard" class="stack" hidden>
+  <section class="panel stack">
+    <h3>Cálculos guardados</h3>
+    <div class="tbl" id="guardList"></div>
+  </section>
+</main>
+
+<!-- ===================== MÉTODO ===================== -->
+<main id="vMetodo" class="stack metodo" hidden>
+  <section class="panel stack">
+    <h2>Cómo calcula BP-cal</h2>
+    <p>El bollard pull requerido es la fuerza que tiene que hacer el remolcador para vencer la resistencia del remolcado en las condiciones de diseño, dividida por la eficiencia real del remolcador en esas condiciones, más un margen:</p>
+    <p><code>BP requerido = (Σ resistencias / Te) × (1 + margen)</code></p>
+    <h3>Resistencias</h3>
+    <ul>
+      <li><b>Viento:</b> <code>½ · ρaire · Cd · A · V²</code>, con ρaire = 1,225 kg/m³ y el área expuesta frontal (remolque) o lateral (puerto).</li>
+      <li><b>Casco:</b> <code>½ · ρ · V² · [(1+k) · Cf · S + Cp · B · T]</code>. Cf sale de la línea ITTC-57, S (superficie mojada) de Denny–Mumford (<code>1,7·L·T + Cb·L·B</code>) y el término Cp·B·T representa la resistencia de forma, que en pontones y barcazas de proa recta es la mayor parte.</li>
+      <li><b>Hélices del remolcado:</b> <code>½ · ρ · Cd · (π·D²/4) · n · V²</code>, con Cd = 0,8 trabadas y 0,35 girando libres.</li>
+      <li><b>Olas (deriva media):</b> <code>ρ · g · Hs² · B · R² / 16</code>. R² es la fracción de ola reflejada por el casco (0,4 a 0,7 según la forma).</li>
+      <li><b>Aguas poco profundas (río):</b> la resistencia del casco se multiplica por <code>1 + (T/h)²</code>.</li>
+      <li><b>Corriente de través (puerto):</b> <code>½ · ρ · Cd · L · T · V²</code>, con Cd que crece al bajar la relación profundidad/calado (de 0,6 en aguas profundas a 3,0 con h/T = 1,1, según curvas tipo OCIMF).</li>
+    </ul>
+    <h3>Casos que se verifican</h3>
+    <ul>
+      <li><b>Mar:</b> (A) mantener velocidad cero sobre el fondo con viento, corriente de proa y olas de diseño, el criterio de DNV-ST-N001 (ex GL Noble Denton 0030/ND). Para mar abierto la referencia es 20 m/s de viento, 0,5 m/s de corriente y Hs 5 m. (B) Alcanzar la velocidad de tránsito con mar calma.</li>
+      <li><b>Río:</b> (A) remontar a la velocidad sobre el fondo pedida, contra corriente y viento. (B) Mantener la posición contra corriente y viento. Las dos con corrección por poca profundidad.</li>
+      <li><b>Puerto:</b> sostener el buque de través contra viento y corriente, con un margen dinámico (PIANC recomienda 20 a 25 %), repartido entre proa y popa. Opcionalmente, frenar el buque desde una velocidad dada en una distancia dada.</li>
+    </ul>
+    <h3>Eficiencia del remolcador (Te)</h3>
+    <p>El BP certificado se mide a punto fijo con mar calma. Con olas, el remolcador entrega menos: la tabla de Te por BP y altura de ola trae valores por defecto aproximados a los de GL Noble Denton 0030/ND (80 % en calma; con Hs 2 m, 50 % + BP hasta 80 %; con Hs 5 m, cae fuerte en remolcadores chicos). <b>Verificalos con la edición vigente de DNV-ST-N001 y editalos si corresponde</b>, en «Coeficientes y eficiencia». En puerto se usa la eficiencia de empuje o tiro del remolcador en la maniobra (0,9 para ASD o tractor empujando).</p>
+    <h3>Convoy y líneas</h3>
+    <ul>
+      <li><b>Propuesta automática:</b> en mar usa tiro de popa con guinche; en río, tiro de popa con gancho; en puerto, tiro de proa (ASD o tractor) o con gancho (convencional), o empuje cuando hay que llevar el buque hacia el muelle. Busca la menor cantidad de remolcadores de la flota que alcanza, con el menor BP total. Si no hay combinación, propone remolcadores genéricos con el BP necesario.</li>
+      <li><b>Aporte de cada remolcador:</b> BP × Te (remolque) × forma de trabajo × coseno del ángulo de su línea respecto de la dirección en que hay que tirar. Forma de trabajo: tiro de popa y empuje 1; tiro de proa 0,9 (convencional 0,5); abarloado 0,85; remolcador de cola 0 (gobierna y frena). Con varios remolcadores tirando del mismo remolcado se aplica un factor por interacción (0,9 por defecto, editable).</li>
+      <li><b>Tensión de las líneas:</b> la parte de la fuerza que le toca a cada remolcador dividida por el coseno del ángulo; en la brida, repartida entre las patas según su ángulo. En el abarloado, el spring toma el tiro y los cabos de proa y popa se estiman en 25 % del BP; en el empuje, cada trinca en 35 % del BP.</li>
+      <li><b>MBL:</b> cable de remolque de mar según DNV / IMO MSC/Circ.884 (3 × BP hasta 40 t; (3,8 − BP/50) × BP de 40 a 90 t; 2 × BP por encima). Pennant y brida de acero, igual que el cable; de fibra, 2,3 × el MBL del cable con BP menor a 50 t y 1,5 × con BP mayor. Demás líneas: factor de seguridad editable (2,5 por defecto) sobre el BP del remolcador o la tensión estimada.</li>
+      <li><b>Largo del cable y catenaria:</b> largo mínimo de referencia <code>1800 × BP / MBL</code> (reglas DNV para remolcadores). La flecha sale de la catenaria con el peso sumergido del cable y la tensión horizontal, con la tensión mínima (la de los casos más livianos) y con la de diseño; se pide que la flecha quede por debajo del 80 % de la profundidad mínima.</li>
+    </ul>
+    <h3>Alcance</h3>
+    <p class="note">Es una herramienta de estimación para planificar. No reemplaza el cálculo aprobado por la sociedad de clasificación o el surveyor de garantía, ni ensayos de modelo. Los coeficientes por tipo de remolcado son valores típicos de práctica; para remolques críticos ajustalos con datos del caso.</p>
+  </section>
+</main>
+
+</div>
+
+<script>
+"use strict";
+const APP_VERSION="1.0.0";
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const G=9.80665, RHO_AIR=1.225, KN=0.514444, NU=1.19e-6;
+const fmt=(x,d=1)=>(x==null||!isFinite(x))?"—":x.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const toT=kN=>kN/G;
+
+/* =====================================================================
+   ALMACÉN — única capa que guarda datos.
+   Hoy: IndexedDB del navegador (sin servidor, sin costo).
+   Para pasar a Supabase: escribir AlmacenSupabase con estas mismas
+   funciones (ver docs/migracion-supabase.md) y cambiar la última línea
+   de este bloque. El resto de la app no se toca.
+   ===================================================================== */
+const AlmacenLocal=(()=>{
+  let dbp=null;
+  const db=()=>dbp=dbp||new Promise((ok,ko)=>{
+    const r=indexedDB.open("bpcal",1);
+    r.onupgradeneeded=()=>{const d=r.result;
+      for(const s of ["remolcadores","calculos","config"]) if(!d.objectStoreNames.contains(s)) d.createObjectStore(s,{keyPath:"id"});
+      if(!d.objectStoreNames.contains("certificados")) d.createObjectStore("certificados",{keyPath:"id"});};
+    r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error);
+  });
+  const tx=async(st,mode,fn)=>{const d=await db();return new Promise((ok,ko)=>{const t=d.transaction(st,mode);const s=t.objectStore(st);const q=fn(s);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error||new Error("operación cancelada"));});};
+  const all=st=>tx(st,"readonly",s=>s.getAll());
+  const get=(st,id)=>tx(st,"readonly",s=>s.get(id));
+  const put=(st,o)=>tx(st,"readwrite",s=>s.put(o));
+  const del=(st,id)=>tx(st,"readwrite",s=>s.delete(id));
+  return {
+    nombre:"en este equipo",
+    listarRemolcadores:()=>all("remolcadores"),
+    guardarRemolcador:t=>put("remolcadores",t),
+    borrarRemolcador:async id=>{await del("certificados",id);await del("remolcadores",id);},
+    guardarCertificado:(id,blob,nombre)=>put("certificados",{id,blob,nombre,tipo:blob.type,tam:blob.size}),
+    leerCertificado:id=>get("certificados",id),
+    listarCalculos:()=>all("calculos"),
+    guardarCalculo:c=>put("calculos",c),
+    borrarCalculo:id=>del("calculos",id),
+    leerConfig:async k=>{const r=await get("config",k);return r?r.valor:null;},
+    guardarConfig:(k,valor)=>put("config",{id:k,valor}),
+  };
+})();
+const Almacen=AlmacenLocal;
+
+/* ============================ MOTOR DE CÁLCULO ============================ */
+const TIPOS={
+  buque_fino:{n:"Buque de formas finas (carga general, contenedores)",cb:.65,k:.15,cp:.01,cdF:.8,cdL:.9,r2:.4},
+  buque_lleno:{n:"Buque de formas llenas (granelero, tanque)",cb:.82,k:.25,cp:.03,cdF:.9,cdL:.9,r2:.5},
+  barcaza:{n:"Barcaza con proa lanzada",cb:.9,k:.3,cp:.35,cdF:1.0,cdL:1.0,r2:.6},
+  ponton:{n:"Pontón de proa y popa rectas",cb:1.0,k:.3,cp:1.0,cdF:1.0,cdL:1.0,r2:.7},
+};
+const AGUA={mar:1025,salobre:1012,dulce:1000};
+const MODOS={
+  mar:{n:"Remolque en mar",hint:"Criterio DNV-ST-N001: sostener el remolque a velocidad cero con el temporal de diseño, y llegar a la velocidad de tránsito con calma."},
+  rio:{n:"Remolque en río",hint:"Remontar contra corriente y viento, y sostener posición; corrige por poca profundidad."},
+  puerto:{n:"Maniobra en puerto",hint:"Sostener el buque de través contra viento y corriente al atracar o desatracar; reparto entre remolcadores."},
+};
+const PRESETS_MAR={
+  abierto:{n:"Mar abierto (20 m/s · 0,5 m/s · Hs 5 m)",vw:38.9,vc:1.0,hs:5},
+  costero:{n:"Costero con ventana (15 m/s · 0,5 m/s · Hs 2,5 m)",vw:29.2,vc:1.0,hs:2.5},
+  rest:{n:"Restringido (10 m/s · 0,5 m/s · Hs 1,5 m)",vw:19.4,vc:1.0,hs:1.5},
+};
+
+/* Te: % del BP certificado, por BP (t) y Hs (m). Valores por defecto aproximados a GL Noble Denton 0030/ND. */
+const TE_BP=[5,10,20,30,40,50,60,70,90,120,200], TE_HS=[0,2,5];
+const teDef=()=>TE_HS.map(h=>TE_BP.map(bp=>h===0?80:h===2?Math.min(80,50+bp):(bp<=30?bp:bp<=90?30+(bp-30)/3:50)));
+let TE=teDef();
+function lerp(xs,ys,x){if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++)if(x<=xs[i]){const t=(x-xs[i-1])/(xs[i]-xs[i-1]);return ys[i-1]+t*(ys[i]-ys[i-1]);}return ys[ys.length-1];}
+function te(bp,hs){const h=Math.max(0,Math.min(5,hs));const col=TE.map(r=>lerp(TE_BP,r,bp));return lerp(TE_HS,col,h)/100;}
+/* BP mínimo tal que BP·Te(BP,Hs) ≥ F (t) */
+function bpPara(Ft,hs){if(Ft<=0)return 0;let lo=0.1,hi=1000;if(hi*te(hi,hs)<Ft)return Infinity;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(m*te(m,hs)>=Ft)hi=m;else lo=m;}return hi;}
+
+const cfITTC=(V,L)=>{const re=Math.max(V*L/NU,1e5);return .075/Math.pow(Math.log10(re)-2,2);};
+function geo(v){
+  const L=v.L,B=v.B,T=v.T,cb=v.cb;
+  return {S:1.7*L*T+cb*L*B, AF:B*v.hF, AL:L*v.hL, disp:L*B*T*cb*v.rho/1000};
+}
+function Rcasco(v,V,fsw=1){const g=geo(v);const cf=cfITTC(V,v.L);
+  const fr=.5*v.rho*V*V*(1+v.k)*cf*g.S/1000, fo=.5*v.rho*V*V*v.cp*v.B*v.T/1000;
+  return {fr:fr*fsw,fo:fo*fsw,tot:(fr+fo)*fsw};}
+const Rviento=(cd,A,V)=>.5*RHO_AIR*cd*A*V*V/1000;
+function Rhelice(v,V){if(v.hel==="no"||!v.nh||!v.D)return 0;const cd=v.hel==="trab"?.8:.35;return .5*v.rho*cd*Math.PI*v.D*v.D/4*v.nh*V*V/1000;}
+const Rolas=(v,hs)=>v.rho*G*hs*hs*v.B*v.r2/16/1000;
+const fSom=(T,h)=>(h>0&&h>T)?1+Math.pow(T/h,2):NaN;
+const CD_CORR_HT=[1.1,1.2,1.5,2,3,6], CD_CORR=[3.0,2.3,1.5,1.0,.75,.6];
+
+function casoRemolque(v,{id,tit,desc,Vagua,Vaire,hs,fsw}){
+  const c=Rcasco(v,Vagua,fsw||1), g=geo(v);
+  const items=[
+    {n:"Viento sobre el remolcado",kN:Rviento(v.cdF,g.AF,Vaire),nota:`${fmt(Vaire/KN,1)} kn relativos · A=${fmt(g.AF,0)} m²`},
+    {n:"Casco: fricción",kN:c.fr,nota:`${fmt(Vagua/KN,1)} kn en el agua${fsw>1?` · ×${fmt(fsw,2)} poca prof.`:""}`},
+    {n:"Casco: forma",kN:c.fo,nota:`Cp=${fmt(v.cp,2)}`},
+    {n:"Hélices del remolcado",kN:Rhelice(v,Vagua),nota:v.hel==="no"?"sin hélices":v.hel==="trab"?"trabadas":"girando libres"},
+    {n:"Olas (deriva media)",kN:Rolas(v,hs),nota:`Hs=${fmt(hs,1)} m · R²=${fmt(v.r2,2)}`},
+  ];
+  const F=items.reduce((a,b)=>a+b.kN,0), Ft=toT(F)*(1+v.marg/100);
+  return {id,tit,desc,items,F,Ft,hs,bp:bpPara(Ft,hs),te:null};
+}
+function calcular(modo,v){
+  const av=[]; const g=geo(v); let r;
+  if(v.L<=0||v.B<=0||v.T<=0) return {err:"Cargá eslora, manga y calado del remolcado."};
+  if(modo==="mar"){
+    const A=casoRemolque(v,{id:"A",tit:"Sostener con temporal",desc:"Velocidad cero sobre el fondo con viento, corriente y olas de diseño de proa",Vagua:v.vc*KN,Vaire:v.vw*KN,hs:v.hs});
+    const B=casoRemolque(v,{id:"B",tit:"Tránsito con calma",desc:`Llegar a ${fmt(v.vt,1)} kn sin viento, corriente ni olas`,Vagua:v.vt*KN,Vaire:v.vt*KN,hs:0});
+    r={casos:[A,B]};
+    if(v.hs>5)av.push("Hs mayor a 5 m: la tabla de eficiencia llega hasta 5 m y se usa ese valor; el resultado puede quedar corto.");
+  }else if(modo==="rio"){
+    const f=v.somera?fSom(v.T,v.h):1;
+    if(v.somera&&!(f>0)){return {err:"La profundidad tiene que ser mayor que el calado."};}
+    if(v.somera&&v.h/v.T<1.2)av.push(`Relación profundidad/calado ${fmt(v.h/v.T,2)}: muy poca agua bajo la quilla; la corrección por poca profundidad es aproximada y el riesgo de varada condiciona más que el BP.`);
+    const A=casoRemolque(v,{id:"A",tit:"Remontar el río",desc:`${fmt(v.vs,1)} kn sobre el fondo contra ${fmt(v.vc,1)} kn de corriente y viento de proa`,Vagua:(v.vs+v.vc)*KN,Vaire:(v.vw+v.vs)*KN,hs:v.hs,fsw:f});
+    const B=casoRemolque(v,{id:"B",tit:"Sostener posición",desc:"Velocidad cero sobre el fondo contra corriente y viento",Vagua:v.vc*KN,Vaire:v.vw*KN,hs:v.hs,fsw:f});
+    r={casos:[A,B]};
+  }else{
+    if(!(v.h>v.T))return {err:"La profundidad del muelle tiene que ser mayor que el calado."};
+    const ht=v.h/v.T, cdc=lerp(CD_CORR_HT,CD_CORR,ht);
+    const sw=Math.abs(Math.sin(v.aw*Math.PI/180)), sc=Math.abs(Math.sin(v.ac*Math.PI/180));
+    const items=[
+      {n:"Viento de través",kN:Rviento(v.cdL,g.AL,v.vw*KN)*sw,nota:`${fmt(v.vw,0)} kn a ${fmt(v.aw,0)}° · A lateral=${fmt(g.AL,0)} m² · Cd=${fmt(v.cdL,2)}`},
+      {n:"Corriente de través",kN:.5*v.rho*cdc*v.L*v.T*Math.pow(v.vc*KN,2)/1000*sc,nota:`${fmt(v.vc,1)} kn a ${fmt(v.ac,0)}° · h/T=${fmt(ht,2)} → Cd=${fmt(cdc,2)}`},
+    ];
+    const F=items.reduce((a,b)=>a+b.kN,0);
+    const tot=toT(F)*(1+v.marg/100)/v.eta;
+    const n=Math.max(1,Math.round(v.ntug));
+    let pos;
+    if(n===1)pos=[{n:"Remolcador único",need:tot}];
+    else if(n===2)pos=[{n:"Proa",need:tot*v.proa/100},{n:"Popa",need:tot*(1-v.proa/100)}];
+    else pos=Array.from({length:n},(_,i)=>({n:`Remolcador ${i+1}`,need:tot/n}));
+    const A={id:"A",tit:"Sostener de través",desc:"Viento y corriente de través con margen dinámico",items,F,Ft:tot,bp:tot,pos};
+    const casos=[A];
+    if(v.fren){
+      const m=g.disp*1000*1.1, Vb=v.vb*KN, d=Math.max(1,v.db);
+      const Fb=m*Vb*Vb/(2*d)/1000;
+      casos.push({id:"B",tit:"Frenar el buque",desc:`De ${fmt(v.vb,1)} kn a cero en ${fmt(v.db,0)} m (Δ≈${fmt(g.disp,0)} t + 10 % masa agregada)`,items:[{n:"Frenado (energía cinética)",kN:Fb,nota:"fuerza media"}],F:Fb,Ft:toT(Fb)/v.eta,bp:toT(Fb)/v.eta,pos:null});
+    }
+    if(ht<1.2)av.push(`Relación profundidad/calado ${fmt(ht,2)}: la fuerza de la corriente de través crece mucho con poca agua bajo la quilla; tomá el valor como orientativo.`);
+    if(v.vw>40)av.push("Viento de más de 40 kn: revisá si la maniobra corresponde con esas condiciones.");
+    r={casos};
+  }
+  r.bpReq=Math.max(...r.casos.map(c=>c.bp));
+  r.caso=r.casos.find(c=>c.bp===r.bpReq);
+  r.avisos=av; r.geo=g;
+  return r;
+}
+
+/* ============================ ENTRADAS ============================ */
+const F_REM=[
+  {k:"tipo",l:"Tipo de remolcado",t:"sel",w2:1,opts:()=>Object.entries(TIPOS).map(([k,o])=>[k,o.n])},
+  {k:"L",l:"Eslora en la flotación",u:"m",d:60,st:.1},
+  {k:"B",l:"Manga",u:"m",d:20,st:.1},
+  {k:"T",l:"Calado",u:"m",d:3,st:.05},
+  {k:"cb",l:"Coeficiente de bloque Cb",d:1,st:.01},
+  {k:"hF",l:"Altura expuesta de frente",u:"m",d:4,st:.1,tip:"Francobordo + carga o superestructura vista de proa (promedio)"},
+  {k:"hL",l:"Altura expuesta de costado",u:"m",d:4,st:.1,tip:"Promedio a lo largo de la eslora"},
+  {k:"hel",l:"Hélices del remolcado",t:"sel",opts:()=>[["no","No tiene"],["trab","Trabadas"],["libre","Girando libres"]],d:"no"},
+  {k:"nh",l:"Cantidad de hélices",d:1,st:1,show:v=>v.hel!=="no"},
+  {k:"D",l:"Diámetro de hélice",u:"m",d:4,st:.1,show:v=>v.hel!=="no"},
+];
+const F_COND={
+  mar:[
+    {k:"preset",l:"Condición de diseño",t:"sel",w2:1,opts:()=>[...Object.entries(PRESETS_MAR).map(([k,o])=>[k,o.n]),["pers","Personalizada"]],d:"abierto"},
+    {k:"vw",l:"Viento sostenido",u:"kn",d:38.9,st:.1},
+    {k:"vc",l:"Corriente de proa",u:"kn",d:1.0,st:.1},
+    {k:"hs",l:"Altura significativa de ola Hs",u:"m",d:5,st:.1},
+    {k:"vt",l:"Velocidad de tránsito con calma",u:"kn",d:5,st:.1},
+    {k:"agua",l:"Agua",t:"sel",opts:()=>[["mar","De mar (1025)"],["salobre","Salobre (1012)"],["dulce","Dulce (1000)"]],d:"mar"},
+    {k:"marg",l:"Margen adicional",u:"%",d:0,st:1,tip:"El criterio de DNV ya es conservador; agregá margen si el caso lo pide"},
+  ],
+  rio:[
+    {k:"vc",l:"Corriente del río",u:"kn",d:2,st:.1},
+    {k:"vs",l:"Velocidad aguas arriba sobre el fondo",u:"kn",d:4,st:.1},
+    {k:"vw",l:"Viento de proa",u:"kn",d:25,st:.1},
+    {k:"hs",l:"Altura de ola Hs",u:"m",d:.5,st:.1},
+    {k:"h",l:"Profundidad mínima del canal",u:"m",d:10,st:.1},
+    {k:"somera",l:"Corregir por poca profundidad",t:"chk",d:true},
+    {k:"agua",l:"Agua",t:"sel",opts:()=>[["dulce","Dulce (1000)"],["salobre","Salobre (1012)"],["mar","De mar (1025)"]],d:"dulce"},
+    {k:"marg",l:"Margen adicional",u:"%",d:15,st:1,tip:"Para gobierno en curvas y cruces de canal"},
+  ],
+  puerto:[
+    {k:"vw",l:"Viento (ráfaga de diseño)",u:"kn",d:30,st:1},
+    {k:"aw",l:"Ángulo del viento respecto a crujía",u:"°",d:90,st:5,tip:"90° = de través (peor caso)"},
+    {k:"vc",l:"Corriente",u:"kn",d:1,st:.1},
+    {k:"ac",l:"Ángulo de la corriente",u:"°",d:90,st:5},
+    {k:"h",l:"Profundidad en el muelle",u:"m",d:12,st:.1},
+    {k:"agua",l:"Agua",t:"sel",opts:()=>[["mar","De mar (1025)"],["salobre","Salobre (1012)"],["dulce","Dulce (1000)"]],d:"salobre"},
+    {k:"ntug",l:"Remolcadores en la maniobra",d:2,st:1},
+    {k:"proa",l:"Parte que toma el de proa",u:"%",d:55,st:1,show:v=>Math.round(v.ntug)===2,tip:"El centro de presión del viento suele quedar a proa del medio"},
+    {k:"eta",l:"Eficiencia del remolcador en la maniobra",d:.9,st:.05,tip:"0,9 ASD/tractor empujando; 0,75 convencional tirando"},
+    {k:"marg",l:"Margen dinámico",u:"%",d:25,st:1,tip:"PIANC: 20 a 25 % por ráfagas, inercia e interacción"},
+    {k:"fren",l:"Verificar frenado del buque",t:"chk",d:false,w2:1},
+    {k:"vb",l:"Velocidad a frenar",u:"kn",d:2,st:.1,show:v=>v.fren},
+    {k:"db",l:"Distancia para frenar",u:"m",d:150,st:5,show:v=>v.fren},
+  ],
+};
+const F_COEF=[
+  {k:"k",l:"Factor de forma (1+k): k",d:.3,st:.01},
+  {k:"cp",l:"Coeficiente de forma Cp",d:1,st:.01},
+  {k:"cdF",l:"Cd viento de frente",d:1,st:.05},
+  {k:"cdL",l:"Cd viento de costado",d:1,st:.05},
+  {k:"r2",l:"Reflexión de olas R²",d:.7,st:.05},
+];
+const COEF_KEYS=["cb","k","cp","cdF","cdL","r2"];
+
+let S={modo:"mar",v:{},cvs:{}};
+Object.defineProperty(S,"cv",{get(){return S.cvs[S.modo]=S.cvs[S.modo]||cvDefaults();}});
+function defaults(){const v={};for(const f of [...F_REM,...F_COEF,...F_COND.mar,...F_COND.rio,...F_COND.puerto])if(!(f.k in v))v[f.k]=f.d;v.tipo="ponton";Object.assign(v,coefTipo("ponton"));return v;}
+function coefTipo(t){const o=TIPOS[t];return {cb:o.cb,k:o.k,cp:o.cp,cdF:o.cdF,cdL:o.cdL,r2:o.r2};}
+/* valores por modo para campos compartidos (agua, marg, vw, vc, hs, h) */
+function vModo(){const v=Object.assign({},S.v,S.v["_"+S.modo]||{});v.rho=AGUA[v.agua]||1025;return v;}
+function setV(k,val){const shared=["agua","marg","vw","vc","hs","h"];if(shared.includes(k)){S.v["_"+S.modo]=S.v["_"+S.modo]||{};S.v["_"+S.modo][k]=val;}else S.v[k]=val;}
+function modeDefaults(){for(const m of Object.keys(F_COND)){S.v["_"+m]=S.v["_"+m]||{};for(const f of F_COND[m])if(["agua","marg","vw","vc","hs","h"].includes(f.k)&&!(f.k in S.v["_"+m]))S.v["_"+m][f.k]=f.d;}}
+
+function campo(f,v){
+  if(f.show&&!f.show(v))return "";
+  const val=v[f.k], cls=f.w2?' class="w2"':"", tip=f.tip?` title="${esc(f.tip)}"`:"";
+  if(f.t==="sel")return `<label${cls}${tip}>${esc(f.l)}<select data-k="${f.k}">${f.opts().map(([k,n])=>`<option value="${esc(k)}"${k===val?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+  if(f.t==="chk")return `<label class="w2" style="display:flex;gap:8px;align-items:center"${tip}><input type="checkbox" data-k="${f.k}"${val?" checked":""} style="width:auto"> ${esc(f.l)}</label>`;
+  return `<label${cls}${tip}>${esc(f.l)}${f.u?` <i>(${esc(f.u)})</i>`:""}<input type="number" data-k="${f.k}" step="${f.st||"any"}" value="${val==null?"":val}"></label>`;
+}
+function pintarEntradas(){
+  const v=vModo();
+  $("fRem").innerHTML=F_REM.map(f=>campo(f,v)).join("");
+  $("fCond").innerHTML=F_COND[S.modo].map(f=>campo(f,v)).join("");
+  $("fCoef").innerHTML=F_COEF.map(f=>campo(f,v)).join("");
+  pintarTe();
+}
+function pintarTe(){
+  $("teBox").innerHTML=S.modo==="puerto"?`<p class="note">En puerto se usa la eficiencia de la maniobra (en «Condiciones de diseño»), no la tabla por altura de ola.</p>`:
+  `<div class="lbl">Eficiencia Te (% del BP certificado) por BP y Hs</div>
+  <div class="tbl"><table class="tetbl"><thead><tr><th>Hs \\ BP (t)</th>${TE_BP.map(b=>`<th>${b}</th>`).join("")}</tr></thead><tbody>
+  ${TE_HS.map((h,i)=>`<tr><td>${h} m</td>${TE_BP.map((b,j)=>`<td><input type="number" data-te="${i},${j}" value="${+TE[i][j].toFixed(1)}" step="1" min="1" max="100"></td>`).join("")}</tr>`).join("")}
+  </tbody></table></div>
+  <div class="row"><button type="button" class="ghost small" id="teReset">Volver a los valores por defecto</button><span class="hint">Se interpola entre columnas y filas. Valores aproximados a GL Noble Denton 0030/ND: verificalos con DNV-ST-N001.</span></div>`;
+}
+
+/* ============================ RESULTADOS ============================ */
+let FLOTA=[], ULT=null;
+function chkTug(t,r){
+  if(S.modo==="puerto")return null;
+  let res=Infinity;
+  for(const c of r.casos){const eff=t.bp*te(t.bp,c.hs);res=Math.min(res,eff/c.Ft-1);}
+  return res;
+}
+function vigencia(t){if(!t.vence)return null;const d=(new Date(t.vence+"T12:00:00")-new Date())/864e5;return d<0?"stop":d<60?"warn":"go";}
+function combos(r){
+  const A=r.casos[0], pos=A.pos, B=r.casos[1];
+  const need=pos.map(p=>p.need);
+  if(B&&pos.length>=2)need[need.length-1]=Math.max(need[need.length-1],B.bp); else if(B)need[0]=Math.max(need[0],B.bp);
+  const out=[], n=need.length, f=FLOTA;
+  if(f.length<n)return {need,out,falta:true};
+  const used=new Array(f.length).fill(false), cur=[];
+  (function rec(i){if(out.length>200)return;if(i===n){out.push(cur.slice());return;}
+    for(let j=0;j<f.length;j++)if(!used[j]&&f[j].bp>=need[i]){used[j]=true;cur.push(j);rec(i+1);cur.pop();used[j]=false;}})(0);
+  const key=c=>c.reduce((a,j)=>a+f[j].bp,0);
+  out.sort((a,b)=>key(a)-key(b));
+  return {need,out:out.slice(0,5),falta:false};
+}
+function pintarResultado(){
+  const v=vModo(); const r=calcular(S.modo,v); ULT={modo:S.modo,v:JSON.parse(JSON.stringify(S.v)),r};
+  const g=geo(v);
+  $("remCalc").textContent=`Área frontal ${fmt(g.AF,0)} m² · lateral ${fmt(g.AL,0)} m² · sup. mojada ${fmt(g.S,0)} m² · desplazamiento ≈ ${fmt(g.disp,0)} t`;
+  if(r.err){$("verd").className="verdict stop";$("verd").innerHTML=`<b class="big" style="font-size:1.4rem">Faltan datos</b><span>${esc(r.err)}</span>`;$("casos").innerHTML="";$("tblF").innerHTML="";$("flotaChk").innerHTML="";$("avisosBox").hidden=true;for(const g of ["gBar","gPolar","gVel"])$(g).innerHTML="";return;}
+  const bp=r.bpReq, inf=!isFinite(bp);
+  const sub=S.modo==="puerto"?`Suma de BP de los remolcadores · caso dominante: ${esc(r.caso.tit)}`:`Un remolcador · caso dominante: ${esc(r.caso.tit)} (Te ${fmt(te(bp,r.caso.hs)*100,0)} %)`;
+  $("verd").className="verdict";
+  $("verd").innerHTML=`<div><div class="lbl">BP mínimo requerido · ${esc(MODOS[S.modo].n)}</div><div class="big">${inf?"&gt; 1000":fmt(bp,1)}<small>t</small></div></div><span>${sub}${inf?"<br>Ningún remolcador alcanza con estas condiciones; revisá los datos.":""}</span>`;
+  $("casos").innerHTML=r.casos.map(c=>{
+    const extra=S.modo==="puerto"?(c.pos?c.pos.map(p=>`<div class="row"><span class="lbl">${esc(p.n)}</span><b class="mono">${fmt(p.need,1)} t</b></div>`).join(""):`<span class="hint">La toma el remolcador de popa (o el único).</span>`)
+      :`<span class="hint">Fuerza ${fmt(toT(c.F),1)} t${v.marg?` + ${fmt(v.marg,0)} % margen`:""} · Te ${fmt(te(c.bp,c.hs)*100,0)} %</span>`;
+    return `<div class="card${c===r.caso?" top":""}"><div class="lbl">Caso ${c.id}${c===r.caso?" · dominante":""}</div><b style="font-family:var(--f-disp);font-size:1.2rem">${esc(c.tit)}</b><span class="hint">${esc(c.desc)}</span><div class="big" style="font-size:2rem">${isFinite(c.bp)?fmt(c.bp,1):"&gt; 1000"}<small>t BP</small></div>${extra}</div>`;}).join("");
+  $("tblF").innerHTML=r.casos.map(c=>{
+    return `<div class="lbl" style="margin-top:6px">Caso ${c.id} · ${esc(c.tit)}</div><table><thead><tr><th>Componente</th><th>kN</th><th>t</th><th style="text-align:left">Detalle</th></tr></thead><tbody>
+    ${c.items.map(i=>`<tr><td class="txt">${esc(i.n)}</td><td>${fmt(i.kN,1)}</td><td>${fmt(toT(i.kN),2)}</td><td class="txt muted">${esc(i.nota)}</td></tr>`).join("")}
+    <tr class="tot"><td class="txt">Total</td><td>${fmt(c.F,1)}</td><td>${fmt(toT(c.F),2)}</td><td></td></tr></tbody></table>`;}).join("");
+  pintarGraficos(r,v);
+  // flota
+  let fh="";
+  if(!FLOTA.length)fh=`<p class="note">Todavía no cargaste remolcadores. En <b>Flota</b> los agregás con su BP certificado y la herramienta te dice cuáles alcanzan.</p>`;
+  else if(S.modo!=="puerto"){
+    fh=`<table><thead><tr><th>Remolcador</th><th>BP cert.</th><th>BP efectivo</th><th>Reserva</th><th style="text-align:left">Resultado</th></tr></thead><tbody>${FLOTA.slice().sort((a,b)=>b.bp-a.bp).map(t=>{const res=chkTug(t,r);const ok=res>=0;const ef=Math.min(...r.casos.map(c=>t.bp*te(t.bp,c.hs)));const vg=vigencia(t);
+      return `<tr><td class="txt">${esc(t.nombre)} <span class="muted">${esc(t.tipo)}</span></td><td>${fmt(t.bp,1)} t</td><td>${fmt(ef,1)} t</td><td>${fmt(res*100,Math.abs(res)<.01?1:0)} %</td><td class="txt"><span class="chip ${ok?(res<.1?"warn":"go"):"stop"}">${ok?(res<.1?"Alcanza justo":"Alcanza"):"No alcanza"}</span>${vg==="stop"?' <span class="chip stop">Cert. vencido</span>':vg==="warn"?' <span class="chip warn">Cert. por vencer</span>':""}</td></tr>`;}).join("")}</tbody></table>
+      <p class="note" style="margin-top:6px">BP efectivo: el certificado por la eficiencia Te con las olas del caso más exigente para ese remolcador. Reserva: cuánto le sobra respecto de lo que pide el peor caso.</p>`;
+  }else{
+    const cb=combos(r);
+    const head=`<p class="note">Necesario por posición: ${cb.need.map((x,i)=>`${esc((r.casos[0].pos[i]||{}).n)} ${fmt(x,1)} t`).join(" · ")}${r.casos[1]?" (incluye el frenado)":""}.</p>`;
+    if(cb.falta)fh=head+`<p class="note">La flota tiene menos remolcadores que los ${cb.need.length} de la maniobra.</p>`;
+    else if(!cb.out.length)fh=head+`<p class="err">Ninguna combinación de la flota alcanza. Probá con más remolcadores o revisá las condiciones.</p>`;
+    else fh=head+`<table><thead><tr>${r.casos[0].pos.map(p=>`<th style="text-align:left">${esc(p.n)}</th>`).join("")}<th>BP total</th></tr></thead><tbody>${cb.out.map(c=>`<tr>${c.map(j=>{const t=FLOTA[j],vg=vigencia(t);return `<td class="txt">${esc(t.nombre)} <span class="muted">${fmt(t.bp,0)} t</span>${vg==="stop"?' <span class="chip stop">Cert. vencido</span>':""}</td>`;}).join("")}<td>${fmt(c.reduce((a,j)=>a+FLOTA[j].bp,0),0)} t</td></tr>`).join("")}</tbody></table>`;
+  }
+  $("flotaChk").innerHTML=fh;
+  $("avisosBox").hidden=!r.avisos.length; $("avisos").innerHTML=r.avisos.map(a=>`<li>${esc(a)}</li>`).join("");
+}
+
+/* ============================ GRÁFICOS (SVG) ============================ */
+/* Colores fijos por componente: se leen igual en tema claro y oscuro, y en el PDF */
+const COL={viento:"#6c7ae0",friccion:"#1f6f9f",forma:"#2aa198",helice:"#c98a0b",olas:"#9a6a2c",corriente:"#1f6f9f",frenado:"#c23b2e"};
+const colItem=n=>/Viento/.test(n)?COL.viento:/fricción/.test(n)?COL.friccion:/forma/.test(n)?COL.forma:/Hélices/.test(n)?COL.helice:/Olas/.test(n)?COL.olas:/Corriente/.test(n)?COL.corriente:COL.frenado;
+const PAL_PDF={bg:"#ffffff",ink:"#0f2230",muted:"#5a6b78",line:"#d3dce2",accent:"#e2561f",wave:"#1f6f9f",go:"#2f8f4e",warn:"#c98a0b",stop:"#c23b2e",hull:"#e8eef2",tug:"#0f2230"};
+function palPantalla(){const cs=getComputedStyle(document.documentElement),g=k=>cs.getPropertyValue(k).trim();
+  const dark=g("--bg").toLowerCase()==="#0b1820";
+  return {bg:g("--panel"),ink:g("--ink"),muted:g("--muted"),line:g("--line"),accent:g("--accent"),wave:g("--wave"),go:g("--go"),warn:g("--warn"),stop:g("--stop"),hull:dark?"#1c3443":"#e8eef2",tug:g("--ink")};}
+const sv=(t,a,inner="")=>`<${t} ${Object.entries(a).map(([k,x])=>`${k}="${esc(x)}"`).join(" ")}>${inner}</${t}>`;
+const txt=(x,y,s,o={})=>sv("text",{x:x.toFixed(1),y:y.toFixed(1),"font-size":o.fs||12,fill:o.fill||"currentColor","text-anchor":o.a||"start","font-family":"Source Sans 3, Segoe UI, Arial, sans-serif","font-weight":o.fw||400},esc(s));
+
+/* Fuerza ambiental con todo (viento, corriente, olas) llegando desde el ángulo th (0° = de proa, 90° = de estribor).
+   Devuelve componentes en kN en ejes del remolcado: x hacia proa, y hacia babor. */
+function fuerzaAngulo(modo,v,th,opt={}){
+  const g=geo(v), r=th*Math.PI/180, c=Math.cos(r), s=Math.sin(r);
+  const vw=(opt.vw!=null?opt.vw:v.vw)*KN, vc=(opt.vc!=null?opt.vc:v.vc)*KN, hs=modo==="puerto"?0:(opt.hs!=null?opt.hs:v.hs);
+  const h=modo==="mar"?Math.max(v.T*6,v.h||0):v.h, ht=h>v.T?h/v.T:6, cdc=lerp(CD_CORR_HT,CD_CORR,ht);
+  const fsw=(modo==="rio"&&v.somera)?(fSom(v.T,v.h)||1):1;
+  const comp=[];
+  // viento
+  comp.push({n:"Viento",fx:-Math.sign(c)*Rviento(v.cdF,g.AF,vw*Math.abs(c)),fy:Math.sign(s)*Rviento(v.cdL,g.AL,vw*Math.abs(s))});
+  // corriente: longitudinal con la resistencia del casco, lateral con Cd según h/T
+  const rl=Rcasco(v,vc*Math.abs(c),fsw).tot+Rhelice(v,vc*Math.abs(c));
+  comp.push({n:"Corriente",fx:-Math.sign(c)*rl,fy:Math.sign(s)*.5*v.rho*cdc*v.L*v.T*Math.pow(vc*s,2)/1000});
+  if(hs>0)comp.push({n:"Olas",fx:-Math.sign(c)*Rolas(v,hs)*c*c,fy:Math.sign(s)*v.rho*G*hs*hs*v.L*v.r2/16/1000*s*s});
+  const fx=comp.reduce((a,b)=>a+b.fx,0), fy=comp.reduce((a,b)=>a+b.fy,0);
+  return {comp,fx,fy,F:Math.hypot(fx,fy)};
+}
+function bpDeFuerza(modo,v,kN,hs){const t=toT(kN)*(1+v.marg/100);return modo==="puerto"?t/v.eta:bpPara(t,hs);}
+
+function gBarras(r,P){
+  const W=760,rowH=34,top=8,lw=215,rw=W-lw-70;
+  const mx=Math.max(...r.casos.map(c=>toT(c.F)),1e-6);
+  const nice=niceMax(mx), H=top+r.casos.length*(rowH+10)+50;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Fuerzas por componente" style="color:${P.ink}">`;
+  for(let i=0;i<=4;i++){const x=lw+rw*i/4;s+=sv("line",{x1:x,x2:x,y1:top,y2:H-36,stroke:P.line})+txt(x,H-22,fmt(nice*i/4,nice<10?1:0)+" t",{fs:11,a:"middle",fill:P.muted});}
+  const usados=new Set();
+  r.casos.forEach((c,i)=>{const y=top+i*(rowH+10);let x=lw;
+    s+=txt(lw-8,y+rowH/2+4,`Caso ${c.id} · ${c.tit}`,{fs:12,a:"end",fw:600});
+    for(const it of c.items){if(it.kN<=0)continue;const w=toT(it.kN)/nice*rw;usados.add(it.n);
+      s+=sv("rect",{x:x.toFixed(1),y,width:Math.max(w,.5).toFixed(1),height:rowH,fill:colItem(it.n)},`<title>${esc(it.n)}: ${fmt(toT(it.kN),2)} t</title>`);
+      if(w>34)s+=txt(x+w/2,y+rowH/2+4,fmt(toT(it.kN),1),{fs:11,a:"middle",fill:"#fff",fw:600});x+=w;}
+    s+=txt(x+6,y+rowH/2+4,fmt(toT(c.F),1)+" t",{fs:12,fw:600});});
+  let lx=lw;const ly=H-6;
+  for(const n of usados){s+=sv("rect",{x:lx,y:ly-10,width:10,height:10,fill:colItem(n)})+txt(lx+14,ly,n,{fs:11,fill:P.muted});lx+=Math.min(170,22+n.length*6.2);}
+  return s+"</svg>";
+}
+function niceMax(x){const p=Math.pow(10,Math.floor(Math.log10(x)));for(const m of [1,1.5,2,2.5,3,4,5,6,8,10])if(m*p>=x)return m*p;return 10*p;}
+
+function gPolar(modo,v,P,flota){
+  const pts=[];for(let a=0;a<=360;a+=5){const f=fuerzaAngulo(modo,v,a);pts.push({a,bp:bpDeFuerza(modo,v,f.F,modo==="puerto"?0:v.hs)});}
+  const fin=pts.filter(p=>isFinite(p.bp)), mx=Math.max(...fin.map(p=>p.bp),1);
+  const refs=modo==="puerto"?[]:(flota||[]).map(t=>({n:t.nombre,bp:t.bp})).slice(0,4);
+  const R=niceMax(Math.max(mx,...refs.map(x=>x.bp))*1.05), W=420, C=W/2, rad=W/2-46;
+  const toXY=(a,bp)=>{const t=(a-90)*Math.PI/180, rr=Math.min(bp,R)/R*rad;return [C+rr*Math.cos(t),C+rr*Math.sin(t)];};
+  let s=`<svg viewBox="0 0 ${W} ${W+24}" width="100%" style="max-width:460px;color:${P.ink}" role="img" aria-label="BP requerido según el ángulo">`;
+  for(let i=1;i<=4;i++){s+=sv("circle",{cx:C,cy:C,r:rad*i/4,fill:"none",stroke:P.line});s+=txt(C+4,C-rad*i/4+12,fmt(R*i/4,0)+" t",{fs:10,fill:P.muted});}
+  for(let a=0;a<360;a+=30){const [x,y]=toXY(a,R);s+=sv("line",{x1:C,y1:C,x2:x,y2:y,stroke:P.line});const [lx,ly]=toXY(a,R*1.12);s+=txt(lx,ly+4,a+"°",{fs:10,a:"middle",fill:P.muted});}
+  // silueta del remolcado (proa arriba)
+  const hl=rad*.32,hb=hl*Math.min(.45,v.B/v.L*1.2+.08);
+  s+=sv("path",{d:`M${C} ${C-hl} Q${C+hb} ${C-hl*.55} ${C+hb} ${C-hl*.2} L${C+hb} ${C+hl} L${C-hb} ${C+hl} L${C-hb} ${C-hl*.2} Q${C-hb} ${C-hl*.55} ${C} ${C-hl}Z`,fill:P.hull,stroke:P.muted});
+  for(const [i,rf] of refs.entries()){s+=sv("circle",{cx:C,cy:C,r:Math.min(rf.bp,R)/R*rad,fill:"none",stroke:P.go,"stroke-dasharray":"5 4"});s+=txt(C,C+Math.min(rf.bp,R)/R*rad-4,rf.n,{fs:10,a:"middle",fill:P.go});}
+  s+=sv("path",{d:fin.map((p,i)=>(i?"L":"M")+toXY(p.a,p.bp).map(n=>n.toFixed(1)).join(" ")).join(" ")+"Z",fill:P.accent,"fill-opacity":.15,stroke:P.accent,"stroke-width":2});
+  const pm=fin.reduce((a,b)=>b.bp>a.bp?b:a);const [mx2,my2]=toXY(pm.a,pm.bp);
+  s+=sv("circle",{cx:mx2,cy:my2,r:4,fill:P.accent})+txt(mx2+(mx2>C?6:-6),my2-6,`${fmt(pm.bp,1)} t a ${pm.a}°`,{fs:11,fw:600,a:mx2>C?"start":"end"});
+  s+=txt(C,W+16,modo==="puerto"?"BP total según la dirección de viento y corriente (0° = de proa, 90° = de estribor)":"BP requerido según la dirección de viento, corriente y olas (0° = de proa)",{fs:11,a:"middle",fill:P.muted});
+  return s+"</svg>";
+}
+
+function gVelocidad(modo,v,P,flota){
+  const W=720,H=300,l=52,rgt=150,t=14,b=40,pw=W-l-rgt,ph=H-t-b;
+  let xs=[],series=[],xl,xmark=null;
+  if(modo==="puerto"){
+    xl="Viento (kn)";for(let w=0;w<=60;w+=2)xs.push(w);
+    const bp=(w,vc)=>{const f=fuerzaAngulo(modo,v,90,{vw:w,vc});return toT(Math.abs(f.fy))*(1+v.marg/100)/v.eta;};
+    series=[{n:`Con ${fmt(v.vc,1)} kn de corriente`,c:P.accent,ys:xs.map(w=>bp(w,v.vc))},{n:"Sin corriente",c:P.wave,ys:xs.map(w=>bp(w,0))}];
+    xmark=v.vw;
+  }else{
+    xl="Velocidad en el agua (kn)";for(let k=0;k<=10;k+=.25)xs.push(k);
+    const fsw=(modo==="rio"&&v.somera)?(fSom(v.T,v.h)||1):1;
+    const F=(V,vw,hs)=>{const c=Rcasco(v,V*KN,fsw);return c.tot+Rhelice(v,V*KN)+Rviento(v.cdF,geo(v).AF,(vw+V)*KN)+Rolas(v,hs);};
+    series=[{n:"Con calma",c:P.wave,ys:xs.map(V=>bpPara(toT(F(V,0,0))*(1+v.marg/100),0))},
+            {n:`Viento ${fmt(v.vw,0)} kn y Hs ${fmt(v.hs,1)} m`,c:P.accent,ys:xs.map(V=>bpPara(toT(F(V,v.vw,v.hs))*(1+v.marg/100),v.hs))}];
+    xmark=modo==="mar"?v.vt:v.vs+v.vc;
+  }
+  const refs=modo==="puerto"?(()=>{const n=Math.max(1,Math.round(v.ntug));const top=(flota||[]).map(x=>x.bp).sort((a,b)=>b-a).slice(0,n);return top.length?[{n:`Flota: ${top.length} mejores (${fmt(top.reduce((a,b)=>a+b,0),0)} t)`,bp:top.reduce((a,b)=>a+b,0)}]:[];})():(flota||[]).slice(0,5).map(x=>({n:`${x.nombre} (${fmt(x.bp,0)} t)`,bp:x.bp}));
+  const all=series.flatMap(s=>s.ys).filter(isFinite);
+  const Y=niceMax(Math.max(...all,...refs.map(r=>r.bp),1)*1.05), X=xs[xs.length-1];
+  const px=x=>l+x/X*pw, py=y=>t+ph-Math.min(y,Y)/Y*ph;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="color:${P.ink}" role="img" aria-label="BP según ${esc(xl)}">`;
+  for(let i=0;i<=5;i++){const y=py(Y*i/5);s+=sv("line",{x1:l,x2:l+pw,y1:y,y2:y,stroke:P.line})+txt(l-6,y+4,fmt(Y*i/5,0),{fs:10,a:"end",fill:P.muted});}
+  for(let i=0;i<=5;i++){const x=px(X*i/5);s+=txt(x,t+ph+16,fmt(X*i/5,0),{fs:10,a:"middle",fill:P.muted});}
+  s+=txt(l+pw/2,H-6,xl,{fs:11,a:"middle",fill:P.muted})+txt(12,t+ph/2,"BP (t)",{fs:11,fill:P.muted});
+  for(const r of refs){const y=py(r.bp);s+=sv("line",{x1:l,x2:l+pw,y1:y,y2:y,stroke:P.go,"stroke-dasharray":"5 4"})+txt(l+pw+6,y+4,r.n,{fs:10,fill:P.go});}
+  if(xmark!=null&&xmark<=X){const x=px(xmark);s+=sv("line",{x1:x,x2:x,y1:t,y2:t+ph,stroke:P.muted,"stroke-dasharray":"2 3"})+txt(x+4,t+10,modo==="puerto"?"diseño":"pedida",{fs:10,fill:P.muted});}
+  series.forEach((se,i)=>{const d=xs.map((x,j)=>isFinite(se.ys[j])?`${j&&isFinite(se.ys[j-1])?"L":"M"}${px(x).toFixed(1)} ${py(se.ys[j]).toFixed(1)}`:"").join(" ");
+    s+=sv("path",{d,fill:"none",stroke:se.c,"stroke-width":2.2});
+    s+=sv("rect",{x:l+8,y:t+6+i*16,width:14,height:3,fill:se.c})+txt(l+26,t+11+i*16,se.n,{fs:11});});
+  return s+"</svg>";
+}
+function pintarGraficos(r,v){
+  const P=palPantalla();
+  $("gBar").innerHTML=gBarras(r,P);
+  $("gPolar").innerHTML=gPolar(S.modo,v,P,FLOTA);
+  $("gVel").innerHTML=gVelocidad(S.modo,v,P,FLOTA);
+  $("gVelTit").textContent=S.modo==="puerto"?"BP total según el viento":"BP según la velocidad de remolque";
+}
+
+/* ============================ EVENTOS CÁLCULO ============================ */
+let guardT=null;
+function recalcular(repintar){if(repintar)pintarEntradas();pintarResultado();clearTimeout(guardT);guardT=setTimeout(guardarUltimo,600);}
+function guardarUltimo(){return Almacen.guardarConfig("ultimo",{modo:S.modo,v:S.v,cvs:S.cvs,calcNom:$("calcNom").value}).catch(()=>{});}
+function onInput(e){
+  const el=e.target;
+  if(el.dataset.te){const [i,j]=el.dataset.te.split(",").map(Number);const x=parseFloat(el.value);if(x>0&&x<=100){TE[i][j]=x;Almacen.guardarConfig("te",TE).catch(()=>{});pintarResultado();}return;}
+  const k=el.dataset.k;if(!k)return;
+  let val=el.type==="checkbox"?el.checked:el.tagName==="SELECT"?el.value:parseFloat(String(el.value).replace(",","."));
+  if(el.type==="number"&&!isFinite(val))return;
+  setV(k,val);
+  let rep=false;
+  if(k==="tipo"){Object.assign(S.v,coefTipo(val));rep=true;}
+  if(k==="preset"&&PRESETS_MAR[val]){const p=PRESETS_MAR[val];S.v._mar=Object.assign(S.v._mar||{},{vw:p.vw,vc:p.vc,hs:p.hs});rep=true;}
+  if(S.modo==="mar"&&["vw","vc","hs"].includes(k)&&S.v.preset!=="pers"){S.v.preset="pers";const s=document.querySelector('[data-k="preset"]');if(s)s.value="pers";}
+  if(["hel","fren","ntug"].includes(k))rep=true;
+  recalcular(rep&&e.type==="change"||rep&&el.tagName==="SELECT"||rep&&el.type==="checkbox");
+}
+for(const id of ["fRem","fCond","fCoef","teBox"]){$(id).addEventListener("input",onInput);$(id).addEventListener("change",e=>{if(["SELECT"].includes(e.target.tagName)||e.target.type==="checkbox"||e.target.dataset.k==="ntug")onInput(e);});}
+$("teBox").addEventListener("click",e=>{if(e.target.id==="teReset"){TE=teDef();Almacen.guardarConfig("te",TE).catch(()=>{});pintarTe();pintarResultado();}});
+$("coefReset").addEventListener("click",()=>{Object.assign(S.v,coefTipo(S.v.tipo));recalcular(true);});
+$("modoSeg").addEventListener("click",e=>{const m=e.target.dataset.modo;if(!m)return;S.modo=m;pintarModo();recalcular(true);});
+function pintarModo(){for(const b of $("modoSeg").children)b.setAttribute("aria-pressed",String(b.dataset.modo===S.modo));$("modoHint").textContent=MODOS[S.modo].hint;}
+$("calcNom").addEventListener("input",()=>recalcular(false));
+
+/* ============================ CONVOY ============================ */
+/* Ejes del remolcado: x hacia proa, y hacia babor, en metros, origen en el medio del buque.
+   Ángulos de dirección: 0° = hacia proa, 90° = hacia babor (sentido matemático). */
+const FORMAS={
+  guinche:{n:"Tiro de popa con guinche (remolque de mar)",c:"Guinche"},
+  gancho:{n:"Tiro de popa con gancho",c:"Gancho"},
+  proa:{n:"Tiro de proa (cabo desde la proa del remolcador)",c:"Proa"},
+  abarloado:{n:"Abarloado (acoderado)",c:"Abarloado"},
+  empuje:{n:"Empuje",c:"Empuje"},
+  cola:{n:"Remolcador de cola (gobierno y frenado)",c:"Cola"},
+};
+const LINEA_FORMAS=["guinche","gancho","proa","cola"];
+function kForma(f,tipoTug){if(f==="proa")return /Convencional/.test(tipoTug||"")?.5:.9;if(f==="abarloado")return .85;if(f==="cola")return 0;return 1;}
+const mblDNV=bp=>bp<=40?3*bp:bp<=90?(3.8-bp/50)*bp:2*bp;
+function cvDefaults(){return {auto:true,maniobra:null,n:1,arreglo:"paralelo",lado:"ninguno",prof:60,fRP:2.5,kMulti:.9,tugs:[],props:{}};}
+const deg=r=>r*180/Math.PI, rad=d=>d*Math.PI/180;
+const unit=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;return {x:dx/d,y:dy/d,d};};
+
+function hullPoly(v){
+  const L=v.L,B=v.B,h=B/2;
+  if(v.tipo==="buque_fino"||v.tipo==="buque_lleno"){
+    const sh=v.tipo==="buque_fino"?.22:.14, x0=L/2-sh*L, pts=[[-L/2,-h*.85],[-L/2+.04*L,-h],[x0,-h]];
+    for(let i=1;i<=8;i++){const t=i/8;pts.push([x0+sh*L*t,-h*(1-t*t)]);}
+    for(let i=7;i>=1;i--){const t=i/8;pts.push([x0+sh*L*t,h*(1-t*t)]);}
+    pts.push([x0,h],[-L/2+.04*L,h],[-L/2,h*.85]);return pts;}
+  const c=v.tipo==="barcaza"?Math.min(.05*L,B*.3):0;
+  return [[-L/2,-h],[L/2-c,-h],[L/2,-h+c*.6],[L/2,h-c*.6],[L/2-c,h],[-L/2,h]];
+}
+function snapHull(v,p){const P=hullPoly(v);let best=null,bd=1e18;
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1;
+    let t=((p.x-a[0])*dx+(p.y-a[1])*dy)/l2;t=Math.max(0,Math.min(1,t));const q={x:a[0]+t*dx,y:a[1]+t*dy},d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<bd){bd=d;best=q;}}
+  return best;}
+const esBarcaza=v=>v.tipo==="barcaza"||v.tipo==="ponton";
+function tugInfo(t){const f=t.flota&&FLOTA.find(x=>x.id===t.flota);const lt=(f&&f.eslora)||t.lt||30;return {f,bp:f?f.bp:(t.bpGen||0),nombre:f?f.nombre:`Genérico ${fmt(t.bpGen||0,0)} t`,tipo:f?f.tipo:"ASD",lt,bt:lt*.37};}
+
+/* ---- geometría de cada remolcador ---- */
+function tugGeom(t,v){
+  const I=tugInfo(t), lt=I.lt, bt=I.bt, f=t.forma;
+  let P,apex=null,hdg=0,c,att=t.att;
+  if(f==="guinche"){
+    apex=att.length>1?{x:att.reduce((a,p)=>a+p.x,0)/att.length+Math.max(v.B*.55,12),y:att.reduce((a,p)=>a+p.y,0)/att.length}:att[0];
+    const pr=cvProp(t,"cable"), Ld=Math.min(pr.largo,Math.max(1.4*v.L,110));
+    P={x:apex.x+Math.cos(rad(t.phi||0))*Ld,y:apex.y+Math.sin(rad(t.phi||0))*Ld};
+    hdg=t.phi||0;c={x:P.x+Math.cos(rad(hdg))*.3*lt,y:P.y+Math.sin(rad(hdg))*.3*lt};
+  }else if(f==="gancho"||f==="proa"||f==="cola"){
+    apex=att.length>1&&f!=="cola"?{x:att.reduce((a,p)=>a+p.x,0)/att.length+Math.max(v.B*.45,10),y:att.reduce((a,p)=>a+p.y,0)/att.length}:att[0];
+    P={x:t.x,y:t.y};const u=unit(apex,P);
+    if(f==="gancho"){hdg=deg(Math.atan2(u.y,u.x));c={x:P.x+u.x*.3*lt,y:P.y+u.y*.3*lt};}
+    else{hdg=deg(Math.atan2(-u.y,-u.x));c={x:P.x+u.x*.5*lt,y:P.y+u.y*.5*lt};}
+  }else if(f==="abarloado"){
+    const side=t.y>=0?1:-1;c={x:t.x,y:side*(v.B/2+bt/2+.6)};hdg=0;P=c;
+  }else{ // empuje
+    if(S.modo==="puerto"){const side=t.y>=0?1:-1;const sp=snapHull(v,{x:t.x,y:side*v.B});c={x:sp.x,y:sp.y+side*lt/2};hdg=side>0?-90:90;P={x:sp.x,y:sp.y};}
+    else{c={x:-v.L/2-lt/2-.5,y:t.y};hdg=0;P={x:-v.L/2,y:t.y};}
+  }
+  return {I,lt,bt,P,apex,hdg,c};
+}
+function cvKey(t,k){return t.slot+":"+k;}
+function cvProp(t,k){const p=S.cv.props[cvKey(t,k)]||{};const d={cable:{material:"acero",largo:600,peso:9},pennant:{material:"acero",largo:30,peso:9},brida:{material:"acero",peso:9},cabo:{material:"sintetico",peso:0},spring:{material:"sintetico"},proa_l:{material:"sintetico"},popa_l:{material:"sintetico"},trinca:{material:"acero"}}[k.replace(/[0-9]+$/,"")]||{material:"sintetico"};return Object.assign({},d,p);}
+
+/* ---- disposición propuesta ---- */
+function attDefault(v,f,i,n){
+  const L=v.L,B=v.B;
+  if(f==="cola")return [{x:-L/2,y:0}];
+  if(esBarcaza(v)){const yc=B*.42;
+    if(n===1)return (f==="proa")?[{x:L/2,y:0}]:[{x:L/2,y:yc},{x:L/2,y:-yc}];
+    const ys=n===2?[yc,-yc]:n===3?[yc,0,-yc]:[yc,yc/3,-yc/3,-yc];return [{x:L/2,y:ys[i]||0}];}
+  const tip=hullPoly(v).reduce((a,p)=>p[0]>a[0]?p:a);
+  if(n===1)return [{x:tip[0],y:0}];
+  const sp=[[0],[.12,-.12],[.15,0,-.15],[.18,.06,-.06,-.18]][Math.min(n,4)-1];return [snapHull(v,{x:L/2,y:(sp[i]||0)*B})];
+}
+const SPREAD=[[0],[10,-10],[14,0,-14],[18,6,-6,-18]];
+function generar(cfg,v,asign){
+  const n=Math.max(1,Math.min(8,cfg.n|0)), tugs=[];
+  if(S.modo!=="puerto"){
+    const m=cfg.maniobra, cola=cfg.arreglo==="cola"&&n>=2&&LINEA_FORMAS.includes(m), np=cola?n-1:n;
+    for(let i=0;i<np;i++){
+      const t={slot:"R"+(i+1),forma:m,flota:asign[i]?asign[i].id:"",bpGen:asign[i]?0:cfg.bpGen||0};
+      if(m==="guinche"||m==="gancho"||m==="proa"){t.att=attDefault(v,m,i,np);const a=SPREAD[Math.min(np,4)-1][i%4]||0;t.phi=a;
+        const base=t.att.length>1?{x:v.L/2+Math.max(v.B*.45,10),y:0}:t.att[0];const dist=m==="proa"?40:60;t.x=base.x+Math.cos(rad(a))*dist;t.y=base.y+Math.sin(rad(a))*dist;}
+      else if(m==="abarloado"){t.att=[];t.x=-v.L/2+tugInfo(t).lt*.55;t.y=i%2?1:-1;}
+      else{t.att=[];const I=tugInfo(t);t.x=0;t.y=np===1?0:(i-(np-1)/2)*I.bt*1.05;}
+      tugs.push(t);}
+    if(cola){const t={slot:"R"+n,forma:"cola",flota:asign[n-1]?asign[n-1].id:"",bpGen:asign[n-1]?0:cfg.bpGen||0,att:[{x:-v.L/2,y:0}]};t.x=-v.L/2-45;t.y=0;tugs.push(t);}
+  }else{
+    const R=reqPuerto(v), sgn=R.dir>=0?1:-1;
+    const xs=n===1?[0]:n===2?[.34,-.34]:n===3?[.36,0,-.36]:Array.from({length:n},(_,i)=>.4-.8*i/(n-1));
+    xs.forEach((fx,i)=>{const a=asign[i];const t={slot:n===2?(i?"Popa":"Proa"):n===1?"Centro":"R"+(i+1),flota:a?a.id:"",bpGen:a?0:(cfg.bpGenPos?cfg.bpGenPos[i]:cfg.bpGen)||0};
+      const pull=puedeTirar(cfg,sgn);
+      t.forma=cfg.manual&&cfg.maniobra&&cfg.maniobra!=="auto"?cfg.maniobra:(pull?(/Convencional/.test(tugInfo(t).tipo)?"gancho":"proa"):"empuje");
+      const sp=snapHull(v,{x:fx*v.L,y:(t.forma==="empuje"?-sgn:sgn)*v.B});
+      if(LINEA_FORMAS.includes(t.forma)){t.att=[sp];const d=t.forma==="proa"?30:40;t.x=sp.x;t.y=sp.y+sgn*d;}
+      else{t.att=[];t.x=sp.x;t.y=t.forma==="empuje"?-sgn:sgn;}
+      tugs.push(t);});
+  }
+  return tugs;
+}
+function puedeTirar(cfg,sgn){ // con muelle del lado hacia donde hay que llevar el buque, no se puede tirar desde ahí
+  if(cfg.lado==="babor")return sgn<0; if(cfg.lado==="estribor")return sgn>0; return true;}
+function reqPuerto(v){const sw=Math.sin(rad(v.aw)),sc=Math.sin(rad(v.ac)),g=geo(v),ht=v.h>v.T?v.h/v.T:6,cdc=lerp(CD_CORR_HT,CD_CORR,ht);
+  const fw=Rviento(v.cdL,g.AL,v.vw*KN*Math.abs(sw))*Math.sign(sw), fc=.5*v.rho*cdc*v.L*v.T*Math.pow(v.vc*KN*sc,2)/1000*Math.sign(sc);
+  const Fy=fw+fc; // empuje del ambiente hacia babor (+)
+  return {Fy,dir:-Math.sign(Fy)||1,Ft:toT(Math.abs(Fy))*(1+v.marg/100),fw,fc};}
+
+/* ---- evaluación: aporte de cada remolcador, tensiones y MBL ---- */
+function evaluar(tugs,v,r){
+  const geoms=tugs.map(t=>tugGeom(t,v)), out={tugs:[],lineas:[],ok:true,msgs:[]};
+  if(S.modo!=="puerto"){
+    const pull=tugs.map((t,i)=>{const g=geoms[i];let cosA=1;
+      if(t.forma==="guinche"||t.forma==="gancho"||t.forma==="proa"){const u=unit(g.apex,g.P);cosA=Math.max(0,u.x);}
+      return {cosA,k:kForma(t.forma,g.I.tipo)};});
+    const nP=pull.filter((p,i)=>p.k>0&&tugs[i].forma!=="cola").length, km=nP>1?S.cv.kMulti:1;
+    let okAll=true;const porCaso=r.casos.map(c=>{const caps=tugs.map((t,i)=>geoms[i].I.bp*te(geoms[i].I.bp,c.hs)*pull[i].k*pull[i].cosA);const tot=caps.reduce((a,b)=>a+b,0)*km;if(tot<c.Ft)okAll=false;return {c,caps,tot};});
+    const dom=porCaso.reduce((a,b)=>b.c.Ft/Math.max(b.tot,1e-9)>a.c.Ft/Math.max(a.tot,1e-9)?b:a);
+    tugs.forEach((t,i)=>{const g=geoms[i],p=pull[i],capT=dom.caps.reduce((a,b)=>a+b,0)||1;
+      const share=dom.c.Ft*dom.caps[i]/capT, tens=t.forma==="cola"?0:share/Math.max(p.cosA,.05);
+      out.tugs.push({t,g,ang:p.cosA<1?deg(Math.acos(Math.min(1,p.cosA))):0,aporte:Math.min(...porCaso.map(x=>x.caps[i]))*km,need:share,tens,k:p.k,ok:t.forma==="cola"||dom.caps[i]>0});});
+    out.ok=okAll;out.req=r.casos.map(c=>c.Ft);out.tot=Math.min(...porCaso.map(x=>x.tot));out.dom=dom.c;out.km=km;
+    if(nP>1)out.msgs.push(`Con ${nP} remolcadores tirando se aplica un factor de ${fmt(km,2)} por interacción entre ellos (editable).`);
+    if(tugs.some(t=>t.forma==="empuje")&&v.hs>1.5&&S.modo==="mar")out.msgs.push("Empuje con olas de más de 1,5 m: el acople remolcador–remolcado sufre; en mar abierto conviene el tiro de popa con guinche.");
+    if(tugs.some(t=>t.forma==="cola"))out.msgs.push("El remolcador de cola no suma tiro hacia adelante: gobierna y frena. Se dimensiona aparte.");
+  }else{
+    const R=reqPuerto(v), n=tugs.length, sgn=R.dir;
+    const shares=n===2?[v.proa/100,1-v.proa/100]:tugs.map(()=>1/n);
+    let tot=0;
+    tugs.forEach((t,i)=>{const g=geoms[i];let cosA;
+      if(LINEA_FORMAS.includes(t.forma)){const u=unit(g.apex,g.P);cosA=u.y*sgn;}
+      else{const h=rad(g.hdg);cosA=Math.sin(h)*sgn;if(t.forma==="abarloado")cosA=0;}
+      const k=kForma(t.forma,g.I.tipo), need=R.Ft*shares[i], tens=cosA>.15?need/cosA:Infinity, cap=g.I.bp*k*Math.max(0,cosA);
+      tot+=cap;out.tugs.push({t,g,ang:deg(Math.acos(Math.max(-1,Math.min(1,cosA)))),aporte:cap,need,tens,k,ok:cap>=need-1e-9});});
+    out.ok=out.tugs.every(x=>x.ok);out.req=[R.Ft];out.tot=tot;out.R=R;
+    if(S.cv.lado!=="ninguno")tugs.forEach((t,i)=>{const g=geoms[i];const bs=S.cv.lado==="babor"?1:-1;if(g.c.y*bs>v.B/2)out.msgs.push(`${t.slot}: queda del lado del muelle.`);});
+    out.msgs.push("En puerto se verifica la fuerza de través; la longitudinal la toman las máquinas del buque y el remolcador de popa.");
+  }
+  // líneas
+  tugs.forEach((t,i)=>{const x=out.tugs[i],g=x.g,bp=g.I.bp,mar=S.modo==="mar"&&t.forma==="guinche";
+    const add=(k,nom,a,b,tens,req,extra={})=>{const pr=cvProp(t,k);const largo=extra.largo!=null?extra.largo:Math.hypot(b.x-a.x,b.y-a.y);
+      const st=!(pr.mbl>0)?"na":pr.mbl>=req?"go":"stop";if(st==="stop")out.ok=false;
+      out.lineas.push({t,k,nom:`${t.slot} · ${nom}`,a,b,tens,req,pr,largo,st,...extra});};
+    const fFib=bp<50?2.3:1.5;
+    if(LINEA_FORMAS.includes(t.forma)){
+      const legs=t.att.length>1&&t.forma!=="cola";
+      const main=t.forma==="guinche"?"Cable de remolque":t.forma==="proa"?"Cabo de proa del remolcador":t.forma==="cola"?"Cabo de cola":"Cabo de remolque (gancho)";
+      const reqMain=mar?mblDNV(bp):S.cv.fRP*bp*Math.max(x.k,t.forma==="cola"?.9:0);
+      add("cable",main,g.P,g.apex,x.tens,reqMain,t.forma==="guinche"?{roto:true,largo:cvProp(t,"cable").largo,cat:true}:{});
+      if(t.forma==="guinche"){const pp=cvProp(t,"pennant");add("pennant","Pennant",g.apex,g.apex,x.tens,pp.material==="sintetico"?fFib*reqMain:reqMain,{largo:pp.largo,virtual:true});}
+      if(legs){t.att.forEach((p,j)=>{const u=unit(g.apex,p),uc=unit(g.apex,g.P);const cosb=Math.abs(u.x*uc.x+u.y*uc.y)||.5;const tl=x.tens/(t.att.length*cosb);
+        const pr=cvProp(t,"brida"+j);add("brida"+j,`Brida ${j===0?"babor":j===t.att.length-1?"estribor":"centro"}`,g.apex,p,tl,mar?(pr.material==="sintetico"?fFib*reqMain:reqMain):S.cv.fRP*tl);});}
+    }else if(t.forma==="abarloado"){
+      const side=Math.sign(g.c.y),yi=side*v.B/2,ytg=g.c.y-side*g.bt/2,fwd=g.c.x+.42*g.lt,aft=g.c.x-.42*g.lt;
+      const spA={x:fwd,y:ytg},spB={x:aft-.1*g.lt,y:yi};const us=unit(spA,spB);const ts=bp*x.k/Math.max(Math.abs(us.x),.3);
+      add("spring","Spring (toma el tiro)",spA,spB,ts,S.cv.fRP*ts);
+      add("proa_l","Cabo de proa",spA,{x:fwd+12,y:yi},.25*bp,S.cv.fRP*.25*bp,{est:true});
+      add("popa_l","Cabo de popa",{x:aft,y:ytg},{x:aft-10,y:yi},.25*bp,S.cv.fRP*.25*bp,{est:true});
+    }else if(t.forma==="empuje"&&S.modo!=="puerto"){
+      const yb=g.bt*.45;[[yb,-1],[-yb,1]].forEach(([y,s],j)=>{const a={x:-v.L/2-g.lt*.15,y:g.c.y+y},b={x:-v.L/2+Math.min(12,v.L*.15),y:Math.max(-v.B/2,Math.min(v.B/2,g.c.y+y-s*Math.min(v.B*.4,g.bt*1.2)))};
+        add("trinca"+j,`Trinca ${j?"estribor":"babor"}`,a,b,.35*bp,S.cv.fRP*.35*bp,{est:true});});
+    }
+  });
+  if(out.lineas.some(l=>l.st==="na"))out.msgs.push("Cargá el MBL de cada línea para verificarla.");
+  if(out.lineas.some(l=>l.est))out.msgs.push("Las tensiones de spring, cabos de proa y popa del abarloado y de las trincas de empuje son estimaciones (fracción del BP); para el MBL se usan como referencia.");
+  return out;
+}
+/* Catenaria del cable de remolque: span y flecha para una tensión horizontal H (t) */
+function catenaria(largo,pesoKgM,Ht){const w=pesoKgM*G/1000;if(!(w>0)||!(largo>0))return null;const H=Math.max(Ht*G,.01);const a=H/w;const x=2*a*Math.asinh(largo/(2*a));return {span:x,flecha:a*(Math.cosh(x/(2*a))-1)};}
+
+/* ---- propuesta automática ---- */
+function* combis(arr,k,start=0,cur=[]){if(cur.length===k){yield cur.slice();return;}for(let i=start;i<arr.length;i++){cur.push(arr[i]);yield* combis(arr,k,i+1,cur);cur.pop();}}
+function* perms(a,k){if(k===0){yield [];return;}for(let i=0;i<a.length;i++){const rest=a.slice(0,i).concat(a.slice(i+1));for(const p of perms(rest,k-1))yield [a[i],...p];}}
+function autoConvoy(v,r){
+  const cfg=Object.assign({},S.cv,{manual:false});
+  if(S.modo!=="puerto"){
+    cfg.maniobra=S.modo==="mar"?"guinche":"gancho";cfg.arreglo="paralelo";
+    const fl=FLOTA.slice().sort((a,b)=>a.bp-b.bp);
+    for(let n=1;n<=Math.min(4,fl.length);n++){let best=null;
+      for(const c of combis(fl,n)){cfg.n=n;const tg=generar(cfg,v,c);const e=evaluar(tg,v,r);const ok=e.tot>=Math.max(...e.req)-1e-9;
+        if(ok){const s=c.reduce((a,b)=>a+b.bp,0);if(!best||s<best.s)best={s,tg,n};}}
+      if(best)return {cfg:Object.assign(cfg,{n:best.n}),tugs:best.tg,msg:null};}
+    cfg.n=1;cfg.bpGen=Math.ceil(r.bpReq*10)/10;
+    return {cfg,tugs:generar(cfg,v,[]),msg:FLOTA.length?`Ninguna combinación de hasta 4 remolcadores de la flota alcanza: se propone uno genérico de ${fmt(cfg.bpGen,1)} t.`:`Sin flota cargada: se propone un remolcador genérico de ${fmt(cfg.bpGen,1)} t.`};
+  }
+  const n0=Math.max(1,Math.round(v.ntug));
+  for(let n=n0;n<=Math.max(n0,Math.min(4,FLOTA.length));n++){if(FLOTA.length<n)break;let best=null;cfg.n=n;
+    for(const p of perms(FLOTA,n)){const tg=generar(cfg,v,p);const e=evaluar(tg,v,r);if(e.tugs.every(x=>x.ok)){const s=p.reduce((a,b)=>a+b.bp,0);if(!best||s<best.s)best={s,tg};}}
+    if(best)return {cfg,tugs:best.tg,msg:n>n0?`Con ${n0} remolcadores de la flota no alcanza: se proponen ${n}.`:null};}
+  cfg.n=n0;const R=reqPuerto(v);const sh=n0===2?[v.proa/100,1-v.proa/100]:Array(n0).fill(1/n0);
+  const tmp=generar(Object.assign({},cfg,{bpGen:1}),v,[]);cfg.bpGenPos=tmp.map((t,i)=>Math.ceil(R.Ft*sh[i]/kForma(t.forma,"ASD")*10)/10);
+  return {cfg,tugs:generar(cfg,v,[]),msg:FLOTA.length?"Ninguna combinación de la flota alcanza: se proponen remolcadores genéricos con el BP necesario en cada posición.":"Sin flota cargada: se proponen remolcadores genéricos con el BP necesario en cada posición."};
+}
+
+/* ---- dibujo ---- */
+let CV=null; // último resultado del convoy
+function dibujoConvoy(v,ev,P,opt={}){
+  const tugs=ev.tugs.map(x=>x.t), L=v.L,B=v.B;
+  const pts=[...hullPoly(v).map(p=>({x:p[0],y:p[1]}))];
+  ev.tugs.forEach(x=>{const g=x.g;pts.push(g.c,{x:g.c.x+g.lt*.6,y:g.c.y+g.lt*.6},{x:g.c.x-g.lt*.6,y:g.c.y-g.lt*.6});if(g.P)pts.push(g.P);});
+  if(S.modo==="puerto"&&S.cv.lado!=="ninguno"){const s=S.cv.lado==="babor"?1:-1;pts.push({x:-.8*L,y:s*(B/2+22)},{x:.8*L,y:s*(B/2+22)});}
+  const VEC=opt.vectores===false?[]:vecLayout(v,ev,P);
+  for(const f of VEC)pts.push(f.st,f.en,{x:f.lp.x+(f.a==="middle"?0:f.lab.length*Math.max(L,B)/75),y:f.lp.y});
+  let x0=Math.min(...pts.map(p=>p.x)),x1=Math.max(...pts.map(p=>p.x)),y0=Math.min(...pts.map(p=>p.y)),y1=Math.max(...pts.map(p=>p.y)),pad;
+  if(opt.vb){x0=opt.vb[0];x1=x0+opt.vb[2];y1=-opt.vb[1];y0=y1-opt.vb[3];pad=opt.vb[2]*.07;}
+  else{pad=Math.max(L,x1-x0)*.12;x0-=pad;x1+=pad;y0-=pad;y1+=pad;
+  if((y1-y0)<(x1-x0)*.45){const m=(y0+y1)/2,h=(x1-x0)*.45;y0=m-h/2;y1=m+h/2;}}
+  const W=x1-x0,H=y1-y0,fs=W/70,sw=W/500;
+  const Y=y=>-y, pt=p=>`${p.x.toFixed(2)},${Y(p.y).toFixed(2)}`;
+  let s=`<svg id="cvSvg" viewBox="${x0.toFixed(1)} ${(-y1).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}" width="100%" style="color:${P.ink};background:${P.bg};touch-action:none;display:block;border-radius:6px" role="img" aria-label="Dibujo del convoy"><style>text{pointer-events:none}</style>`;
+  const flecha=(a,b,col,w)=>{const u=unit(a,b),hl=Math.min(u.d*.45,fs*1.3),hw=hl*.45,e={x:b.x-u.x*hl,y:b.y-u.y*hl};
+    return sv("line",{x1:a.x,y1:Y(a.y),x2:e.x,y2:Y(e.y),stroke:col,"stroke-width":w})+sv("polygon",{points:[b,{x:e.x-u.y*hw,y:e.y+u.x*hw},{x:e.x+u.y*hw,y:e.y-u.x*hw}].map(pt).join(" "),fill:col});};
+  // escala gráfica
+  const sb=niceMax(W/6);s+=sv("line",{x1:x0+pad*.4,x2:x0+pad*.4+sb,y1:-y0-pad*.4,y2:-y0-pad*.4,stroke:P.muted,"stroke-width":sw*2})+txt(x0+pad*.4,-y0-pad*.4-fs*.5,`${fmt(sb,0)} m`,{fs,fill:P.muted});
+  // muelle
+  if(S.modo==="puerto"&&S.cv.lado!=="ninguno"){const s2=S.cv.lado==="babor"?1:-1;const yb=s2*(B/2+2);s+=sv("rect",{x:-.8*L,y:Math.min(Y(yb),Y(yb+s2*18)),width:1.6*L,height:18,fill:P.line})+txt(0,Y(yb+s2*9)+fs*.35,"MUELLE",{fs,a:"middle",fill:P.muted,fw:600});}
+  // casco
+  s+=sv("polygon",{points:hullPoly(v).map(p=>pt({x:p[0],y:p[1]})).join(" "),fill:P.hull,stroke:P.muted,"stroke-width":sw*1.5});
+  s+=sv("line",{x1:-L/2,x2:L/2,y1:0,y2:0,stroke:P.muted,"stroke-dasharray":`${fs} ${fs*.6}`,"stroke-width":sw});
+  s+=txt(L/2-fs*.6,Y(0)-fs*.5,"PROA",{fs:fs*.8,a:"end",fill:P.muted,fw:600});
+  // líneas
+  for(const l of ev.lineas){if(l.virtual)continue;const col=l.st==="stop"?P.stop:l.st==="go"?P.go:P.ink;
+    s+=sv("line",{x1:l.a.x,y1:Y(l.a.y),x2:l.b.x,y2:Y(l.b.y),stroke:col,"stroke-width":sw*2.2,"stroke-dasharray":l.est?`${sw*6} ${sw*3}`:"none"});
+    if(l.roto&&l.largo>Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)+1){const m={x:(l.a.x+l.b.x)/2,y:(l.a.y+l.b.y)/2},u=unit(l.a,l.b),nx=-u.y,ny=u.x,k=fs*.7;
+      for(const o of [-.35,.35])s+=sv("line",{x1:m.x+u.x*o*k-nx*k,y1:Y(m.y+u.y*o*k-ny*k),x2:m.x+u.x*o*k+nx*k,y2:Y(m.y+u.y*o*k+ny*k),stroke:P.bg,"stroke-width":sw*5})+sv("line",{x1:m.x+u.x*o*k-nx*k,y1:Y(m.y+u.y*o*k-ny*k),x2:m.x+u.x*o*k+nx*k,y2:Y(m.y+u.y*o*k+ny*k),stroke:col,"stroke-width":sw*1.5});
+      s+=txt(m.x+nx*fs*1.4,Y(m.y+ny*fs*1.4),`${fmt(l.largo,0)} m`,{fs:fs*.85,a:"middle",fill:col,fw:600});}}
+  // vectores (debajo de remolcadores y puntos, para poder arrastrarlos)
+  for(const f of VEC){s+=flecha(f.st,f.en,f.col,sw*f.w)+txt(f.lp.x,Y(f.lp.y)+fs*.3,f.lab,{fs:fs*.8,fill:f.col,fw:600,a:f.a||"start"});}
+  // puntos de amarre (arrastrables)
+  ev.tugs.forEach((x,i)=>x.t.att.forEach((p,j)=>{s+=sv("circle",{cx:p.x,cy:Y(p.y),r:fs*.45,fill:P.bg,stroke:P.accent,"stroke-width":sw*2,"data-drag":`att:${i}:${j}`,style:"cursor:grab"},"<title>Punto de amarre: arrastralo sobre el casco</title>");}));
+  // remolcadores
+  ev.tugs.forEach((x,i)=>{const g=x.g,h=rad(g.hdg),c=Math.cos(h),sn=Math.sin(h),lt=g.lt,bt=g.bt;
+    const loc=[[.5,0],[.32,.5],[-.5,.5],[-.5,-.5],[.32,-.5]].map(([a,b])=>({x:g.c.x+a*lt*c-b*bt*sn,y:g.c.y+a*lt*sn+b*bt*c}));
+    const col=x.ok?P.tug:P.stop;
+    s+=sv("polygon",{points:loc.map(pt).join(" "),fill:col,stroke:P.bg,"stroke-width":sw,"data-drag":`tug:${i}`,style:"cursor:grab"},`<title>${esc(x.t.slot)} · ${esc(g.I.nombre)}: arrastralo para moverlo</title>`);
+    s+=txt(g.c.x,Y(g.c.y)-bt*.9,`${x.t.slot} · ${g.I.nombre}`,{fs:fs*.85,a:"middle",fw:600,fill:col});});
+  return s+"</svg>";
+}
+
+function convoyEval(v,r,keep){let msg=null;
+  if(S.cv.auto&&!keep){const a=autoConvoy(v,r);S.cv.tugs=a.tugs;S.cv.n=a.cfg.n;S.cv.maniobra=S.modo==="puerto"?"auto":a.cfg.maniobra;S.cv.arreglo=a.cfg.arreglo||S.cv.arreglo;S.cv.bpGen=a.cfg.bpGen;msg=a.msg;S.cv.msg=msg;}
+  else{if(!S.cv.tugs.length)S.cv.tugs=generar(Object.assign({},S.cv,{manual:true,bpGen:r.bpReq}),v,FLOTA.slice(0,S.cv.n));msg=S.cv.auto?S.cv.msg:null;}
+  return {ev:evaluar(S.cv.tugs,v,r),msg};}
+function vecLayout(v,ev,P){
+  const L=v.L,B=v.B,out=[];
+  const xs=[-L/2,L/2,...ev.tugs.map(x=>x.g.c.x)],ys=[-B/2,B/2,...ev.tugs.map(x=>x.g.c.y)];
+  const f0=Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...ys)-Math.min(...ys))*1.6,L)*1.3/70;
+  const comps=(S.modo==="puerto"?[{n:"Viento",fx:0,fy:ev.R.fw},{n:"Corriente",fx:0,fy:ev.R.fc}]:(ev.dom?ev.dom.items.map(i=>({n:i.n,fx:-i.kN,fy:0})):[])).filter(c=>Math.hypot(c.fx,c.fy)>0);
+  const tot={n:"Total ambiente",fx:comps.reduce((a,c)=>a+c.fx,0),fy:comps.reduce((a,c)=>a+c.fy,0)};
+  const tugF=ev.tugs.filter(x=>x.aporte>0&&x.need>0).map(x=>{const g=x.g;let u;if(LINEA_FORMAS.includes(x.t.forma))u=unit(g.apex,g.P);else{const h=rad(g.hdg);u={x:Math.cos(h),y:Math.sin(h)};}return {x,u,kN:x.need*G};});
+  const mt=Math.hypot(tot.fx,tot.fy), mx=Math.max(mt,...tugF.map(t=>t.kN),1e-6), sc=.5*L/mx;
+  const vis=comps.filter(c=>Math.hypot(c.fx,c.fy)>=mt*.03);if(vis.length>1)vis.push(tot);
+  if(S.modo==="puerto"){const gap=Math.max(f0*3.2,L*.07);vis.forEach((c,k)=>{const m=Math.hypot(c.fx,c.fy),uy=Math.sign(c.fy)||1,xk=-L/2-gap*(k+1)+gap*.4,len=m*sc,st={x:xk,y:-uy*len/2},en={x:xk,y:uy*len/2};
+      out.push({st,en,col:c===tot?P.ink:colItem(c.n),w:c===tot?5:4,lab:`${c.n} ${fmt(toT(m),1)} t`,lp:{x:xk,y:en.y+uy*f0*1.1},a:"middle"});});}
+  else{const lado=[1,-1].map(sg=>ev.tugs.filter(x=>x.g.c.y*sg>B/2).reduce((a,x)=>Math.max(a,x.g.bt+1),0));
+    const sg=lado[0]<=lado[1]?1:-1, ext=Math.min(lado[0],lado[1]), gap=Math.max(f0*1.9,B*.15);
+    vis.forEach((c,k)=>{const m=Math.abs(c.fx),len=m*sc,yk=sg*(B/2+ext+gap*(k+1)),st={x:L/2,y:yk},en={x:L/2-len,y:yk};
+      out.push({st,en,col:c===tot?P.ink:colItem(c.n),w:c===tot?5:4,lab:`${c.n} ${fmt(toT(m),1)} t`,lp:{x:L/2+f0*.5,y:yk}});});}
+  for(const f of tugF){const g=f.x.g,st={x:g.c.x+f.u.x*g.lt*.55,y:g.c.y+f.u.y*g.lt*.55},len=f.kN*sc,en={x:st.x+f.u.x*len,y:st.y+f.u.y*len};
+    out.push({st,en,col:P.accent,w:4,lab:`${fmt(toT(f.kN),1)} t`,lp:{x:en.x+f.u.x*f0*1.4,y:en.y+f.u.y*f0*1.4},a:"middle"});}
+  return out;
+}
+/* ---- pantalla del convoy ---- */
+const CV_MAN_TOW=["guinche","gancho","proa","abarloado","empuje"], CV_MAN_PTO=["auto","proa","gancho","empuje"];
+function cvCampos(){
+  const c=S.cv, tow=S.modo!=="puerto", f=(k,l,inp)=>`<label>${esc(l)}${inp}</label>`;
+  const sel=(k,opts,val)=>`<select data-cv-k="${k}">${opts.map(([a,b])=>`<option value="${esc(a)}"${a===val?" selected":""}>${esc(b)}</option>`).join("")}</select>`;
+  const num=(k,val,st,mn)=>`<input type="number" data-cv-k="${k}" value="${val}" step="${st}" min="${mn}">`;
+  let h=f("m","Maniobra",sel("maniobra",(tow?CV_MAN_TOW:CV_MAN_PTO).map(m=>[m,m==="auto"?"Según el lado del muelle":FORMAS[m].n]),c.maniobra||(tow?"guinche":"auto")));
+  h+=f("n","Cantidad de remolcadores",num("n",c.n,1,1));
+  if(tow)h+=f("a","Disposición",sel("arreglo",[["paralelo","En paralelo (abanico)"],["cola","Con remolcador de cola"]],c.arreglo));
+  else h+=f("l","Muelle",sel("lado",[["ninguno","Sin muelle (fondeo, boya)"],["babor","Muelle a babor"],["estribor","Muelle a estribor"]],c.lado));
+  if(S.modo==="mar")h+=f("p","Profundidad mínima de la ruta (m)",num("prof",c.prof,1,1));
+  if(tow)h+=f("k","Factor por varios remolcadores",num("kMulti",c.kMulti,.05,.5));
+  h+=f("r",S.modo==="mar"?"Factor MBL de cabos (no cable de mar)":"Factor de seguridad de líneas (MBL / carga)",num("fRP",c.fRP,.1,1));
+  $("cvCfg").innerHTML=h;
+}
+function pintarConvoy(opt={}){
+  const v=vModo(), r=calcular(S.modo,v);
+  if(r.err){$("cvVerd").className="verdict stop";$("cvVerd").innerHTML=`<b>Faltan datos</b><span>${esc(r.err)}</span>`;$("cvDib").innerHTML="";$("cvTugs").innerHTML="";$("cvLin").innerHTML="";return null;}
+  const {ev,msg}=convoyEval(v,r,opt.keep);CV={ev,v,r,msg};
+  if(!opt.soloDibujo){for(const b of $("cvModo").children)b.setAttribute("aria-pressed",String((b.dataset.cv==="auto")===!!S.cv.auto));cvCampos();}
+  const req=Math.max(...ev.req), tow=S.modo!=="puerto";
+  $("cvVerd").className="verdict "+(ev.ok?"go":"stop");
+  $("cvVerd").innerHTML=`<div><div class="lbl">${S.cv.auto?"Propuesta automática":"Configuración manual"} · ${ev.tugs.length} remolcador${ev.tugs.length>1?"es":""}</div><b class="big" style="font-size:1.9rem">${ev.ok?"Alcanza":"No alcanza"}</b></div>
+   <span>${tow?`Tiro efectivo en el peor caso ${fmt(ev.tot,1)} t contra ${fmt(req,1)} t necesarios (${esc(ev.dom.tit)}).`:`Fuerza de través a sostener ${fmt(req,1)} t (con margen); aporte de los remolcadores ${fmt(ev.tot,1)} t.`}${msg?`<br>${esc(msg)}`:""}</span>`;
+  const vb=opt.vb||null;
+  $("cvDib").innerHTML=dibujoConvoy(v,ev,palPantalla(),{vectores:$("cvVec").checked,vb});
+  if(opt.soloDibujo&&!opt.tablas)return ev;
+  // remolcadores
+  const fOpts=t=>`<option value="">Genérico</option>`+FLOTA.map(x=>`<option value="${esc(x.id)}"${x.id===t.flota?" selected":""}>${esc(x.nombre)} · ${fmt(x.bp,0)} t</option>`).join("");
+  const forms=tow?CV_MAN_TOW.concat("cola"):["proa","gancho","empuje"];
+  $("cvTugs").innerHTML=`<table><thead><tr><th>Posición</th><th style="text-align:left">Remolcador</th><th>BP cert.</th><th style="text-align:left">Forma de trabajo</th><th>Ángulo</th><th>Aporte</th><th>Necesita</th><th>Tensión</th><th style="text-align:left">Estado</th></tr></thead><tbody>${ev.tugs.map((x,i)=>{const t=x.t,g=x.g;
+    return `<tr data-i="${i}"><td class="txt"><b>${esc(t.slot)}</b></td><td class="txt"><select data-tg="flota">${fOpts(t)}</select></td>
+    <td>${t.flota?fmt(g.I.bp,1)+" t":`<input type="number" data-tg="bpGen" value="${t.bpGen||0}" step="0.5" min="0" style="width:6em">`}</td>
+    <td class="txt"><select data-tg="forma">${forms.map(f=>`<option value="${f}"${f===t.forma?" selected":""}>${esc(FORMAS[f].c)}</option>`).join("")}</select></td>
+    <td>${fmt(x.ang,0)}°</td><td>${fmt(x.aporte,1)} t</td><td>${fmt(x.need,1)} t</td><td>${isFinite(x.tens)?fmt(x.tens,1)+" t":"—"}</td>
+    <td class="txt">${t.forma==="cola"?'<span class="chip na">Gobierno</span>':tow?(x.aporte>0?'<span class="chip go">Tira</span>':'<span class="chip stop">No aporta</span>'):(x.ok?'<span class="chip go">Alcanza</span>':'<span class="chip stop">'+(isFinite(x.tens)?"No alcanza":"Mal orientado")+'</span>')}${(()=>{const vg=g.I.f&&vigencia(g.I.f);return vg==="stop"?' <span class="chip stop">Cert. vencido</span>':""})()}</td></tr>`;}).join("")}</tbody></table>
+    <p class="note" style="margin-top:6px">${tow?"Aporte: BP × eficiencia Te con las olas del peor caso × forma de trabajo × coseno del ángulo de la línea"+(ev.km<1?` × ${fmt(ev.km,2)} por varios remolcadores`:"")+". Necesita: la parte de la fuerza total que le toca en el caso que manda.":"Aporte: BP × forma de trabajo × coseno del ángulo entre la línea (o el empuje) y la dirección en que hay que llevar el buque. Necesita: su parte de la fuerza de través con margen."} Forma de trabajo: proa 0,9 (convencional 0,5), abarloado 0,85.</p>`;
+  // líneas
+  $("cvLin").innerHTML=ev.lineas.length?`<table><thead><tr><th>Línea</th><th style="text-align:left">Material</th><th>Largo (m)</th><th>Peso sum. (kg/m)</th><th>Tensión</th><th>MBL requerido</th><th>MBL (t)</th><th style="text-align:left">Estado</th></tr></thead><tbody>${ev.lineas.map((l,j)=>{const ed=l.k==="cable"&&l.t.forma==="guinche"||l.k==="pennant";
+    return `<tr data-j="${j}"><td class="txt">${esc(l.nom)}${l.est?' <span class="muted">(estimada)</span>':""}</td>
+    <td class="txt"><select data-ln="material"><option value="acero"${l.pr.material==="acero"?" selected":""}>Cable de acero</option><option value="sintetico"${l.pr.material==="sintetico"?" selected":""}>Sintético</option></select></td>
+    <td>${ed?`<input type="number" data-ln="largo" value="${l.pr.largo}" step="5" min="1" style="width:6em">`:fmt(l.largo,0)}</td>
+    <td>${l.cat?`<input type="number" data-ln="peso" value="${l.pr.peso}" step="0.5" min="0" style="width:5em">`:"—"}</td>
+    <td>${isFinite(l.tens)?fmt(l.tens,1)+" t":"—"}</td><td>${isFinite(l.req)?fmt(l.req,1)+" t":"—"}</td>
+    <td><input type="number" data-ln="mbl" value="${l.pr.mbl||""}" step="1" min="0" placeholder="—" style="width:6em"></td>
+    <td class="txt"><span class="chip ${l.st}">${l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"}</span></td></tr>`;}).join("")}</tbody></table>
+    <p class="note" style="margin-top:6px">${S.modo==="mar"?"Cable de remolque de mar: MBL ≥ 3 × BP hasta 40 t, (3,8 − BP/50) × BP de 40 a 90 t y 2 × BP por encima (DNV / IMO MSC/Circ.884). Pennant y brida de acero: igual que el cable; de fibra: 2,3 × MBL del cable si el BP es menor a 50 t, 1,5 × si es mayor. ":""}Demás líneas: factor ${fmt(S.cv.fRP,1)} sobre el BP del remolcador o sobre la tensión estimada.</p>`:`<p class="note">Esta configuración no usa líneas.</p>`;
+  // catenaria
+  const cats=ev.lineas.filter(l=>l.cat);
+  const prof=S.modo==="mar"?S.cv.prof:v.h;
+  $("cvCat").innerHTML=cats.map(l=>{const bp=l.t.flota?tugInfo(l.t).bp:l.t.bpGen||0;const mbl=l.pr.mbl||l.req;const lmin=1800*bp/mbl;
+    const ftMin=Math.min(...r.casos.map(c=>c.Ft)),fDom=ev.dom?ev.dom.Ft:ftMin;
+    const Hc=l.tens*ftMin/Math.max(fDom,1e-9), Hd=l.tens;
+    const cc=catenaria(l.pr.largo,l.pr.peso,Hc), cd=catenaria(l.pr.largo,l.pr.peso,Hd);
+    const ok=cc&&cc.flecha<prof*.8;
+    return `<div class="card"><div class="lbl">Catenaria · ${esc(l.nom)}</div>
+      <span>Largo cargado <b class="mono">${fmt(l.pr.largo,0)} m</b> · mínimo DNV <b class="mono">${fmt(lmin,0)} m</b> (1800 × BP / MBL) ${l.pr.largo>=lmin?'<span class="chip go">Alcanza</span>':'<span class="chip stop">Corto</span>'}</span>
+      ${cc?`<span>Flecha con la tensión mínima (${fmt(Hc,1)} t): <b class="mono">${fmt(cc.flecha,1)} m</b> · con la tensión de diseño (${fmt(Hd,1)} t): <b class="mono">${fmt(cd.flecha,1)} m</b></span>
+      <span>Profundidad mínima ${fmt(prof,0)} m ${ok?'<span class="chip go">El cable no toca fondo</span>':'<span class="chip stop">Riesgo de tocar fondo</span>'}<span class="hint"> (se pide flecha menor al 80 % de la profundidad)</span></span>`:`<span class="hint">Cargá el peso sumergido del cable para calcular la catenaria.</span>`}</div>`;}).join("");
+  $("cvAv").innerHTML=ev.msgs.map(m=>`<li>${esc(m)}</li>`).join("");$("cvAvBox").hidden=!ev.msgs.length;
+  return ev;
+}
+function cvCambio(){clearTimeout(guardT);guardT=setTimeout(guardarUltimo,600);}
+$("cvModo").addEventListener("click",e=>{const m=e.target.dataset.cv;if(!m)return;S.cv.auto=m==="auto";if(!S.cv.auto&&!S.cv.tugs.length)S.cv.tugs=[];pintarConvoy({keep:!S.cv.auto});cvCambio();});
+$("cvRehacer").addEventListener("click",()=>{S.cv.auto=true;pintarConvoy();cvCambio();});
+$("cvVec").addEventListener("change",()=>pintarConvoy({keep:true,soloDibujo:true}));
+$("cvCfg").addEventListener("change",e=>{const k=e.target.dataset.cvK;if(!k)return;let val=e.target.tagName==="SELECT"?e.target.value:parseFloat(e.target.value);if(e.target.type==="number"&&!isFinite(val))return;
+  if(k==="n")val=Math.max(1,Math.min(8,Math.round(val)));S.cv[k]=val;
+  if(["maniobra","n","arreglo","lado"].includes(k)){
+    if(k==="lado"&&S.cv.auto){pintarConvoy();cvCambio();return;}
+    S.cv.auto=false;const v=vModo();const prev=S.cv.tugs;
+    S.cv.tugs=generar(Object.assign({},S.cv,{manual:true,bpGen:S.cv.bpGen||(ULT&&ULT.r&&ULT.r.bpReq)||0}),v,Array.from({length:S.cv.n},(_,i)=>prev[i]&&prev[i].flota?FLOTA.find(x=>x.id===prev[i].flota):null).map(x=>x||null));
+    S.cv.tugs.forEach((t,i)=>{if(prev[i]&&!prev[i].flota&&prev[i].bpGen)t.bpGen=prev[i].bpGen;});
+  }
+  pintarConvoy({keep:true});cvCambio();});
+$("cvTugs").addEventListener("change",e=>{const k=e.target.dataset.tg;if(!k)return;const i=+e.target.closest("tr").dataset.i;const t=S.cv.tugs[i];if(!t)return;S.cv.auto=false;
+  if(k==="flota"){const old=tugInfo(t).bp;t.flota=e.target.value;if(!t.flota)t.bpGen=old;}
+  if(k==="bpGen")t.bpGen=Math.max(0,parseFloat(e.target.value)||0);
+  if(k==="forma"&&e.target.value==="cola"){const v=vModo();Object.assign(t,{forma:"cola",att:[{x:-v.L/2,y:0}],x:-v.L/2-45,y:0,phi:0});}
+  else if(k==="forma"){const v=vModo();const nt=generar(Object.assign({},S.cv,{manual:true,maniobra:e.target.value,arreglo:"paralelo"}),v,[]);const src=nt[Math.min(i,nt.length-1)];Object.assign(t,{forma:e.target.value,att:src.att,x:src.x,y:src.y,phi:src.phi||0});}
+  pintarConvoy({keep:true});cvCambio();});
+$("cvLin").addEventListener("change",e=>{const k=e.target.dataset.ln;if(!k)return;const l=CV.ev.lineas[+e.target.closest("tr").dataset.j];if(!l)return;const key=cvKey(l.t,l.k);const p=S.cv.props[key]=S.cv.props[key]||{};
+  p[k]=k==="material"?e.target.value:(e.target.value===""?null:parseFloat(e.target.value));pintarConvoy({keep:true});cvCambio();});
+/* arrastre */
+let DRAG=null,dragRaf=0;
+$("cvDib").addEventListener("pointerdown",e=>{const el=e.target.closest("[data-drag]");if(!el)return;const svg=$("cvSvg");e.preventDefault();
+  const [kind,i,j]=el.dataset.drag.split(":");DRAG={kind,i:+i,j:+j,inv:svg.getScreenCTM().inverse(),vb:svg.getAttribute("viewBox").split(" ").map(Number),moved:false};});
+window.addEventListener("pointermove",e=>{if(!DRAG)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(DRAG.inv);const m={x:p.x,y:-p.y};
+  const v=vModo(),t=S.cv.tugs[DRAG.i];if(!t)return;DRAG.moved=true;S.cv.auto=false;
+  if(DRAG.kind==="att"){t.att[DRAG.j]=snapHull(v,m);}
+  else if(t.forma==="guinche"){const g=tugGeom(t,v);t.phi=Math.max(-75,Math.min(75,deg(Math.atan2(m.y-g.apex.y,m.x-g.apex.x))));}
+  else if(LINEA_FORMAS.includes(t.forma)){t.x=m.x;t.y=m.y;}
+  else if(t.forma==="abarloado"){t.x=Math.max(-v.L/2,Math.min(v.L/2,m.x));t.y=m.y>=0?1:-1;}
+  else if(t.forma==="empuje"){if(S.modo==="puerto"){t.x=Math.max(-v.L/2,Math.min(v.L/2,m.x));t.y=m.y>=0?1:-1;}else t.y=Math.max(-v.B/2,Math.min(v.B/2,m.y));}
+  cancelAnimationFrame(dragRaf);dragRaf=requestAnimationFrame(()=>pintarConvoy({keep:true,soloDibujo:true,vb:DRAG&&DRAG.vb}));});
+window.addEventListener("pointerup",()=>{if(!DRAG)return;const mv=DRAG.moved;DRAG=null;if(mv){pintarConvoy({keep:true});cvCambio();}});
+
+/* ============================ NAVEGACIÓN ============================ */
+const VISTAS={calc:"vCalc",convoy:"vConvoy",flota:"vFlota",guard:"vGuard",metodo:"vMetodo"};
+function ir(vw){for(const [k,id] of Object.entries(VISTAS))$(id).hidden=k!==vw;for(const b of $("appNav").children)b.toggleAttribute("aria-current",b.dataset.view===vw),b.dataset.view===vw&&b.setAttribute("aria-current","page");if(vw==="guard")pintarGuardados();if(vw==="flota")pintarFlota();if(vw==="calc")pintarResultado();if(vw==="convoy")pintarConvoy();window.scrollTo(0,0);}
+$("appNav").addEventListener("click",e=>{const v=e.target.dataset.view;if(v)ir(v);});
+function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+
+/* ============================ FLOTA ============================ */
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+async function cargarFlota(){FLOTA=(await Almacen.listarRemolcadores()).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));}
+function fechaAR(d){if(!d)return "—";const [y,m,dd]=d.split("-");return `${dd}/${m}/${y}`;}
+function pintarFlota(){
+  $("tugList").innerHTML=FLOTA.length?FLOTA.map(t=>{const vg=vigencia(t);
+    return `<div class="tug" data-id="${esc(t.id)}"><div class="stack" style="gap:2px"><b>${esc(t.nombre)}</b>
+      <span class="hint">${esc(t.tipo)}${t.matricula?" · "+esc(t.matricula):""}${t.eslora?" · "+fmt(t.eslora,1)+" m":""}</span>
+      <span>BP certificado <b class="mono" style="font-size:1rem">${fmt(t.bp,1)} t</b></span>
+      <span class="hint">Prueba ${fechaAR(t.fecha)} · vence ${fechaAR(t.vence)} ${vg?`<span class="chip ${vg}">${vg==="stop"?"Vencido":vg==="warn"?"Vence pronto":"Vigente"}</span>`:""}</span>
+      ${t.notas?`<span class="hint">${esc(t.notas)}</span>`:""}
+      <span class="hint">${t.cert?`Certificado: ${esc(t.cert.nombre)} (${fmt(t.cert.tam/1048576,2)} MB)`:"Sin certificado cargado"}</span></div>
+      <div class="stack" style="gap:6px">${t.cert?`<button type="button" class="small" data-acc="ver">Ver certificado</button><button type="button" class="small ghost" data-acc="bajar">Descargar</button>`:""}
+      <button type="button" class="small ghost" data-acc="editar">Editar</button><button type="button" class="small danger" data-acc="borrar">Borrar</button></div></div>`;}).join("")
+    :`<p class="note">Sin remolcadores cargados.</p>`;
+}
+function limpiarForm(){$("tugForm").reset();$("tId").value="";$("tugFormTit").textContent="Agregar remolcador";$("tCancelar").hidden=true;$("tCertAct").textContent="";}
+$("tCancelar").addEventListener("click",limpiarForm);
+$("tugForm").addEventListener("submit",async e=>{
+  e.preventDefault();const msg=$("tMsg");msg.className="hint";
+  const file=$("tCert").files[0];
+  if(file&&file.size>15*1048576){msg.className="err";msg.textContent="El certificado supera los 15 MB.";return;}
+  if(file&&!/^(application\/pdf|image\/)/.test(file.type)){msg.className="err";msg.textContent="El certificado tiene que ser PDF o imagen.";return;}
+  const id=$("tId").value||uid(); const prev=FLOTA.find(t=>t.id===id);
+  const t={id,nombre:$("tNom").value.trim(),tipo:$("tTipo").value,bp:parseFloat($("tBp").value),matricula:$("tMat").value.trim(),eslora:parseFloat($("tEsl").value)||null,fecha:$("tFecha").value||null,vence:$("tVence").value||null,notas:$("tNotas").value.trim(),cert:prev?prev.cert:null,actualizado:new Date().toISOString()};
+  if(!t.nombre||!(t.bp>0)){msg.className="err";msg.textContent="Falta el nombre o el BP.";return;}
+  try{
+    if(file){await Almacen.guardarCertificado(id,file,file.name);t.cert={nombre:file.name,tipo:file.type,tam:file.size};}
+    await Almacen.guardarRemolcador(t);await cargarFlota();pintarFlota();limpiarForm();toast(`${t.nombre} guardado`);
+  }catch(err){msg.className="err";msg.textContent="No se pudo guardar: "+err.message;}
+});
+async function abrirCert(id,bajar){
+  const c=await Almacen.leerCertificado(id);if(!c){toast("No se encontró el certificado");return;}
+  const url=URL.createObjectURL(c.blob);
+  if(bajar){const a=document.createElement("a");a.href=url;a.download=c.nombre||"certificado";document.body.appendChild(a);a.click();a.remove();}
+  else window.open(url,"_blank","noopener");
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+$("tugList").addEventListener("click",async e=>{
+  const acc=e.target.dataset.acc;if(!acc)return;const id=e.target.closest(".tug").dataset.id;const t=FLOTA.find(x=>x.id===id);if(!t)return;
+  if(acc==="ver")abrirCert(id,false);
+  if(acc==="bajar")abrirCert(id,true);
+  if(acc==="editar"){$("tId").value=t.id;$("tNom").value=t.nombre;$("tTipo").value=t.tipo;$("tBp").value=t.bp;$("tMat").value=t.matricula||"";$("tEsl").value=t.eslora||"";$("tFecha").value=t.fecha||"";$("tVence").value=t.vence||"";$("tNotas").value=t.notas||"";
+    $("tugFormTit").textContent="Editar "+t.nombre;$("tCancelar").hidden=false;$("tCertAct").textContent=t.cert?`Certificado actual: ${t.cert.nombre}. Si elegís otro archivo, lo reemplaza.`:"";window.scrollTo(0,0);}
+  if(acc==="borrar"){
+    if(e.target.dataset.conf!=="1"){e.target.dataset.conf="1";e.target.textContent="¿Seguro? Tocá de nuevo";setTimeout(()=>{if(e.target.isConnected){e.target.dataset.conf="";e.target.textContent="Borrar";}},4000);return;}
+    await Almacen.borrarRemolcador(id);await cargarFlota();pintarFlota();toast(`${t.nombre} borrado`);}
+});
+
+/* respaldo */
+const blobToB64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsDataURL(b);});
+async function b64ToBlob(d){return (await fetch(d)).blob();}
+$("bkExp").addEventListener("click",async()=>{
+  const rem=await Almacen.listarRemolcadores(), certs=[];
+  for(const t of rem)if(t.cert){const c=await Almacen.leerCertificado(t.id);if(c)certs.push({id:t.id,nombre:c.nombre,datos:await blobToB64(c.blob)});}
+  const out={app:"BP-cal",version:APP_VERSION,fecha:new Date().toISOString(),remolcadores:rem,certificados:certs,calculos:await Almacen.listarCalculos(),te:TE};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));a.download=`BP-cal respaldo ${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();
+});
+$("bkImpBtn").addEventListener("click",()=>$("bkImp").click());
+$("bkImp").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;const msg=$("bkMsg");
+  try{const d=JSON.parse(await f.text());if(d.app!=="BP-cal")throw new Error("no es un respaldo de BP-cal");
+    for(const t of d.remolcadores||[]){if(!t.id||!t.nombre||!(t.bp>0))continue;await Almacen.guardarRemolcador(t);}
+    for(const c of d.certificados||[]){if(!/^data:(application\/pdf|image\/[\w.+-]+);base64,/.test(c.datos||""))continue;await Almacen.guardarCertificado(c.id,await b64ToBlob(c.datos),c.nombre);}
+    for(const c of d.calculos||[])if(c.id&&c.v)await Almacen.guardarCalculo(c);
+    if(Array.isArray(d.te)&&d.te.length===TE_HS.length){TE=d.te;await Almacen.guardarConfig("te",TE);}
+    await cargarFlota();pintarFlota();msg.className="ok";msg.textContent=`Respaldo cargado: ${(d.remolcadores||[]).length} remolcadores, ${(d.calculos||[]).length} cálculos.`;
+  }catch(err){msg.className="err";msg.textContent="No se pudo cargar: "+err.message;}
+  e.target.value="";
+});
+
+/* ============================ GUARDADOS ============================ */
+$("btnGuardar").addEventListener("click",async()=>{
+  if(!ULT||ULT.r.err){toast("Completá los datos antes de guardar");return;}
+  const nom=$("calcNom").value.trim()||`${MODOS[S.modo].n} · ${new Date().toLocaleString("es-AR",{hour12:false})}`;
+  await Almacen.guardarCalculo({id:uid(),nombre:nom,fecha:new Date().toISOString(),modo:S.modo,v:JSON.parse(JSON.stringify(S.v)),cvs:JSON.parse(JSON.stringify(S.cvs)),te:TE,bp:ULT.r.bpReq,version:APP_VERSION});
+  toast("Cálculo guardado");
+});
+async function pintarGuardados(){
+  const l=(await Almacen.listarCalculos()).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  $("guardList").innerHTML=l.length?`<table><thead><tr><th>Nombre</th><th style="text-align:left">Tipo</th><th>Fecha</th><th>BP req.</th><th></th></tr></thead><tbody>${l.map(c=>`<tr data-id="${esc(c.id)}"><td class="txt">${esc(c.nombre)}</td><td class="txt">${esc((MODOS[c.modo]||{}).n||c.modo)}</td><td>${new Date(c.fecha).toLocaleDateString("es-AR")}</td><td>${isFinite(c.bp)?fmt(c.bp,1)+" t":"—"}</td><td><button type="button" class="small" data-acc="abrir">Abrir</button> <button type="button" class="small ghost" data-acc="pdf">PDF</button> <button type="button" class="small danger" data-acc="borrar">Borrar</button></td></tr>`).join("")}</tbody></table>`:`<p class="note">Todavía no guardaste cálculos.</p>`;
+  $("guardList").onclick=async e=>{const acc=e.target.dataset.acc;if(!acc)return;const id=e.target.closest("tr").dataset.id;const c=l.find(x=>x.id===id);if(!c)return;
+    if(acc==="abrir"||acc==="pdf"){S.modo=c.modo;S.v=JSON.parse(JSON.stringify(c.v));S.cvs=c.cvs?JSON.parse(JSON.stringify(c.cvs)):{};modeDefaults();if(c.te)TE=c.te;$("calcNom").value=c.nombre;pintarModo();pintarEntradas();ir("calc");if(acc==="pdf")informePdf();}
+    if(acc==="borrar"){if(e.target.dataset.conf!=="1"){e.target.dataset.conf="1";e.target.textContent="¿Seguro?";return;}await Almacen.borrarCalculo(id);pintarGuardados();}};
+}
+
+/* ============================ PDF ============================ */
+function svgPng(svgStr,wpx){return new Promise((ok,ko)=>{const vb=(svgStr.match(/viewBox="([^"]+)"/)||[])[1].split(" ").map(Number);const hpx=Math.round(wpx*vb[3]/vb[2]);
+  const s2=svgStr.replace(/<svg /,`<svg xmlns="http://www.w3.org/2000/svg" width="${wpx}" height="${hpx}" `).replace(/ width="100%"/,"").replace(/ style="[^"]*"/,' style="background:#fff"');
+  const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=wpx;c.height=hpx;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,wpx,hpx);x.drawImage(img,0,0,wpx,hpx);ok({url:c.toDataURL("image/jpeg",.88),w:wpx,h:hpx});};
+  img.onerror=()=>ko(new Error("no se pudo convertir un gráfico"));img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s2);});}
+const LIB={jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",auto:"https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"};
+const _ls={};function loadScript(src){return _ls[src]=_ls[src]||new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>{delete _ls[src];ko(new Error("no se pudo cargar la biblioteca de PDF"));};document.head.appendChild(sc);});}
+const pdfT=s=>String(s).replace(/≥/g,">=").replace(/≈/g,"~").replace(/→/g,"->").replace(/Σ/g,"Suma").replace(/Δ/g,"Despl.").replace(/[^\x00-\xff]/g,"");
+async function informePdf(){
+  const btn=$("btnPdf");btn.disabled=true;
+  try{
+    await loadScript(LIB.jspdf);await loadScript(LIB.auto);
+    const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
+    const v=vModo(), r=calcular(S.modo,v);if(r.err)throw new Error(r.err);
+    const nom=$("calcNom").value.trim()||MODOS[S.modo].n;
+    doc.setFillColor(15,34,48);doc.rect(0,0,210,24,"F");doc.setTextColor(255);doc.setFontSize(16);doc.text(pdfT("BP-cal · Bollard pull requerido"),12,11);
+    doc.setFontSize(10);doc.text(pdfT(`${nom}`),12,18);doc.text(pdfT(new Date().toLocaleString("es-AR",{hour12:false})+" · v"+APP_VERSION),198,18,{align:"right"});
+    doc.setTextColor(0);let y=32;
+    doc.setFontSize(11);doc.text(pdfT(`${MODOS[S.modo].n} · BP mínimo requerido:`),12,y);doc.setFontSize(18);doc.text(pdfT(isFinite(r.bpReq)?fmt(r.bpReq,1)+" t":"> 1000 t"),198,y+1,{align:"right"});y+=6;
+    doc.setFontSize(9);doc.setTextColor(90);doc.text(pdfT("Caso dominante: "+r.caso.tit+(S.modo==="puerto"?" (suma de BP de los remolcadores)":"")),12,y);doc.setTextColor(0);y+=5;
+    const kv=[["Tipo",TIPOS[v.tipo].n],["Eslora · manga · calado",`${fmt(v.L,1)} · ${fmt(v.B,1)} · ${fmt(v.T,2)} m`],["Cb · desplazamiento",`${fmt(v.cb,2)} · ${fmt(r.geo.disp,0)} t`],["Área frontal · lateral",`${fmt(r.geo.AF,0)} · ${fmt(r.geo.AL,0)} m²`],["Hélices",v.hel==="no"?"No tiene":`${v.nh} × ${fmt(v.D,1)} m, ${v.hel==="trab"?"trabadas":"girando libres"}`],
+      ...F_COND[S.modo].filter(f=>!f.show||f.show(v)).map(f=>[f.l,f.t==="sel"?(f.opts().find(o=>o[0]===v[f.k])||[,""])[1]:f.t==="chk"?(v[f.k]?"Sí":"No"):`${fmt(v[f.k],f.st>=1?0:f.st>=.1?1:2)}${f.u?" "+f.u:""}`]),
+      ["Coeficientes",`k=${fmt(v.k,2)} · Cp=${fmt(v.cp,2)} · Cd frente=${fmt(v.cdF,2)} · Cd costado=${fmt(v.cdL,2)} · R²=${fmt(v.r2,2)}`],["Densidad del agua",`${v.rho} kg/m³`]];
+    doc.autoTable({startY:y,head:[["Datos","Valor"]],body:kv.map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8.5,cellPadding:1.4},headStyles:{fillColor:[15,34,48]},columnStyles:{0:{cellWidth:62,fontStyle:"bold"}},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+6;
+    for(const c of r.casos){
+      doc.autoTable({startY:y,head:[[pdfT(`Caso ${c.id} · ${c.tit}`),"kN","t","Detalle"]],body:[...c.items.map(i=>[i.n,fmt(i.kN,1),fmt(toT(i.kN),2),i.nota]),["Total",fmt(c.F,1),fmt(toT(c.F),2),""],["BP requerido","",isFinite(c.bp)?fmt(c.bp,1):">1000",S.modo==="puerto"?`margen ${fmt(v.marg,0)} % · eficiencia ${fmt(v.eta,2)}`:`margen ${fmt(v.marg,0)} % · Te ${fmt(te(c.bp,c.hs)*100,0)} %`]].map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8.5,cellPadding:1.4},headStyles:{fillColor:[15,34,48]},columnStyles:{1:{halign:"right"},2:{halign:"right"}},margin:{left:12,right:12},didParseCell:d=>{if(d.section==="body"&&d.row.index>=c.items.length)d.cell.styles.fontStyle="bold";}});
+      y=doc.lastAutoTable.finalY+2;doc.setFontSize(8);doc.setTextColor(90);doc.text(pdfT(c.desc),12,y+3);doc.setTextColor(0);y+=8;
+      if(c.pos){doc.autoTable({startY:y,head:[["Posición","BP necesario (t)"]],body:c.pos.map(p=>[p.n,fmt(p.need,1)]).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8.5,cellPadding:1.4},headStyles:{fillColor:[31,111,159]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+6;}
+    }
+    if(FLOTA.length&&S.modo!=="puerto"){doc.autoTable({startY:y,head:[["Remolcador","BP cert. (t)","BP efectivo (t)","Reserva","Resultado"]],body:FLOTA.map(t=>{const res=chkTug(t,r);return [t.nombre,fmt(t.bp,1),fmt(Math.min(...r.casos.map(c=>t.bp*te(t.bp,c.hs))),1),fmt(res*100,0)+" %",res>=0?"Alcanza":"No alcanza"];}).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8.5,cellPadding:1.4},headStyles:{fillColor:[15,34,48]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+6;}
+    if(FLOTA.length&&S.modo==="puerto"){const cb=combos(r);if(cb.out.length){doc.autoTable({startY:y,head:[[...r.casos[0].pos.map(p=>p.n),"BP total (t)"]],body:cb.out.map(c=>[...c.map(j=>`${FLOTA[j].nombre} (${fmt(FLOTA[j].bp,0)} t)`),fmt(c.reduce((a,j)=>a+FLOTA[j].bp,0),0)]).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8.5,cellPadding:1.4},headStyles:{fillColor:[15,34,48]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+6;}}
+    // gráficos
+    const P=PAL_PDF;
+    doc.addPage();y=14;doc.setFontSize(12);doc.text(pdfT("Gráfico de fuerzas por componente"),12,y);y+=3;
+    let im=await svgPng(gBarras(r,P),1400);doc.addImage(im.url,"JPEG",12,y,186,186*im.h/im.w);y+=186*im.h/im.w+6;
+    doc.setFontSize(12);doc.text(pdfT("Polar por ángulo"),12,y);doc.text(pdfT(S.modo==="puerto"?"BP total según el viento":"BP según la velocidad de remolque"),104,y);y+=3;
+    const ip=await svgPng(gPolar(S.modo,v,P,FLOTA),800), iv=await svgPng(gVelocidad(S.modo,v,P,FLOTA),1200);
+    doc.addImage(ip.url,"JPEG",12,y,88,88*ip.h/ip.w);doc.addImage(iv.url,"JPEG",104,y,94,94*iv.h/iv.w);y+=Math.max(88*ip.h/ip.w,94*iv.h/iv.w)+6;
+    // convoy
+    const {ev,msg}=convoyEval(v,r,true);
+    doc.addPage();y=14;doc.setFontSize(12);doc.text(pdfT(`Convoy · ${S.cv.auto?"propuesta automática":"configuración manual"} · ${ev.ok?"ALCANZA":"NO ALCANZA"}`),12,y);y+=3;
+    const ic=await svgPng(dibujoConvoy(v,ev,P,{vectores:true}),1600);const hc=Math.min(120,186*ic.h/ic.w),wc=hc*ic.w/ic.h;
+    doc.addImage(ic.url,"JPEG",12+(186-wc)/2,y,wc,hc);y+=hc+4;
+    if(msg){doc.setFontSize(8.5);doc.text(doc.splitTextToSize(pdfT(msg),186),12,y);y+=6;}
+    doc.autoTable({startY:y,head:[["Posición","Remolcador","BP (t)","Forma de trabajo","Ángulo","Aporte (t)","Necesita (t)","Tensión (t)"]],body:ev.tugs.map(x=>[x.t.slot,x.g.I.nombre,fmt(x.g.I.bp,1),FORMAS[x.t.forma].n,fmt(x.ang,0)+"°",fmt(x.aporte,1),fmt(x.need,1),isFinite(x.tens)?fmt(x.tens,1):"-"]).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8,cellPadding:1.3},headStyles:{fillColor:[15,34,48]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+4;
+    if(ev.lineas.length){doc.autoTable({startY:y,head:[["Línea","Material","Largo (m)","Tensión (t)","MBL req. (t)","MBL (t)","Estado"]],body:ev.lineas.map(l=>[l.nom+(l.est?" (estimada)":""),l.pr.material==="acero"?"Acero":"Sintético",fmt(l.largo,0),isFinite(l.tens)?fmt(l.tens,1):"-",fmt(l.req,1),l.pr.mbl?fmt(l.pr.mbl,1):"-",l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"]).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8,cellPadding:1.3},headStyles:{fillColor:[15,34,48]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+4;}
+    for(const l of ev.lineas.filter(l=>l.cat)){const bp=tugInfo(l.t).bp,mbl=l.pr.mbl||l.req,ftMin=Math.min(...r.casos.map(c=>c.Ft)),Hc=l.tens*ftMin/Math.max(ev.dom.Ft,1e-9),cc=catenaria(l.pr.largo,l.pr.peso,Hc),cd=catenaria(l.pr.largo,l.pr.peso,l.tens),pr=S.modo==="mar"?S.cv.prof:v.h;
+      doc.setFontSize(8.5);doc.text(doc.splitTextToSize(pdfT(`${l.nom}: largo ${fmt(l.pr.largo,0)} m, mínimo DNV ${fmt(1800*bp/mbl,0)} m. ${cc?`Flecha ${fmt(cc.flecha,1)} m con ${fmt(Hc,1)} t y ${fmt(cd.flecha,1)} m con ${fmt(l.tens,1)} t; profundidad mínima ${fmt(pr,0)} m (${cc.flecha<pr*.8?"no toca fondo":"riesgo de tocar fondo"}).`:""}`),186),12,y);y+=8;}
+    if(ev.msgs.length){doc.setFontSize(8);doc.setTextColor(90);doc.text(doc.splitTextToSize(pdfT(ev.msgs.join(" ")),186),12,y);doc.setTextColor(0);y+=12;}
+    if(y>270){doc.addPage();y=16;}
+    const notas=[...r.avisos,"Estimación para planificación: resistencias de viento, casco (ITTC-57 + forma), hélices y deriva de olas; eficiencia Te por BP y Hs según tabla configurada (aprox. GL Noble Denton 0030/ND). No reemplaza el cálculo aprobado por la sociedad de clasificación o el surveyor de garantía."];
+    if(y>260){doc.addPage();y=16;}
+    doc.setFontSize(8);doc.setTextColor(90);doc.text(doc.splitTextToSize(pdfT(notas.join(" ")),186),12,y);
+    doc.save(`BP-cal ${nom.replace(/[^\w\sáéíóúñÁÉÍÓÚÑ.-]/g,"").slice(0,60)}.pdf`);
+  }catch(err){toast("No se pudo armar el PDF: "+err.message);}
+  finally{btn.disabled=false;}
+}
+$("btnPdf").addEventListener("click",informePdf);
+
+/* ============================ INICIO ============================ */
+(async function(){
+  $("verTxt").textContent=APP_VERSION;$("almTxt").textContent=Almacen.nombre;
+  S.v=defaults();modeDefaults();
+  try{const u=await Almacen.leerConfig("ultimo");if(u&&u.v){S.modo=u.modo||"mar";Object.assign(S.v,u.v);if(u.cvs)S.cvs=u.cvs;modeDefaults();$("calcNom").value=u.calcNom||"";}
+    const t=await Almacen.leerConfig("te");if(Array.isArray(t)&&t.length===TE_HS.length)TE=t;
+    await cargarFlota();
+  }catch(err){toast("No se pudo abrir el almacenamiento del navegador: "+err.message);}
+  pintarModo();pintarEntradas();ir("calc");
+})();
+</script>
+</body>
+</html>
