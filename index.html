@@ -133,9 +133,9 @@ details[open]>summary{margin-bottom:12px}
   <span data-tip="IMO MSC/Circ.884 «Guidelines for safe ocean towing» y DNV. MBL del cable de remolque de mar según el BP; pennants y bridas.">IMO MSC/Circ.884</span>
   <span data-tip="Reglas de clasificación DNV para remolcadores: largo mínimo de referencia del cable de remolque, 1800 × BP / MBL.">Reglas DNV de remolcadores</span>
   <span data-tip="Línea de fricción ITTC 1957 para la resistencia friccional del casco, y fórmula de Denny–Mumford para la superficie mojada.">ITTC-57 · Denny–Mumford</span>
-  <span data-tip="OCIMF: coeficientes de viento lateral y de corriente de través según la relación profundidad / calado (curvas tipo «Prediction of Wind and Current Loads on VLCCs» y «Mooring Equipment Guidelines»).">OCIMF</span>
-  <span data-tip="Práctica de maniobra portuaria (PIANC): margen dinámico de 20 a 25 % sobre las fuerzas estáticas por ráfagas, inercia e interacción.">PIANC</span>
-  <span data-tip="Valores con criterio práctico, no normativos: Cp por tipo de proa, factor por varios remolcadores (0,9), eficiencia en abarloado (0,85) y tensiones estimadas de cabos y trincas. Están marcados y se pueden editar.">Criterios prácticos (editables)</span>
+  <span data-tip="OCIMF: coeficientes de viento lateral y de corriente de través según la relación profundidad / calado (curvas tipo «Prediction of Wind and Current Loads on VLCCs» y «Mooring Equipment Guidelines»). Energía de contacto entre buques abarloados (guía OCIMF de transferencia buque a buque, STS).">OCIMF</span>
+  <span data-tip="Práctica de maniobra portuaria (PIANC): margen dinámico de 20 a 25 % sobre las fuerzas estáticas por ráfagas, inercia e interacción. PIANC WG33 «Guidelines for the design of fender systems» (2002): energía de contacto con masa agregada, excentricidad y factor por contacto anormal, usada para las defensas.">PIANC</span>
+  <span data-tip="Valores con criterio práctico, no normativos: Cp por tipo de proa, factor por varios remolcadores (0,9), eficiencia en abarloado (0,85) y tensiones estimadas de cabos y trincas, y rendimiento de las cubiertas de tractor rellenas con cabos usadas como defensa. Están marcados y se pueden editar.">Criterios prácticos (editables)</span>
 </div>
 
 <!-- ===================== CÁLCULO ===================== -->
@@ -218,6 +218,11 @@ details[open]>summary{margin-bottom:12px}
   </section>
   <section class="panel stack"><h3>Remolcadores</h3><div class="tbl" id="cvTugs"></div></section>
   <section class="panel stack"><h3>Líneas</h3><div class="tbl" id="cvLin"></div><div id="cvCat" class="inst"></div></section>
+  <section class="panel stack" id="cvDefBox" hidden>
+    <h3>Defensas de cubierta (abarloado)</h3>
+    <div class="fgrid" id="cvDefCfg" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))"></div>
+    <div id="cvDef" class="stack"></div>
+  </section>
   <section class="panel stack" id="cvAvBox" hidden><h3>Avisos</h3><ul id="cvAv" class="note" style="margin:0;padding-left:18px"></ul></section>
 </main>
 
@@ -233,6 +238,7 @@ details[open]>summary{margin-bottom:12px}
         <label data-tip="Tiro continuo a punto fijo del último certificado, en toneladas. Ej.: 45 t.">Bollard pull certificado <i>(t)</i><input type="number" id="tBp" min="1" step="0.1" required></label>
         <label data-tip="Matrícula de PNA o número IMO, para identificarlo en el informe. Ej.: 02345.">Matrícula / IMO<input type="text" id="tMat" maxlength="40"></label>
         <label data-tip="Eslora total del remolcador; se usa para dibujarlo a escala en el convoy. Ej.: 32 m.">Eslora <i>(m)</i><input type="number" id="tEsl" min="0" step="0.1"></label>
+        <label data-tip="Desplazamiento del remolcador en condición de trabajo, en t. Se usa para la energía de contacto de las defensas al abarloarse. Ej.: 420 t.">Desplazamiento <i>(t)</i><input type="number" id="tDesp" min="0" step="1"></label>
         <label data-tip="Fecha del ensayo de bollard pull que figura en el certificado.">Fecha de la prueba<input type="date" id="tFecha"></label>
         <label data-tip="Fecha de vencimiento del certificado. La herramienta avisa 60 días antes y cuando vence.">Vence<input type="date" id="tVence"></label>
         <label data-tip="Cualquier dato útil: casa clasificadora, guinche, gancho, observaciones. Ej.: Guinche de remolque 60 t, BV." class="w2">Notas<input type="text" id="tNotas" maxlength="200"></label>
@@ -302,6 +308,14 @@ details[open]>summary{margin-bottom:12px}
       <li><b>MBL:</b> cable de remolque de mar según DNV / IMO MSC/Circ.884 (3 × BP hasta 40 t; (3,8 − BP/50) × BP de 40 a 90 t; 2 × BP por encima). Pennant y brida de acero, igual que el cable; de fibra, 2,3 × el MBL del cable con BP menor a 50 t y 1,5 × con BP mayor. Demás líneas: factor de seguridad editable (2,5 por defecto) sobre el BP del remolcador o la tensión estimada.</li>
       <li><b>Largo del cable y catenaria:</b> largo mínimo de referencia <code>1800 × BP / MBL</code> (reglas DNV para remolcadores). La flecha sale de la catenaria con el peso sumergido del cable y la tensión horizontal, con la tensión mínima (la de los casos más livianos) y con la de diseño; se pide que la flecha quede por debajo del 80 % de la profundidad mínima.</li>
     </ul>
+    <h3>Defensas de cubierta (abarloado)</h3>
+    <ul>
+      <li><b>Energía de contacto:</b> <code>½ · M · v² · Ce</code>, con M la masa reducida de remolcador y remolcado (<code>m1·m2/(m1+m2)</code>), cada una con su masa agregada lateral <code>1 + 2T/B</code>, Ce = 0,5 y × 1,5 por contacto anormal (PIANC WG33, OCIMF STS). Se pide que dos cubiertas en contacto la absorban.</li>
+      <li><b>Compresión:</b> suma de las componentes de los cabos hacia el remolcado, en el peor caso (avante o dando atrás), × (1 + Hs) por olas, hasta × 2. Cada cubierta trabaja al 70 % de su reacción máxima.</li>
+      <li><b>Cubiertas rellenas con cabos:</b> energía y reacción estimadas como una fracción (0,35 por defecto, editable) de una defensa cilíndrica de goma del mismo diámetro, con ancho ≈ 0,28 × diámetro. Es un criterio práctico: con ensayo o datos de proveedor, ajustalo.</li>
+      <li><b>Recomendación:</b> el menor diámetro disponible que cumple energía y compresión con separación de al menos 2,5 m; mínimo 3 cubiertas en el costado de contacto, más el hombro y la aleta.</li>
+      <li><b>Roce:</b> μ × compresión (0,6 caucho mojado sobre acero). Se informa como referencia y para el amarre de cada defensa (MBL ≥ 3 × el corte), pero no se cuenta para el tiro: lo toma el spring.</li>
+    </ul>
     <h3>Alcance</h3>
     <p class="note">Es una herramienta de estimación para planificar. No reemplaza el cálculo aprobado por la sociedad de clasificación o el surveyor de garantía, ni ensayos de modelo. Los coeficientes por tipo de remolcado son valores típicos de práctica; para remolques críticos ajustalos con datos del caso.</p>
   </section>
@@ -311,7 +325,7 @@ details[open]>summary{margin-bottom:12px}
 
 <script>
 "use strict";
-const APP_VERSION="1.1.0";
+const APP_VERSION="1.2.0";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const G=9.80665, RHO_AIR=1.225, KN=0.514444, NU=1.19e-6;
@@ -617,7 +631,7 @@ function palPantalla(){const cs=getComputedStyle(document.documentElement),g=k=>
   const dark=g("--bg").toLowerCase()==="#0b1820";
   return {bg:g("--panel"),ink:g("--ink"),muted:g("--muted"),line:g("--line"),accent:g("--accent"),wave:g("--wave"),go:g("--go"),warn:g("--warn"),stop:g("--stop"),hull:dark?"#1c3443":"#e8eef2",tug:g("--ink")};}
 const sv=(t,a,inner="")=>`<${t} ${Object.entries(a).map(([k,x])=>`${k}="${esc(x)}"`).join(" ")}>${inner}</${t}>`;
-const txt=(x,y,s,o={})=>sv("text",{x:x.toFixed(1),y:y.toFixed(1),"font-size":o.fs||12,fill:o.fill||"currentColor","text-anchor":o.a||"start","font-family":"Source Sans 3, Segoe UI, Arial, sans-serif","font-weight":o.fw||400},esc(s));
+const txt=(x,y,s,o={})=>sv("text",Object.assign({x:x.toFixed(1),y:y.toFixed(1),"font-size":o.fs||12,fill:o.fill||"currentColor","text-anchor":o.a||"start","font-family":"Source Sans 3, Segoe UI, Arial, sans-serif","font-weight":o.fw||400},o.halo?{stroke:o.halo,"stroke-width":(o.fs||12)*.22,"paint-order":"stroke","stroke-linejoin":"round"}:{}),esc(s));
 
 /* Fuerza ambiental con todo (viento, corriente, olas) llegando desde el ángulo th (0° = de proa, 90° = de estribor).
    Devuelve componentes en kN en ejes del remolcado: x hacia proa, y hacia babor. */
@@ -756,7 +770,32 @@ const FORMAS={
 const LINEA_FORMAS=["guinche","gancho","proa","cola"];
 function kForma(f,tipoTug){if(f==="proa")return /Convencional/.test(tipoTug||"")?.5:.9;if(f==="abarloado")return .85;if(f==="cola")return 0;return 1;}
 const mblDNV=bp=>bp<=40?3*bp:bp<=90?(3.8-bp/50)*bp:2*bp;
-function cvDefaults(){return {auto:true,maniobra:null,n:1,arreglo:"paralelo",lado:"ninguno",prof:60,fRP:2.5,kMulti:.9,tugs:[],props:{}};}
+function cvDefaults(){return {auto:true,maniobra:null,n:1,arreglo:"paralelo",lado:"ninguno",banda:"estribor",prof:60,fRP:2.5,kMulti:.9,tugs:[],props:{},vCont:.15,mu:.6,kDef:.35,dMax:1.9,defD:1.3};}
+const gapDef=()=>.7*((S.cv&&S.cv.defD)||1.3);
+/* ---- defensas de cubierta (abarloado) ---- */
+const DEF_D=[.9,1.1,1.3,1.5,1.7,1.9,2.1];
+function defRend(D,k){const w=.28*D;return {w,E:k*26*D*D*w,R:k*370*D*w};} // kJ y kN por cubierta, respecto de una defensa cilíndrica de goma
+function calcDefensas(ev,v){
+  const c=S.cv,out=[];
+  ev.tugs.forEach(x=>{if(x.t.forma!=="abarloado")return;const g=x.g,I=g.I,lt=g.lt,bt=g.bt,side=Math.sign(g.c.y)||1;
+    const d1=(v.desp>0?v.desp:geo(v).disp), d2=(I.f&&I.f.desp)||Math.round(.0125*lt*lt*lt), Tt=.13*lt;
+    const m1=d1*1000*(1+2*v.T/v.B), m2=d2*1000*(1+2*Tt/bt), Mr=m1*m2/(m1+m2);
+    const E=.5*Mr*c.vCont*c.vCont*.5/1000, Ed=E*1.5;
+    const lin=ev.lineas.filter(l=>l.t===x.t), lat=l=>isFinite(l.tens)?l.tens*Math.abs(unit(l.a,l.b).y):0;
+    const caso=excl=>lin.filter(l=>l.k!==excl).reduce((a,l)=>a+lat(l),0), Fc=Math.max(caso("spring2"),caso("spring")); // avante o dando atrás, no los dos springs juntos
+    const hs=S.modo==="puerto"?0:(v.hs||0), dyn=1+Math.min(1,hs), Fcd=Fc*dyn;
+    const x0=Math.max(-v.L/2,g.c.x-.35*lt),x1=Math.min(v.L/2,g.c.x+.35*lt),Lc=Math.max(2,x1-x0);
+    let pick=null;
+    for(const D of DEF_D.filter(D=>D<=c.dMax+1e-9)){const r=defRend(D,c.kDef),Rt=r.R/G;const nS=Math.ceil(Fcd/(.7*Rt)),nMax=Math.floor(Lc/Math.max(1.2*D,2.5))+1; // separación mínima práctica 2,5 m
+      if(2*r.E>=Ed&&nS<=nMax){pick={D,r,n:Math.max(3,nS,Math.min(nMax,Math.ceil(Lc/6)+1)),ok:true};break;}}
+    if(!pick){const D=DEF_D.filter(D=>D<=c.dMax+1e-9).pop()||.9,r=defRend(D,c.kDef);pick={D,r,n:Math.floor(Lc/Math.max(1.2*D,2.5))+1,ok:false};}
+    const n=pick.n,sep=n>1?Lc/(n-1):0,pos=Array.from({length:n},(_,i)=>({x:x0+sep*i,y:side*(v.B/2+.35*pick.D)}));
+    const Rt=pick.r.R/G, fric=c.mu*Fcd, corte=c.mu*.7*Rt;
+    out.push({t:x.t,nombre:I.nombre,d1,d2,d2est:!(I.f&&I.f.desp),E,Ed,Fc,Fcd,dyn,Lc,D:pick.D,w:pick.r.w,Ef:pick.r.E,Rf:Rt,n,sep,pos,ok:pick.ok,fric,corte,trinca:3*corte,
+      desde:x0-g.c.x,side});
+  });
+  return out;
+}
 const deg=r=>r*180/Math.PI, rad=d=>d*Math.PI/180;
 const unit=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;return {x:dx/d,y:dy/d,d};};
 
@@ -792,7 +831,7 @@ function tugGeom(t,v){
     if(f==="gancho"){hdg=deg(Math.atan2(u.y,u.x));c={x:P.x+u.x*.3*lt,y:P.y+u.y*.3*lt};}
     else{hdg=deg(Math.atan2(-u.y,-u.x));c={x:P.x+u.x*.5*lt,y:P.y+u.y*.5*lt};}
   }else if(f==="abarloado"){
-    const side=t.y>=0?1:-1;c={x:t.x,y:side*(v.B/2+bt/2+.6)};hdg=0;P=c;
+    const side=t.y>=0?1:-1;c={x:t.x,y:side*(v.B/2+bt/2+gapDef())};hdg=0;P=c;
   }else{ // empuje
     if(S.modo==="puerto"){const side=t.y>=0?1:-1;const sp=snapHull(v,{x:t.x,y:side*v.B});c={x:sp.x,y:sp.y+side*lt/2};hdg=side>0?-90:90;P={x:sp.x,y:sp.y};}
     else{c={x:-v.L/2-lt/2-.5,y:t.y};hdg=0;P={x:-v.L/2,y:t.y};}
@@ -822,7 +861,7 @@ function generar(cfg,v,asign){
       const t={slot:"R"+(i+1),forma:m,flota:asign[i]?asign[i].id:"",bpGen:asign[i]?0:cfg.bpGen||0};
       if(m==="guinche"||m==="gancho"||m==="proa"){t.att=attDefault(v,m,i,np);const a=SPREAD[Math.min(np,4)-1][i%4]||0;t.phi=a;
         const base=t.att.length>1?{x:v.L/2+Math.max(v.B*.45,10),y:0}:t.att[0];const dist=m==="proa"?40:60;t.x=base.x+Math.cos(rad(a))*dist;t.y=base.y+Math.sin(rad(a))*dist;}
-      else if(m==="abarloado"){t.att=[];t.x=-v.L/2+tugInfo(t).lt*.55;t.y=i%2?1:-1;}
+      else if(m==="abarloado"){t.att=[];t.x=-v.L/2+tugInfo(t).lt*.55;const sb=(cfg.banda||S.cv.banda)==="babor"?1:-1;t.y=i%2?-sb:sb;}
       else{t.att=[];const I=tugInfo(t);t.x=0;t.y=np===1?0:(i-(np-1)/2)*I.bt*1.05;}
       tugs.push(t);}
     if(cola){const t={slot:"R"+n,forma:"cola",flota:asign[n-1]?asign[n-1].id:"",bpGen:asign[n-1]?0:cfg.bpGen||0,att:[{x:-v.L/2,y:0}]};t.x=-v.L/2-45;t.y=0;tugs.push(t);}
@@ -891,11 +930,14 @@ function evaluar(tugs,v,r){
       if(legs){t.att.forEach((p,j)=>{const u=unit(g.apex,p),uc=unit(g.apex,g.P);const cosb=Math.abs(u.x*uc.x+u.y*uc.y)||.5;const tl=x.tens/(t.att.length*cosb);
         const pr=cvProp(t,"brida"+j);add("brida"+j,`Brida ${j===0?"babor":j===t.att.length-1?"estribor":"centro"}`,g.apex,p,tl,mar?(pr.material==="sintetico"?fFib*reqMain:reqMain):S.cv.fRP*tl);});}
     }else if(t.forma==="abarloado"){
-      const side=Math.sign(g.c.y),yi=side*v.B/2,ytg=g.c.y-side*g.bt/2,fwd=g.c.x+.42*g.lt,aft=g.c.x-.42*g.lt;
-      const spA={x:fwd,y:ytg},spB={x:aft-.1*g.lt,y:yi};const us=unit(spA,spB);const ts=bp*x.k/Math.max(Math.abs(us.x),.3);
-      add("spring","Spring (toma el tiro)",spA,spB,ts,S.cv.fRP*ts);
-      add("proa_l","Cabo de proa",spA,{x:fwd+12,y:yi},.25*bp,S.cv.fRP*.25*bp,{est:true});
-      add("popa_l","Cabo de popa",{x:aft,y:ytg},{x:aft-10,y:yi},.25*bp,S.cv.fRP*.25*bp,{est:true});
+      const side=Math.sign(g.c.y),yi=side*(v.B/2-Math.min(1.5,v.B*.08)),ytg=g.c.y-side*g.bt*.18,fwd=g.c.x+.36*g.lt,aft=g.c.x-.38*g.lt;
+      const bA={x:fwd,y:ytg},bP={x:aft,y:ytg},cl=x0=>({x:Math.max(-v.L/2+1,Math.min(v.L/2-1,x0)),y:yi});
+      const spB=cl(g.c.x-.4*g.lt);const us=unit(bA,spB);const ts=bp*x.k/Math.max(Math.abs(us.x),.3);
+      add("spring","Spring de proa (toma el tiro)",bA,spB,ts,S.cv.fRP*ts,{tag:"1"});
+      add("proa_l","Cabo de proa",bA,cl(fwd+Math.max(10,.35*g.lt)),.25*bp,S.cv.fRP*.25*bp,{est:true,tag:"2"});
+      const sp2=cl(g.c.x+.42*g.lt);const us2=unit(bP,sp2);const ts2=.7*bp/Math.max(Math.abs(us2.x),.3);
+      add("spring2","Spring de popa (al dar atrás)",bP,sp2,ts2,S.cv.fRP*ts2,{est:true,tag:"3"});
+      add("popa_l","Cabo de popa",bP,cl(aft-Math.max(8,.3*g.lt)),.25*bp,S.cv.fRP*.25*bp,{est:true,tag:"4"});
     }else if(t.forma==="empuje"&&S.modo!=="puerto"){
       const yb=g.bt*.45;[[yb,-1],[-yb,1]].forEach(([y,s],j)=>{const a={x:-v.L/2-g.lt*.15,y:g.c.y+y},b={x:-v.L/2+Math.min(12,v.L*.15),y:Math.max(-v.B/2,Math.min(v.B/2,g.c.y+y-s*Math.min(v.B*.4,g.bt*1.2)))};
         add("trinca"+j,`Trinca ${j?"estribor":"babor"}`,a,b,.35*bp,S.cv.fRP*.35*bp,{est:true});});
@@ -958,29 +1000,42 @@ function dibujoConvoy(v,ev,P,opt={}){
   s+=sv("polygon",{points:hullPoly(v).map(p=>pt({x:p[0],y:p[1]})).join(" "),fill:P.hull,stroke:P.muted,"stroke-width":sw*1.5});
   s+=sv("line",{x1:-L/2,x2:L/2,y1:0,y2:0,stroke:P.muted,"stroke-dasharray":`${fs} ${fs*.6}`,"stroke-width":sw});
   s+=txt(L/2-fs*.6,Y(0)-fs*.5,"PROA",{fs:fs*.8,a:"end",fill:P.muted,fw:600});
-  // líneas
-  for(const l of ev.lineas){if(l.virtual)continue;const col=l.st==="stop"?P.stop:l.st==="go"?P.go:P.ink;
-    s+=sv("line",{x1:l.a.x,y1:Y(l.a.y),x2:l.b.x,y2:Y(l.b.y),stroke:col,"stroke-width":sw*2.2,"stroke-dasharray":l.est?`${sw*6} ${sw*3}`:"none"});
-    if(l.roto&&l.largo>Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)+1){const m={x:(l.a.x+l.b.x)/2,y:(l.a.y+l.b.y)/2},u=unit(l.a,l.b),nx=-u.y,ny=u.x,k=fs*.7;
-      for(const o of [-.35,.35])s+=sv("line",{x1:m.x+u.x*o*k-nx*k,y1:Y(m.y+u.y*o*k-ny*k),x2:m.x+u.x*o*k+nx*k,y2:Y(m.y+u.y*o*k+ny*k),stroke:P.bg,"stroke-width":sw*5})+sv("line",{x1:m.x+u.x*o*k-nx*k,y1:Y(m.y+u.y*o*k-ny*k),x2:m.x+u.x*o*k+nx*k,y2:Y(m.y+u.y*o*k+ny*k),stroke:col,"stroke-width":sw*1.5});
-      s+=txt(m.x+nx*fs*1.4,Y(m.y+ny*fs*1.4),`${fmt(l.largo,0)} m`,{fs:fs*.85,a:"middle",fill:col,fw:600});}}
-  // vectores (debajo de remolcadores y puntos, para poder arrastrarlos)
+  // vectores
   for(const f of VEC){s+=flecha(f.st,f.en,f.col,sw*f.w)+txt(f.lp.x,Y(f.lp.y)+fs*.3,f.lab,{fs:fs*.8,fill:f.col,fw:600,a:f.a||"start"});}
-  // puntos de amarre (arrastrables)
-  ev.tugs.forEach((x,i)=>x.t.att.forEach((p,j)=>{s+=sv("circle",{cx:p.x,cy:Y(p.y),r:fs*.45,fill:P.bg,stroke:P.accent,"stroke-width":sw*2,"data-drag":`att:${i}:${j}`,style:"cursor:grab"},"<title>Punto de amarre: arrastralo sobre el casco</title>");}));
   // remolcadores
   ev.tugs.forEach((x,i)=>{const g=x.g,h=rad(g.hdg),c=Math.cos(h),sn=Math.sin(h),lt=g.lt,bt=g.bt;
     const loc=[[.5,0],[.32,.5],[-.5,.5],[-.5,-.5],[.32,-.5]].map(([a,b])=>({x:g.c.x+a*lt*c-b*bt*sn,y:g.c.y+a*lt*sn+b*bt*c}));
     const col=x.ok?P.tug:P.stop;
-    s+=sv("polygon",{points:loc.map(pt).join(" "),fill:col,stroke:P.bg,"stroke-width":sw,"data-drag":`tug:${i}`,style:"cursor:grab"},`<title>${esc(x.t.slot)} · ${esc(g.I.nombre)}: arrastralo para moverlo</title>`);
-    s+=txt(g.c.x,Y(g.c.y)-bt*.9,`${x.t.slot} · ${g.I.nombre}`,{fs:fs*.85,a:"middle",fw:600,fill:col});});
+    s+=sv("polygon",{points:loc.map(pt).join(" "),fill:col,"fill-opacity":.88,stroke:P.bg,"stroke-width":sw,"data-drag":`tug:${i}`,style:"cursor:grab"},`<title>${esc(x.t.slot)} · ${esc(g.I.nombre)}: arrastralo para moverlo</title>`);
+    const ly=x.t.forma==="abarloado"?g.c.y+Math.sign(g.c.y)*(bt*.5+fs*1.2):g.c.y+bt*.9;
+    s+=txt(g.c.x,Y(ly)+fs*.3,`${x.t.slot} · ${g.I.nombre}`,{fs:fs*.85,a:"middle",fw:600,fill:col,halo:P.bg});});
+  // defensas
+  for(const d of (ev.def||[]))for(const q of d.pos)s+=sv("circle",{cx:q.x,cy:Y(q.y),r:Math.max(d.D/2,fs*.35),fill:"#3a3a3a",stroke:P.bg,"stroke-width":sw},`<title>Defensa Ø ${fmt(d.D,2)} m</title>`);
+  // líneas
+  const PAL_L=["#d9480f","#1c7ed6","#2f9e44","#ae3ec9","#e8590c","#0c8599"];
+  ev.lineas.forEach((l,j)=>{if(l.virtual)return;const col=l.st==="stop"?P.stop:l.st==="go"?P.go:(l.tag?PAL_L[(+l.tag-1)%PAL_L.length]:P.ink);
+    s+=sv("line",{x1:l.a.x,y1:Y(l.a.y),x2:l.b.x,y2:Y(l.b.y),stroke:P.bg,"stroke-width":sw*6,"stroke-linecap":"round"});
+    s+=sv("line",{x1:l.a.x,y1:Y(l.a.y),x2:l.b.x,y2:Y(l.b.y),stroke:col,"stroke-width":sw*3.2,"stroke-linecap":"round","stroke-dasharray":l.est?`${sw*7} ${sw*3.5}`:"none"});
+    for(const q of [l.a,l.b])s+=sv("circle",{cx:q.x,cy:Y(q.y),r:fs*.22,fill:col});
+    if(l.tag){const fr={1:.28,2:.55,3:.72,4:.55}[l.tag]||.5,m={x:l.a.x+(l.b.x-l.a.x)*fr,y:l.a.y+(l.b.y-l.a.y)*fr};s+=sv("circle",{cx:m.x,cy:Y(m.y),r:fs*.6,fill:col,stroke:P.bg,"stroke-width":sw*1.5})+txt(m.x,Y(m.y)+fs*.3,l.tag,{fs:fs*.8,a:"middle",fill:"#fff",fw:700});}
+    if(l.roto&&l.largo>Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)+1){const m={x:(l.a.x+l.b.x)/2,y:(l.a.y+l.b.y)/2},u=unit(l.a,l.b),nx=-u.y,ny=u.x,k=fs*.7;
+      for(const o of [-.35,.35])s+=sv("line",{x1:m.x+u.x*o*k-nx*k,y1:Y(m.y+u.y*o*k-ny*k),x2:m.x+u.x*o*k+nx*k,y2:Y(m.y+u.y*o*k+ny*k),stroke:P.bg,"stroke-width":sw*5})+sv("line",{x1:m.x+u.x*o*k-nx*k,y1:Y(m.y+u.y*o*k-ny*k),x2:m.x+u.x*o*k+nx*k,y2:Y(m.y+u.y*o*k+ny*k),stroke:col,"stroke-width":sw*1.5});
+      s+=txt(m.x+nx*fs*1.4,Y(m.y+ny*fs*1.4),`${fmt(l.largo,0)} m`,{fs:fs*.85,a:"middle",fill:col,fw:600,halo:P.bg});}});
+  // referencias de cabos numerados
+  const tags=ev.lineas.filter(l=>l.tag&&!l.virtual);
+  if(tags.length){let yy=-y1+pad*.5;const xx=x1-pad*.2;tags.forEach((l,k)=>{const col=l.st==="stop"?P.stop:l.st==="go"?P.go:PAL_L[(+l.tag-1)%PAL_L.length];
+    s+=txt(xx,yy+k*fs*1.15,`${l.tag} · ${l.nom} · ${isFinite(l.tens)?fmt(l.tens,1)+" t":"—"}`,{fs:fs*.8,a:"end",fill:col,fw:600,halo:P.bg});});}
+  // puntos de amarre (arrastrables)
+  ev.tugs.forEach((x,i)=>x.t.att.forEach((p,j)=>{s+=sv("circle",{cx:p.x,cy:Y(p.y),r:fs*.45,fill:P.bg,stroke:P.accent,"stroke-width":sw*2,"data-drag":`att:${i}:${j}`,style:"cursor:grab"},"<title>Punto de amarre: arrastralo sobre el casco</title>");}));
   return s+"</svg>";
 }
 
 function convoyEval(v,r,keep){let msg=null;
   if(S.cv.auto&&!keep){const a=autoConvoy(v,r);S.cv.tugs=a.tugs;S.cv.n=a.cfg.n;S.cv.maniobra=S.modo==="puerto"?"auto":a.cfg.maniobra;S.cv.arreglo=a.cfg.arreglo||S.cv.arreglo;S.cv.bpGen=a.cfg.bpGen;msg=a.msg;S.cv.msg=msg;}
   else{if(!S.cv.tugs.length)S.cv.tugs=generar(Object.assign({},S.cv,{manual:true,bpGen:r.bpReq}),v,FLOTA.slice(0,S.cv.n));msg=S.cv.auto?S.cv.msg:null;}
-  return {ev:evaluar(S.cv.tugs,v,r),msg};}
+  let ev=evaluar(S.cv.tugs,v,r);ev.def=calcDefensas(ev,v);
+  if(ev.def.length&&Math.abs(ev.def[0].D-(S.cv.defD||0))>.01){S.cv.defD=ev.def[0].D;ev=evaluar(S.cv.tugs,v,r);ev.def=calcDefensas(ev,v);}
+  return {ev,msg};}
 function vecLayout(v,ev,P){
   const L=v.L,B=v.B,out=[];
   const xs=[-L/2,L/2,...ev.tugs.map(x=>x.g.c.x)],ys=[-B/2,B/2,...ev.tugs.map(x=>x.g.c.y)];
@@ -1009,7 +1064,8 @@ function cvCampos(){
   let h=f("m","Maniobra",sel("maniobra",(tow?CV_MAN_TOW:CV_MAN_PTO).map(m=>[m,m==="auto"?"Según el lado del muelle":FORMAS[m].n]),c.maniobra||(tow?"guinche":"auto")),"Cómo trabajan los remolcadores. Tiro de popa con guinche: remolque de mar con cable largo. Con gancho: río y puerto con cabo corto. Tiro de proa: el cabo sale de la proa del remolcador (ASD). Abarloado: al costado. Empuje: empujando. Ej.: guinche para Ramallo → Mar del Plata.");
   h+=f("n","Cantidad de remolcadores",num("n",c.n,1,1),"Cuántos remolcadores trabajan. Al cambiarlo, la configuración pasa a manual. Ej.: 2.");
   if(tow)h+=f("a","Disposición",sel("arreglo",[["paralelo","En paralelo (abanico)"],["cola","Con remolcador de cola"]],c.arreglo),"En paralelo: todos tiran adelante, abiertos en abanico. Con remolcador de cola: el último va atado a la popa para gobernar y frenar, y no suma tiro.");
-  else h+=f("l","Muelle",sel("lado",[["ninguno","Sin muelle (fondeo, boya)"],["babor","Muelle a babor"],["estribor","Muelle a estribor"]],c.lado),"De qué lado queda el muelle. Define si los remolcadores tiran desde afuera o tienen que empujar. Ej.: muelle a babor.");
+  if(tow&&(c.maniobra==="abarloado"||c.tugs.some(t=>t.forma==="abarloado")))h+=f("b","Banda del abarloado",sel("banda",[["estribor","Estribor del remolcado"],["babor","Babor del remolcado"]],c.banda||"estribor"),"De qué costado del remolcado va el remolcador abarloado. Con 2 remolcadores, el segundo va del otro lado. También podés arrastrar el remolcador al otro costado.");
+  if(!tow)h+=f("l","Muelle",sel("lado",[["ninguno","Sin muelle (fondeo, boya)"],["babor","Muelle a babor"],["estribor","Muelle a estribor"]],c.lado),"De qué lado queda el muelle. Define si los remolcadores tiran desde afuera o tienen que empujar. Ej.: muelle a babor.");
   if(S.modo==="mar")h+=f("p","Profundidad mínima de la ruta (m)",num("prof",c.prof,1,1),"Profundidad más chica del recorrido, para verificar que la catenaria del cable no toque fondo. Ej.: 20 m en el canal de acceso.");
   if(tow)h+=f("k","Factor por varios remolcadores",num("kMulti",c.kMulti,.05,.5),"Pérdida por interacción cuando tiran varios del mismo remolcado (estelas y ángulos). Criterio práctico, editable. Ej.: 0,9.");
   h+=f("r",S.modo==="mar"?"Factor MBL de cabos (no cable de mar)":"Factor de seguridad de líneas (MBL / carga)",num("fRP",c.fRP,.1,1),"Cuántas veces la carga tiene que aguantar el MBL de las líneas que no son el cable de remolque de mar (cabos, brida en río, springs, trincas). Ej.: 2,5.");
@@ -1059,8 +1115,31 @@ function pintarConvoy(opt={}){
       <span>Largo cargado <b class="mono">${fmt(l.pr.largo,0)} m</b> · mínimo DNV <b class="mono">${fmt(lmin,0)} m</b> (1800 × BP / MBL) ${l.pr.largo>=lmin?'<span class="chip go">Alcanza</span>':'<span class="chip stop">Corto</span>'}</span>
       ${cc?`<span>Flecha con la tensión mínima (${fmt(Hc,1)} t): <b class="mono">${fmt(cc.flecha,1)} m</b> · con la tensión de diseño (${fmt(Hd,1)} t): <b class="mono">${fmt(cd.flecha,1)} m</b></span>
       <span>Profundidad mínima ${fmt(prof,0)} m ${ok?'<span class="chip go">El cable no toca fondo</span>':'<span class="chip stop">Riesgo de tocar fondo</span>'}<span class="hint"> (se pide flecha menor al 80 % de la profundidad)</span></span>`:`<span class="hint">Cargá el peso sumergido del cable para calcular la catenaria.</span>`}</div>`;}).join("");
+  pintarDefensas(ev);
   $("cvAv").innerHTML=ev.msgs.map(m=>`<li>${esc(m)}</li>`).join("");$("cvAvBox").hidden=!ev.msgs.length;
   return ev;
+}
+function pintarDefensas(ev){
+  const box=$("cvDefBox");box.hidden=!(ev.def&&ev.def.length);if(box.hidden)return;const c=S.cv;
+  const f=(k,l,val,st,tip)=>`<label data-tip="${esc(tip)}">${esc(l)}<input type="number" data-df="${k}" value="${val}" step="${st}" min="0"></label>`;
+  if(!$("cvDefCfg").contains(document.activeElement))$("cvDefCfg").innerHTML=
+    f("vCont","Velocidad de contacto (m/s)",c.vCont,.01,"Velocidad lateral con la que se pueden tocar los cascos. Ej.: 0,15 m/s con calma al abarloarse; 0,25 con marejada; 0,3 a 0,4 con ola de través.")+
+    f("mu","Roce caucho–acero μ",c.mu,.05,"Coeficiente de roce entre la cubierta y el casco. Ej.: 0,6 mojado; 0,7 seco; 0,3 con barro o grasa.")+
+    f("kDef","Rendimiento de la cubierta",c.kDef,.05,"Qué fracción de energía y reacción da una cubierta de tractor rellena con cabos frente a una defensa cilíndrica de goma del mismo diámetro. Valor estimado: 0,35. Si tenés datos de ensayo o de proveedor, ajustalo.")+
+    f("dMax","Diámetro máximo disponible (m)",c.dMax,.1,"Diámetro exterior de la cubierta más grande que podés conseguir. Ej.: 18.4-38 ≈ 1,75 m; 23.1-26 ≈ 1,6 m.");
+  $("cvDef").innerHTML=ev.def.map(d=>`<div class="card"><div class="lbl">${esc(d.t.slot)} · ${esc(d.nombre)} · banda ${d.side>0?"babor":"estribor"} del remolcado</div>
+    <b style="font-family:var(--f-disp);font-size:1.35rem">${d.ok?"Se recomiendan":"No alcanza con el diámetro disponible:"} ${d.n} cubiertas de Ø ${fmt(d.D,1)} m</b>
+    <span>Ubicación: a lo largo del costado de contacto del remolcador, desde ${fmt(Math.abs(d.desde),1)} m ${d.desde<0?"a popa":"a proa"} de su medio y cada <b class="mono">${fmt(d.sep,1)} m</b> (${fmt(d.Lc,1)} m de contacto), colgadas a la altura del verduguete o la regala del remolcador, que es donde toca el costado del remolcado. Más una en el hombro de proa y otra en la aleta, que son las que pegan al abarloarse.</span>
+    <table style="margin-top:6px"><tbody>
+      <tr><td class="txt">Energía de contacto (Δ ${fmt(d.d1,0)} t y ${fmt(d.d2,0)} t${d.d2est?" estimado":""}, ${fmt(S.cv.vCont,2)} m/s)</td><td>${fmt(d.E,1)} kJ</td><td class="txt muted">× 1,5 por contacto anormal = ${fmt(d.Ed,1)} kJ</td></tr>
+      <tr><td class="txt">Energía que toman 2 cubiertas en contacto</td><td>${fmt(2*d.Ef,1)} kJ</td><td class="txt">${2*d.Ef>=d.Ed?'<span class="chip go">Alcanza</span>':'<span class="chip stop">No alcanza</span>'}</td></tr>
+      <tr><td class="txt">Compresión por los cabos (componente hacia el remolcado, peor caso avante o dando atrás)</td><td>${fmt(d.Fc,1)} t</td><td class="txt muted">× ${fmt(d.dyn,1)} por olas = ${fmt(d.Fcd,1)} t</td></tr>
+      <tr><td class="txt">Reacción de cada cubierta (trabajando al 70 %)</td><td>${fmt(.7*d.Rf,1)} t</td><td class="txt muted">entre ${d.n} cubiertas: ${fmt(.7*d.Rf*d.n,1)} t</td></tr>
+      <tr><td class="txt">Roce que pueden tomar las defensas (μ × compresión)</td><td>${fmt(d.fric,1)} t</td><td class="txt muted">no contar con él: el tiro lo tiene que tomar el spring</td></tr>
+      <tr><td class="txt">Corte en cada defensa por roce</td><td>${fmt(d.corte,1)} t</td><td class="txt muted">cabo o cadena de cada defensa: MBL ≥ ${fmt(d.trinca,1)} t</td></tr>
+    </tbody></table>
+    ${d.d2est?`<span class="hint">Cargá el desplazamiento de ${esc(d.nombre)} en Flota: hoy se estima por la eslora.</span>`:""}</div>`).join("")+
+    `<p class="note">Método: energía de contacto entre dos cuerpos flotantes, ½ × masa reducida × v² × 0,5 (excentricidad), con masa agregada lateral 1 + 2T/B (PIANC WG33, OCIMF STS). La compresión sale de las componentes laterales de los cabos del abarloado. El rendimiento de cubiertas rellenas con cabos es una estimación (criterio práctico, editable): sin ensayo, tomalo como orientativo.</p>`;
 }
 function cvCambio(){clearTimeout(guardT);guardT=setTimeout(guardarUltimo,600);}
 $("cvModo").addEventListener("click",e=>{const m=e.target.dataset.cv;if(!m)return;S.cv.auto=m==="auto";if(!S.cv.auto&&!S.cv.tugs.length)S.cv.tugs=[];pintarConvoy({keep:!S.cv.auto});cvCambio();});
@@ -1068,7 +1147,8 @@ $("cvRehacer").addEventListener("click",()=>{S.cv.auto=true;pintarConvoy();cvCam
 $("cvVec").addEventListener("change",()=>pintarConvoy({keep:true,soloDibujo:true}));
 $("cvCfg").addEventListener("change",e=>{const k=e.target.dataset.cvK;if(!k)return;let val=e.target.tagName==="SELECT"?e.target.value:parseFloat(e.target.value);if(e.target.type==="number"&&!isFinite(val))return;
   if(k==="n")val=Math.max(1,Math.min(8,Math.round(val)));S.cv[k]=val;
-  if(["maniobra","n","arreglo","lado"].includes(k)){
+  if(k==="banda"&&S.cv.maniobra!=="abarloado"){S.cv.auto=false;const sb=val==="babor"?1:-1;let i=0;for(const t of S.cv.tugs)if(t.forma==="abarloado")t.y=(i++%2?-sb:sb);pintarConvoy({keep:true});cvCambio();return;}
+  if(["maniobra","n","arreglo","lado","banda"].includes(k)){
     if(k==="lado"&&S.cv.auto){pintarConvoy();cvCambio();return;}
     S.cv.auto=false;const v=vModo();const prev=S.cv.tugs;
     S.cv.tugs=generar(Object.assign({},S.cv,{manual:true,bpGen:S.cv.bpGen||(ULT&&ULT.r&&ULT.r.bpReq)||0}),v,Array.from({length:S.cv.n},(_,i)=>prev[i]&&prev[i].flota?FLOTA.find(x=>x.id===prev[i].flota):null).map(x=>x||null));
@@ -1081,6 +1161,7 @@ $("cvTugs").addEventListener("change",e=>{const k=e.target.dataset.tg;if(!k)retu
   if(k==="forma"&&e.target.value==="cola"){const v=vModo();Object.assign(t,{forma:"cola",att:[{x:-v.L/2,y:0}],x:-v.L/2-45,y:0,phi:0});}
   else if(k==="forma"){const v=vModo();const nt=generar(Object.assign({},S.cv,{manual:true,maniobra:e.target.value,arreglo:"paralelo"}),v,[]);const src=nt[Math.min(i,nt.length-1)];Object.assign(t,{forma:e.target.value,att:src.att,x:src.x,y:src.y,phi:src.phi||0});}
   pintarConvoy({keep:true});cvCambio();});
+$("cvDefCfg").addEventListener("change",e=>{const k=e.target.dataset.df;if(!k)return;const x=parseFloat(e.target.value);if(!(x>=0))return;S.cv[k]=x;pintarConvoy({keep:true});cvCambio();});
 $("cvLin").addEventListener("change",e=>{const k=e.target.dataset.ln;if(!k)return;const l=CV.ev.lineas[+e.target.closest("tr").dataset.j];if(!l)return;const key=cvKey(l.t,l.k);const p=S.cv.props[key]=S.cv.props[key]||{};
   p[k]=k==="material"?e.target.value:(e.target.value===""?null:parseFloat(e.target.value));pintarConvoy({keep:true});cvCambio();});
 /* arrastre */
@@ -1121,7 +1202,7 @@ function fechaAR(d){if(!d)return "—";const [y,m,dd]=d.split("-");return `${dd}
 function pintarFlota(){
   $("tugList").innerHTML=FLOTA.length?FLOTA.map(t=>{const vg=vigencia(t);
     return `<div class="tug" data-id="${esc(t.id)}"><div class="stack" style="gap:2px"><b>${esc(t.nombre)}</b>
-      <span class="hint">${esc(t.tipo)}${t.matricula?" · "+esc(t.matricula):""}${t.eslora?" · "+fmt(t.eslora,1)+" m":""}</span>
+      <span class="hint">${esc(t.tipo)}${t.matricula?" · "+esc(t.matricula):""}${t.eslora?" · "+fmt(t.eslora,1)+" m":""}${t.desp?" · Δ "+fmt(t.desp,0)+" t":""}</span>
       <span>BP certificado <b class="mono" style="font-size:1rem">${fmt(t.bp,1)} t</b></span>
       <span class="hint">Prueba ${fechaAR(t.fecha)} · vence ${fechaAR(t.vence)} ${vg?`<span class="chip ${vg}">${vg==="stop"?"Vencido":vg==="warn"?"Vence pronto":"Vigente"}</span>`:""}</span>
       ${t.notas?`<span class="hint">${esc(t.notas)}</span>`:""}
@@ -1138,7 +1219,7 @@ $("tugForm").addEventListener("submit",async e=>{
   if(file&&file.size>15*1048576){msg.className="err";msg.textContent="El certificado supera los 15 MB.";return;}
   if(file&&!/^(application\/pdf|image\/)/.test(file.type)){msg.className="err";msg.textContent="El certificado tiene que ser PDF o imagen.";return;}
   const id=$("tId").value||uid(); const prev=FLOTA.find(t=>t.id===id);
-  const t={id,nombre:$("tNom").value.trim(),tipo:$("tTipo").value,bp:parseFloat($("tBp").value),matricula:$("tMat").value.trim(),eslora:parseFloat($("tEsl").value)||null,fecha:$("tFecha").value||null,vence:$("tVence").value||null,notas:$("tNotas").value.trim(),cert:prev?prev.cert:null,actualizado:new Date().toISOString()};
+  const t={id,nombre:$("tNom").value.trim(),tipo:$("tTipo").value,bp:parseFloat($("tBp").value),matricula:$("tMat").value.trim(),eslora:parseFloat($("tEsl").value)||null,desp:parseFloat($("tDesp").value)||null,fecha:$("tFecha").value||null,vence:$("tVence").value||null,notas:$("tNotas").value.trim(),cert:prev?prev.cert:null,actualizado:new Date().toISOString()};
   if(!t.nombre||!(t.bp>0)){msg.className="err";msg.textContent="Falta el nombre o el BP.";return;}
   try{
     if(file){await Almacen.guardarCertificado(id,file,file.name);t.cert={nombre:file.name,tipo:file.type,tam:file.size};}
@@ -1156,7 +1237,7 @@ $("tugList").addEventListener("click",async e=>{
   const acc=e.target.dataset.acc;if(!acc)return;const id=e.target.closest(".tug").dataset.id;const t=FLOTA.find(x=>x.id===id);if(!t)return;
   if(acc==="ver")abrirCert(id,false);
   if(acc==="bajar")abrirCert(id,true);
-  if(acc==="editar"){$("tId").value=t.id;$("tNom").value=t.nombre;$("tTipo").value=t.tipo;$("tBp").value=t.bp;$("tMat").value=t.matricula||"";$("tEsl").value=t.eslora||"";$("tFecha").value=t.fecha||"";$("tVence").value=t.vence||"";$("tNotas").value=t.notas||"";
+  if(acc==="editar"){$("tId").value=t.id;$("tNom").value=t.nombre;$("tTipo").value=t.tipo;$("tBp").value=t.bp;$("tMat").value=t.matricula||"";$("tEsl").value=t.eslora||"";$("tDesp").value=t.desp||"";$("tFecha").value=t.fecha||"";$("tVence").value=t.vence||"";$("tNotas").value=t.notas||"";
     $("tugFormTit").textContent="Editar "+t.nombre;$("tCancelar").hidden=false;$("tCertAct").textContent=t.cert?`Certificado actual: ${t.cert.nombre}. Si elegís otro archivo, lo reemplaza.`:"";window.scrollTo(0,0);}
   if(acc==="borrar"){
     if(e.target.dataset.conf!=="1"){e.target.dataset.conf="1";e.target.textContent="¿Seguro? Tocá de nuevo";setTimeout(()=>{if(e.target.isConnected){e.target.dataset.conf="";e.target.textContent="Borrar";}},4000);return;}
@@ -1248,9 +1329,11 @@ async function informePdf(){
     if(ev.lineas.length){doc.autoTable({startY:y,head:[["Línea","Material","Largo (m)","Tensión (t)","MBL req. (t)","MBL (t)","Estado"]],body:ev.lineas.map(l=>[l.nom+(l.est?" (estimada)":""),l.pr.material==="acero"?"Acero":"Sintético",fmt(l.largo,0),isFinite(l.tens)?fmt(l.tens,1):"-",fmt(l.req,1),l.pr.mbl?fmt(l.pr.mbl,1):"-",l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"]).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8,cellPadding:1.3},headStyles:{fillColor:[15,34,48]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+4;}
     for(const l of ev.lineas.filter(l=>l.cat)){const bp=tugInfo(l.t).bp,mbl=l.pr.mbl||l.req,ftMin=Math.min(...r.casos.map(c=>c.Ft)),Hc=l.tens*ftMin/Math.max(ev.dom.Ft,1e-9),cc=catenaria(l.pr.largo,l.pr.peso,Hc),cd=catenaria(l.pr.largo,l.pr.peso,l.tens),pr=S.modo==="mar"?S.cv.prof:v.h;
       doc.setFontSize(8.5);doc.text(doc.splitTextToSize(pdfT(`${l.nom}: largo ${fmt(l.pr.largo,0)} m, mínimo DNV ${fmt(1800*bp/mbl,0)} m. ${cc?`Flecha ${fmt(cc.flecha,1)} m con ${fmt(Hc,1)} t y ${fmt(cd.flecha,1)} m con ${fmt(l.tens,1)} t; profundidad mínima ${fmt(pr,0)} m (${cc.flecha<pr*.8?"no toca fondo":"riesgo de tocar fondo"}).`:""}`),186),12,y);y+=8;}
+    for(const d of (ev.def||[])){if(y>250){doc.addPage();y=16;}doc.setFontSize(10);doc.text(pdfT(`Defensas ${d.t.slot} · ${d.nombre}: ${d.ok?"se recomiendan":"no alcanza con el diámetro disponible:"} ${d.n} cubiertas de Ø ${fmt(d.D,1)} m cada ${fmt(d.sep,1)} m`),12,y);y+=2;
+      doc.autoTable({startY:y,body:[["Energía de contacto (x1,5)",fmt(d.Ed,1)+" kJ"],["Energía de 2 cubiertas",fmt(2*d.Ef,1)+" kJ"],["Compresión de cabos (con olas)",fmt(d.Fcd,1)+" t"],["Reacción por cubierta al 70 %",fmt(.7*d.Rf,1)+" t"],["Roce posible (no contar con él)",fmt(d.fric,1)+" t"],["Amarre de cada defensa, MBL >=",fmt(d.trinca,1)+" t"]].map(r=>r.map(pdfT)),theme:"plain",styles:{fontSize:8,cellPadding:1},columnStyles:{0:{cellWidth:70}},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+4;}
     if(ev.msgs.length){doc.setFontSize(8);doc.setTextColor(90);doc.text(doc.splitTextToSize(pdfT(ev.msgs.join(" ")),186),12,y);doc.setTextColor(0);y+=12;}
     if(y>270){doc.addPage();y=16;}
-    const notas=[...r.avisos,"Normas y referencias: DNV-ST-N001 (ex GL Noble Denton 0030/ND) para remolque en mar y eficiencia Te; IMO MSC/Circ.884 y reglas DNV de remolcadores para cable, pennant, brida y largo mínimo; ITTC-57 y Denny-Mumford para la resistencia del casco; OCIMF para viento lateral y corriente de través; PIANC para el margen dinámico en puerto. Cp por tipo de proa, factor por varios remolcadores, eficiencia en abarloado y tensiones de cabos y trincas son criterios prácticos editables.","Estimación para planificación. No reemplaza el cálculo aprobado por la sociedad de clasificación o el surveyor de garantía."];
+    const notas=[...r.avisos,"Normas y referencias: DNV-ST-N001 (ex GL Noble Denton 0030/ND) para remolque en mar y eficiencia Te; IMO MSC/Circ.884 y reglas DNV de remolcadores para cable, pennant, brida y largo mínimo; ITTC-57 y Denny-Mumford para la resistencia del casco; OCIMF para viento lateral y corriente de través; PIANC para el margen dinámico en puerto; PIANC WG33 y OCIMF STS para la energía de contacto de las defensas. Cp por tipo de proa, factor por varios remolcadores, eficiencia en abarloado, tensiones de cabos y trincas y rendimiento de las cubiertas rellenas con cabos son criterios prácticos editables.","Estimación para planificación. No reemplaza el cálculo aprobado por la sociedad de clasificación o el surveyor de garantía."];
     if(y>260){doc.addPage();y=16;}
     doc.setFontSize(8);doc.setTextColor(90);doc.text(doc.splitTextToSize(pdfT(notas.join(" ")),186),12,y);
     doc.save(`BP-cal ${nom.replace(/[^\w\sáéíóúñÁÉÍÓÚÑ.-]/g,"").slice(0,60)}.pdf`);

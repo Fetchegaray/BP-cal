@@ -11,6 +11,15 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [1.2.0] · 2026-12-13
+### Agregado
+- **Banda del abarloado:** se elige si el remolcador va a babor o a estribor del remolcado. Con 2 remolcadores, el segundo va del otro lado.
+- **Spring de popa** en el abarloado, el que trabaja al dar atrás.
+- **Defensas de cubierta (abarloado):** energía de contacto (PIANC WG33 / OCIMF STS), compresión por los cabos, roce y corte. Recomienda diámetro, cantidad, separación y ubicación de cubiertas de tractor rellenas con cabos, y el MBL del amarre de cada una. Las defensas se ven en el dibujo y en el informe PDF. Datos editables: velocidad de contacto, roce, rendimiento de la cubierta y diámetro máximo disponible.
+- **Desplazamiento del remolcador** en Flota, para la energía de contacto. Si no se carga, se estima por la eslora.
+### Cambiado
+- **Dibujo de los cabos:** cada cabo tiene su color, número y borde claro, y se dibuja encima de los cascos. Hay una lista con nombre y tensión arriba a la derecha. Los cabos del abarloado salen de bitas en cubierta y no del borde, y el remolcador queda separado por las defensas.
+
 ## [1.1.0] · 2026-12-13
 ### Agregado
 - **Normas y referencias** a la vista en todas las pestañas: DNV-ST-N001, IMO MSC/Circ.884, reglas DNV de remolcadores, ITTC-57 y Denny–Mumford, OCIMF y PIANC. Al pasar el mouse sobre cada una se ve qué parte del cálculo o del gráfico sale de ella. Los criterios prácticos no normativos están marcados aparte. El informe PDF también lista las referencias.

@@ -67,7 +67,7 @@ Verificalos con la edición vigente de DNV-ST-N001 y editalos si corresponde. En
 - **Tiro de popa con guinche:** remolque de mar, con cable largo, pennant y brida en barcazas y pontones.
 - **Tiro de popa con gancho:** río y puerto, con cabo corto. En barcazas y pontones con un solo remolcador va con brida.
 - **Tiro de proa:** el remolcador da el cabo desde su proa (típico ASD) y tira dando atrás o girado. Eficiencia 0,9; en convencional 0,5.
-- **Abarloado (acoderado):** remolcador al costado. El spring toma el tiro y los cabos de proa y popa lo mantienen. Eficiencia 0,85.
+- **Abarloado (acoderado):** remolcador al costado, a la banda que elijas. El spring de proa toma el tiro avante, el spring de popa trabaja al dar atrás, y los cabos de proa y popa lo mantienen. Eficiencia 0,85.
 - **Empuje:** remolcador empujando, con trincas en remolque y de frente contra el costado en puerto.
 - **Remolcador de cola:** atado a la popa del remolcado, para gobierno y frenado. No suma tiro hacia adelante.
 
@@ -88,6 +88,14 @@ BP × Te (en remolque) × forma de trabajo × coseno del ángulo de su línea re
 - **Cable de mar:**
   - Largo mínimo de referencia: `1800 × BP / MBL` (reglas DNV para remolcadores).
   - Catenaria con el peso sumergido del cable: la flecha se calcula con la tensión mínima y con la de diseño. Se pide que quede por debajo del 80 % de la profundidad mínima de la ruta (en río, la del canal).
+
+### Defensas de cubierta (abarloado)
+- **Energía de contacto:** ½ × masa reducida × v² × 0,5, con masa agregada lateral 1 + 2T/B en cada casco, × 1,5 por contacto anormal (PIANC WG33, OCIMF STS). Dos cubiertas en contacto tienen que absorberla. Velocidad de contacto por defecto: 0,15 m/s con calma.
+- **Compresión:** componentes de los cabos hacia el remolcado, en el peor caso (avante o dando atrás), × (1 + Hs), hasta × 2. Cada cubierta trabaja al 70 % de su reacción.
+- **Rendimiento de una cubierta rellena con cabos:** se estima como 0,35 de una defensa cilíndrica de goma del mismo diámetro (ancho ≈ 0,28 × diámetro). Es un criterio práctico y se puede editar.
+- **Recomendación:** menor diámetro disponible que cumple energía y compresión, con separación de al menos 2,5 m. Mínimo 3 cubiertas a lo largo del costado de contacto, colgadas a la altura del verduguete o la regala del remolcador, más una en el hombro de proa y otra en la aleta.
+- **Roce:** μ × compresión. Sirve como referencia y para dimensionar el amarre de cada defensa (MBL ≥ 3 × el corte). No se cuenta para el tiro: lo toma el spring.
+- Cargá el desplazamiento del remolcador en Flota; si falta, se estima por la eslora.
 
 ## Dónde quedan los datos
 Todo se guarda en el navegador de este equipo: flota, certificados, cálculos y tabla Te. Si borrás los datos del navegador, se pierden. Usá **Flota → Descargar respaldo** para tener una copia o pasar todo a otra PC.
