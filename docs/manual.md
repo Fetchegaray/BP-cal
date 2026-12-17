@@ -6,16 +6,23 @@ BP-cal estima el **bollard pull (BP) mínimo** que necesita un remolcador, o un 
 Es una herramienta de planificación. No reemplaza el cálculo aprobado por la sociedad de clasificación o el surveyor de garantía.
 
 ## Ayudas y referencias
+- **Ayuda:** el botón «?» abajo a la derecha (en el celular, «Ayuda» en el menú) abre el panel de ayuda, con cuatro partes:
+  - **Asistente:** escribí la pregunta como te salga. Con la sesión iniciada responde un asistente con IA que usa este manual, lo que fue aprendiendo y la pestaña que estás viendo; puede proponer botones para ir directo a una pestaña o a una parte del manual. Sin sesión, o si la IA no está disponible, busca en el manual. Hay un límite de 60 preguntas por día a la IA.
+  - **👍 Sirvió / 👎 No sirvió:** con 👍 la respuesta queda como conocimiento para las próximas consultas. Con 👎 podés escribir lo que esperabas y queda para que el administrador la revise.
+  - **Manual:** este mismo manual, con índice y buscador. También se puede descargar.
+  - **Novedades:** qué cambió en cada versión.
+  - **Aprendizaje** (solo el administrador de la plataforma): consultas marcadas con 👎 para revisar, estadística de los últimos 30 días y las respuestas aprendidas, para corregirlas, desactivarlas o agregar nuevas.
 - Al pasar el mouse sobre cualquier dato a cargar (o al tocarlo en el celular) aparece qué es y un ejemplo.
 - Debajo de las pestañas está la franja **Normas y referencias**: DNV-ST-N001, IMO MSC/Circ.884, reglas DNV de remolcadores, ITTC-57 y Denny–Mumford, OCIMF y PIANC. Al pasar el mouse sobre cada una se ve qué parte del cálculo sale de ella. Los criterios prácticos que no son de norma están marcados aparte y se pueden editar.
 
 ## Pestañas
 - **Cálculo:** datos del remolcado, condiciones de diseño y coeficientes. El resultado se actualiza solo. Muestra el BP mínimo, los casos verificados, la tabla de fuerzas, los gráficos y qué remolcadores de la flota alcanzan. Desde acá se guarda el cálculo y se arma el informe PDF.
 - **Convoy:** dibujo a escala en planta. Con «Propuesta automática», la herramienta elige maniobra, cantidad de remolcadores y cuáles de la flota usar. Con «Manual» elegís todo vos. Los remolcadores y los puntos de amarre (círculos naranja) se pueden arrastrar; al mover algo, la configuración pasa a manual. «Rehacer propuesta» vuelve a la automática.
-- **Flota:** alta, edición y baja de remolcadores, con su BP certificado, fechas y el certificado adjunto (PDF o imagen, hasta 15 MB). Desde la lista se ve o se descarga. También está el respaldo: descargar y cargar un archivo con la flota, los certificados y los cálculos.
+- **Flota:** alta, edición y baja de remolcadores, con su BP certificado, fechas y el certificado adjunto (PDF o imagen, hasta 15 MB). Desde la lista se ve o se descarga. Si también usás Previsión meteorológica, desde acá traés sus buques (ver «Traer buques de Previsión meteorológica»). También está el respaldo: descargar y cargar un archivo con la flota, los certificados y los cálculos.
 - **Guardados:** cálculos guardados, para abrir, sacar el PDF o borrar.
 - **Método:** resumen de las fórmulas y criterios.
-- **Cuenta:** sesión, empresa, cambio de contraseña, usuarios de la empresa (titular y administrador) y empresas de BP-cal (administrador de la plataforma).
+- **Herramientas:** cuenta y usuarios: sesión, empresa, cambio de contraseña, empresas de BP-cal (administrador de la plataforma), usuarios de la empresa y últimos movimientos (titular y administrador).
+- **Ayuda:** abre el panel de ayuda (en la computadora también está el botón «?»).
 
 ## Datos del remolcado
 - **Tipo:** buque de formas finas, buque de formas llenas, barcaza con proa lanzada o pontón de proa y popa rectas. El tipo carga coeficientes típicos (Cb, factor de forma, Cp, Cd de viento, reflexión de olas), que se pueden cambiar en «Coeficientes y eficiencia».
@@ -115,15 +122,30 @@ La sesión de BP-cal es independiente de la de Previsión meteorológica: salir 
 - **Planificador:** calcula, guarda cálculos y edita la flota.
 - **Lectura:** ve la flota, los certificados y los cálculos, abre y saca PDF, pero no guarda ni borra.
 
-### Usuarios de la empresa (Cuenta → Usuarios)
+### Usuarios de la empresa (Herramientas → Usuarios)
 Lo ven el titular y el administrador. Se puede:
 - Dar de alta con correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. Un compañero que ya usa Previsión meteorológica en la misma empresa se suma con su cuenta de siempre, sin contraseña inicial. Un correo que ya tiene cuenta en otra empresa solo lo suma el administrador de la plataforma.
 - Cambiar el nombre y el rol.
 - Poner una contraseña inicial nueva y, si perdió el celular, reiniciar el segundo factor. Si la cuenta también se usa en Previsión meteorológica o en otra empresa, eso lo hace el administrador de la plataforma, porque cambia la cuenta en todos lados.
 - Dar de baja: lo saca de la empresa. Si no le queda ninguna empresa (ni en BP-cal ni en Previsión meteorológica), la cuenta queda bloqueada pero no se borra. La empresa tiene que tener al menos un titular.
 
-### Empresas (Cuenta → Empresas de BP-cal)
-Solo para el administrador de la plataforma: crear una empresa con su titular, cambiar el nombre, el máximo de usuarios y las notas, darla de baja (sus usuarios dejan de entrar, los datos se conservan) y, ya dada de baja, borrarla con todos sus datos escribiendo el nombre exacto.
+### Empresas (Herramientas → Empresas de BP-cal)
+Solo para el administrador de la plataforma, igual que en Previsión meteorológica:
+- Crear una empresa con su titular (correo, nombre y contraseña inicial si todavía no tiene usuario).
+- Cambiar el nombre, el máximo de usuarios y las notas.
+- **Usuarios:** abre los usuarios de esa empresa, para darlos de alta, cambiarles el rol, ponerles una contraseña inicial nueva o darlos de baja. Arriba de la tabla de usuarios también se elige la empresa.
+- Darla de baja (sus usuarios dejan de entrar; los datos se conservan) y, ya dada de baja, borrarla con todos sus datos escribiendo el nombre exacto.
+
+### Últimos movimientos (Herramientas)
+Debajo de los usuarios, el titular, el administrador y el administrador de la plataforma ven los últimos movimientos de la empresa: altas, bajas y cambios de rol de usuarios, contraseñas iniciales nuevas (y si se reinició el segundo factor), cambios de la empresa y remolcadores o cálculos borrados, con fecha y quién lo hizo.
+
+## Traer buques de Previsión meteorológica
+Si tenés usuario en las dos apps, en **Flota → Traer buques de Previsión meteorológica**:
+1. Tocá **Ver buques de meteo**. Aparecen los buques de tus empresas en Previsión meteorológica.
+2. Tildá los que quieras traer, revisá el tipo (ASD, tractor, convencional u otro) y cargá el **BP certificado** de cada uno: en meteo no figura y sin él no se puede calcular.
+3. Tocá **Traer los tildados**. Quedan en la flota de la empresa con el nombre, el tipo y el MMSI en las notas. Después podés completar matrícula, eslora, fechas y el certificado con «Editar».
+
+Los que ya trajiste aparecen como «Ya está en la flota» y no se repiten. Lo pueden hacer el titular, el administrador y el planificador. Los cambios posteriores en meteo no pasan solos a BP-cal.
 
 ## Dónde quedan los datos
 - **Con la sesión iniciada:** la flota, los certificados, los cálculos y tu tabla Te se guardan en la base de la empresa (Supabase), y los ve todo el equipo de la empresa desde cualquier equipo. Los datos de BP-cal están en una base aparte de los de Previsión meteorológica. La tabla Te es de cada usuario. La pantalla de la última vez queda en el navegador.

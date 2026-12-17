@@ -11,6 +11,25 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.1.0] · 2026-12-17
+### Agregado
+- **Ayuda, igual que en Previsión meteorológica:** botón «?» (en el celular, «Ayuda» en el menú) con cuatro partes:
+  - **Asistente con IA** (con sesión): responde con el manual, lo aprendido y la pestaña que estás viendo, y propone botones para ir a una pestaña o a una parte del manual. Sin sesión, o si la IA no responde, busca en el manual. Hasta 60 preguntas por día.
+  - **👍 / 👎:** lo que sirvió pasa a ser conocimiento; lo que no, queda para revisar con la corrección del usuario.
+  - **Manual** con índice, buscador y descarga, y **Novedades** (este registro).
+  - **Aprendizaje** (administrador de la plataforma): consultas para revisar, estadística de 30 días y edición del conocimiento.
+- **Traer buques de Previsión meteorológica** (Flota): con usuario en las dos apps, se eligen los buques de las empresas de meteo, se revisa el tipo y se carga el BP certificado. Quedan con nombre, tipo y MMSI, y no se repiten.
+- **Herramientas → Cuenta y usuarios**, armada como en Previsión meteorológica: empresas con el botón «Usuarios» para administrar los de cualquier empresa (administrador de la plataforma), selector de empresa arriba de los usuarios y **últimos movimientos** de la empresa (altas, bajas, roles, contraseñas, cambios de empresa y borrados), con fecha y quién.
+### Cambiado
+- La pestaña «Cuenta» pasa a llamarse **Herramientas**, y se suma la pestaña **Ayuda** al menú.
+### Seguridad
+- La ayuda y la importación pasan por funciones con segundo factor. El conocimiento y las consultas de BP-cal están en el esquema `bpcal`, aparte de los de meteo. Solo se ven los buques de las empresas de meteo de las que el usuario forma parte, y solo los traen los roles que escriben.
+### Base de datos
+- SQL nuevo **`prevision-datos/supabase/015_bpcal_ayuda_buques.sql`**, después de 014.
+- Función de IA nueva **`ayuda-bpcal`** (`prevision-datos/supabase/functions/ayuda-bpcal`), que usa la misma clave `ANTHROPIC_API_KEY` que la de meteo y lee el manual de `docs/manual.md` publicado.
+### Servidor
+- Sin cambios.
+
 ## [2.0.0] · 2026-12-17
 ### Agregado
 - **Inicio de sesión con segundo factor,** con la misma cuenta de Previsión meteorológica (mismo correo, contraseña y código de la app de autenticación). Pantalla de ingreso con activación del segundo factor por QR y cambio obligatorio de la contraseña inicial. «Mantener la sesión en este equipo» y cierre solo después de 8 horas sin uso.

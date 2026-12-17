@@ -117,6 +117,34 @@ input[type=email],input[type=password]{font:500 .95rem var(--f-body);padding:7px
 .aviso{border-left:6px solid var(--wave)}
 .utbl td,.utbl th{vertical-align:middle}
 .utbl select,.utbl input{min-width:7em}
+/* ---- ayuda ---- */
+.helpfab{position:fixed;right:16px;bottom:16px;z-index:1400;width:48px;height:48px;border-radius:50%;font:700 1.35rem var(--f-body);padding:0;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.helpdlg{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);z-index:1600;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.22);display:flex;flex-direction:column}
+.hdhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.hdhead .sp{flex:1}.hdhead a{font-size:.82rem;color:var(--ink)}
+.hdbody{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.chatlog{display:flex;flex-direction:column;gap:10px;flex:1}
+.msg{padding:8px 12px;border-radius:10px;max-width:94%;font-size:.92rem;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.msg.b{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.msg p{margin:.35em 0}.msg ul,.msg ol{margin:.3em 0;padding-left:1.3em}
+.msg .src{font-size:.75rem;color:var(--muted);margin-top:4px}
+.msg .acts,.msg .votes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chatform{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.chatform textarea{width:100%;resize:vertical;min-height:44px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.mancols{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:start}
+.mantoc{position:sticky;top:0;max-height:80vh;overflow:auto}
+.mantoc a{display:block;font-size:.84rem;padding:2px 0;color:var(--ink);text-decoration:none}
+.mantoc a.l3{padding-left:10px;color:var(--muted)}
+.manbody h2{font-size:1.3rem;margin:.2em 0 .4em}.manbody h3{font-size:1.1rem;margin:1.4em 0 .3em;border-top:1px solid var(--line);padding-top:.8em}.manbody h4{font-size:.96rem;margin:1em 0 .2em}
+.manbody p,.manbody li{font-size:.92rem}
+.manhit{padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.aprcard{border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;gap:6px;font-size:.88rem}
+.aprcard textarea{width:100%;font:inherit;font-size:.85rem;min-height:60px}
+input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);width:100%}
+@media(max-width:760px){.helpfab{display:none!important}}
+@media(max-width:640px){.mancols{grid-template-columns:1fr}.mantoc{position:static;max-height:130px}}
+@media print{.helpfab,.helpdlg{display:none!important}}
 @media print{.noprint,.appnav,header .upd{display:none!important}body{background:#fff;color:#000}.panel,.card{break-inside:avoid}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
@@ -137,7 +165,7 @@ input[type=email],input[type=password]{font:500 .95rem var(--f-body);padding:7px
 </header>
 
 <nav class="appnav noprint" id="appNav" aria-label="Secciones">
-  <button type="button" data-view="calc">Cálculo</button><button type="button" data-view="convoy">Convoy</button><button type="button" data-view="flota">Flota</button><button type="button" data-view="guard">Guardados</button><button type="button" data-view="metodo">Método</button><button type="button" data-view="cuenta">Cuenta</button>
+  <button type="button" data-view="calc">Cálculo</button><button type="button" data-view="convoy">Convoy</button><button type="button" data-view="flota">Flota</button><button type="button" data-view="guard">Guardados</button><button type="button" data-view="metodo">Método</button><button type="button" data-view="herr">Herramientas</button><button type="button" id="navHelp">Ayuda</button>
 </nav>
 
 <div class="refs" id="refs" aria-label="Normas y referencias de cálculo">
@@ -150,6 +178,24 @@ input[type=email],input[type=password]{font:500 .95rem var(--f-body);padding:7px
   <span data-tip="Práctica de maniobra portuaria (PIANC): margen dinámico de 20 a 25 % sobre las fuerzas estáticas por ráfagas, inercia e interacción. PIANC WG33 «Guidelines for the design of fender systems» (2002): energía de contacto con masa agregada, excentricidad y factor por contacto anormal, usada para las defensas.">PIANC</span>
   <span data-tip="Valores con criterio práctico, no normativos: Cp por tipo de proa, factor por varios remolcadores (0,9), eficiencia en abarloado (0,85) y tensiones estimadas de cabos y trincas, y rendimiento de las cubiertas de tractor rellenas con cabos usadas como defensa. Están marcados y se pueden editar.">Criterios prácticos (editables)</span>
 </div>
+
+<button type="button" class="helpfab noprint" id="helpFab" aria-label="Ayuda y manual" title="Ayuda y manual">?</button>
+<aside class="helpdlg noprint" id="helpDlg" aria-label="Ayuda" hidden>
+  <div class="hdhead"><b>Ayuda</b>
+    <div class="seg" role="group" aria-label="Partes de la ayuda"><button type="button" data-ht="ia" aria-pressed="true">Asistente</button><button type="button" data-ht="man" aria-pressed="false">Manual</button><button type="button" data-ht="nov" aria-pressed="false">Novedades</button><button type="button" data-ht="apr" aria-pressed="false" hidden>Aprendizaje</button></div>
+    <span class="sp"></span><span class="hint" id="helpVer"></span><a href="docs/manual.md" download="Manual BP-cal.md">Descargar manual</a>
+    <button type="button" class="ghost small" id="helpClose" aria-label="Cerrar la ayuda">✕</button></div>
+  <div class="hdbody" id="hpIa">
+    <div class="chatlog" id="chatLog" aria-live="polite"></div>
+    <form class="chatform" id="chatForm"><textarea id="chatQ" rows="2" maxlength="1000" placeholder="Escribí tu pregunta. Ej.: ¿por qué en mar me pide más BP que en río?" aria-label="Pregunta"></textarea><button type="submit" id="chatGo">Preguntar</button></form>
+  </div>
+  <div class="hdbody" id="hpMan" hidden>
+    <input type="search" id="manQ" placeholder="Buscar en el manual" aria-label="Buscar en el manual">
+    <div class="mancols"><nav class="mantoc" id="manToc" aria-label="Índice del manual"></nav><article class="manbody" id="manBody"><p class="hint">Cargando el manual…</p></article></div>
+  </div>
+  <div class="hdbody" id="hpApr" hidden></div>
+  <div class="hdbody" id="hpNov" hidden><article class="manbody" id="novBody"><p class="hint">Cargando…</p></article></div>
+</aside>
 
 <div class="login" id="login" hidden>
   <div class="card">
@@ -310,6 +356,12 @@ input[type=email],input[type=password]{font:500 .95rem var(--f-body);padding:7px
         <h3>Remolcadores</h3>
         <div id="tugList" class="stack"></div>
       </section>
+      <section class="panel stack" id="impBox" hidden>
+        <h3>Traer buques de Previsión meteorológica</h3>
+        <p class="note">Como también tenés usuario en Previsión meteorológica, podés sumar a esta flota los buques de tus empresas de allá. Se copian el nombre, el tipo y el MMSI; el bollard pull lo cargás vos.</p>
+        <div class="row"><button type="button" class="ghost" id="impVer">Ver buques de meteo</button><span class="hint" id="impMsg" role="status"></span></div>
+        <div id="impList" class="stack"></div>
+      </section>
       <section class="panel stack">
         <h3>Respaldo</h3>
         <p class="note" id="bkTxt">La flota, los certificados y los cálculos se guardan en este navegador. Para pasarlos a otra PC o tener una copia, descargá el respaldo y cargalo en la otra.</p>
@@ -331,8 +383,9 @@ input[type=email],input[type=password]{font:500 .95rem var(--f-body);padding:7px
   </section>
 </main>
 
-<!-- ===================== CUENTA ===================== -->
+<!-- ===================== HERRAMIENTAS: CUENTA Y USUARIOS ===================== -->
 <main id="vCuenta" class="stack" hidden>
+  <h2>Herramientas · Cuenta y usuarios</h2>
   <section class="panel stack" id="cuSes"></section>
   <form class="panel stack" id="cuPw" hidden autocomplete="off">
     <h3>Cambiar mi contraseña</h3>
@@ -343,8 +396,9 @@ input[type=email],input[type=password]{font:500 .95rem var(--f-body);padding:7px
     </div>
     <div class="row"><button type="submit">Cambiar contraseña</button><span class="hint" id="cuPwMsg"></span></div>
   </form>
-  <section class="panel stack" id="cuUsr" hidden></section>
   <section class="panel stack" id="cuEmp" hidden></section>
+  <section class="panel stack" id="cuUsr" hidden></section>
+  <section class="panel stack" id="cuAud" hidden></section>
 </main>
 
 <!-- ===================== MÉTODO ===================== -->
@@ -395,7 +449,7 @@ input[type=email],input[type=password]{font:500 .95rem var(--f-body);padding:7px
 
 <script>
 "use strict";
-const APP_VERSION="2.0.0";
+const APP_VERSION="2.1.0";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const G=9.80665, RHO_AIR=1.225, KN=0.514444, NU=1.19e-6;
@@ -1260,8 +1314,8 @@ window.addEventListener("pointerup",()=>{if(!DRAG)return;const mv=DRAG.moved;DRA
 })();
 
 /* ============================ NAVEGACIÓN ============================ */
-const VISTAS={calc:"vCalc",convoy:"vConvoy",flota:"vFlota",guard:"vGuard",metodo:"vMetodo",cuenta:"vCuenta"};
-function ir(vw){for(const [k,id] of Object.entries(VISTAS))$(id).hidden=k!==vw;for(const b of $("appNav").children)b.toggleAttribute("aria-current",b.dataset.view===vw),b.dataset.view===vw&&b.setAttribute("aria-current","page");if(vw==="guard")pintarGuardados();if(vw==="flota")pintarFlota();if(vw==="calc")pintarResultado();if(vw==="convoy")pintarConvoy();if(vw==="cuenta")pintarCuenta();window.scrollTo(0,0);}
+const VISTAS={calc:"vCalc",convoy:"vConvoy",flota:"vFlota",guard:"vGuard",metodo:"vMetodo",herr:"vCuenta"};
+function ir(vw){for(const [k,id] of Object.entries(VISTAS))$(id).hidden=k!==vw;for(const b of $("appNav").children)b.toggleAttribute("aria-current",b.dataset.view===vw),b.dataset.view===vw&&b.setAttribute("aria-current","page");if(vw==="guard")pintarGuardados();if(vw==="flota")pintarFlota();if(vw==="calc")pintarResultado();if(vw==="convoy")pintarConvoy();if(vw==="herr")pintarCuenta();window.scrollTo(0,0);}
 $("appNav").addEventListener("click",e=>{const v=e.target.dataset.view;if(v)ir(v);});
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 
@@ -1270,7 +1324,7 @@ const uid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.ge
 const isUuid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 async function cargarFlota(){FLOTA=(await Almacen.listarRemolcadores()).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));}
 function fechaAR(d){if(!d)return "—";const [y,m,dd]=d.split("-");return `${dd}/${m}/${y}`;}
-function pintarFlota(){
+function pintarFlota(){if(typeof pintarImport==="function")pintarImport();
   $("tugList").innerHTML=FLOTA.length?FLOTA.map(t=>{const vg=vigencia(t);
     return `<div class="tug" data-id="${esc(t.id)}"><div class="stack" style="gap:2px"><b>${esc(t.nombre)}</b>
       <span class="hint">${esc(t.tipo)}${t.matricula?" · "+esc(t.matricula):""}${t.eslora?" · "+fmt(t.eslora,1)+" m":""}${t.desp?" · Δ "+fmt(t.desp,0)+" t":""}</span>
@@ -1453,6 +1507,7 @@ function errTxt(e){const m=String((e&&e.message)||e||"error desconocido");
   if(/fetch|network|Failed to/i.test(m))return "no hay conexión con la base";
   if(/JWT|expired|aal2|segundo factor/i.test(m))return "la sesión venció: volvé a ingresar";
   return m;}
+const rpcErr=e=>{const m=String((e&&(e.message||""))||e||"");return /could not find the function|does not exist|schema cache/i.test(m)?(/ayuda|registro|meteo_buques/i.test(m)?"Falta ejecutar 015_bpcal_ayuda_buques.sql en Supabase (SQL Editor).":"Falta ejecutar 014_bpcal.sql en Supabase (SQL Editor)."):errTxt(e);};
 async function rpc(fn,args){const {data,error}=await SB.c.rpc(fn,args||{});if(error)throw error;return data;}
 const sinFuncion=e=>{const m=String((e&&(e.code||"")+" "+(e.message||""))||"");return /PGRST202|42883|Could not find the function|does not exist/i.test(m);};
 const puedeEscribir=()=>!Almacen.remoto||(SB.emp&&["owner","admin","planner"].includes(SB.emp.rol))||(SB.ctx&&SB.ctx.platform_admin);
@@ -1491,7 +1546,7 @@ function AlmacenSupabase(emp){
 async function recargarDatos(){
   try{const t=await Almacen.leerConfig("te");TE=Array.isArray(t)&&t.length===TE_HS.length?t:teDef();}catch(e){console.error(e);}
   try{await cargarFlota();}catch(err){FLOTA=[];toast("No se pudo leer la flota: "+errTxt(err));}
-  pintarSesion();
+  pintarSesion();HELP.kb=null;if(!$("helpDlg").hidden)helpVis();
   const vw=Object.keys(VISTAS).find(k=>!$(VISTAS[k]).hidden)||"calc";
   if(vw==="calc")pintarTe();ir(vw);
 }
@@ -1608,7 +1663,7 @@ const genPw=()=>{const a="abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ",d="2
   let s=[...r].map((x,i)=>i===0?a[x%a.length]:i===1?d[x%d.length]:all[x%all.length]).join("");return s;};
 function pintarCuenta(){
   const r=Almacen.remoto;
-  if(!r){$("cuSes").innerHTML=`<h3>Sesión</h3><p class="note">${SB.sinBase?"La base de BP-cal todavía no está instalada en Supabase. Mientras tanto, todo se guarda en este navegador.":"Estás usando BP-cal sin iniciar sesión: todo se guarda solo en este navegador. Ingresá con tu usuario de Previsión meteorológica o con el que te dio el administrador de tu empresa para guardar en la base y compartir con tu equipo."}</p>
+  if(!r){$("cuAud").hidden=true;$("cuSes").innerHTML=`<h3>Sesión</h3><p class="note">${SB.sinBase?"La base de BP-cal todavía no está instalada en Supabase. Mientras tanto, todo se guarda en este navegador.":"Estás usando BP-cal sin iniciar sesión: todo se guarda solo en este navegador. Ingresá con tu usuario de Previsión meteorológica o con el que te dio el administrador de tu empresa para guardar en la base y compartir con tu equipo."}</p>
     ${SB.c&&!SB.sinBase?`<div class="row"><button type="button" id="cuIn">Ingresar</button></div>`:""}`;
     $("cuPw").hidden=true;$("cuUsr").hidden=true;$("cuEmp").hidden=true;return;}
   const c=SB.ctx,e=SB.emp;
@@ -1619,8 +1674,8 @@ function pintarCuenta(){
     <p class="note">Mismo usuario, contraseña y segundo factor que Previsión meteorológica. Los datos de BP-cal se guardan aparte.</p>
     <div class="row"><button type="button" class="ghost" id="cuOut">Salir</button>${puedeEscribir()?`<button type="button" class="ghost" id="cuSubir">Subir los datos de este navegador…</button>`:""}<span class="hint" id="cuSubMsg"></span></div>`;
   $("cuPw").hidden=false;$("cuPwMsg").textContent="";
-  $("cuUsr").hidden=!puedeAdmin();if(puedeAdmin())pintarUsuarios();
-  $("cuEmp").hidden=!c.platform_admin;if(c.platform_admin)pintarEmpresas();
+  $("cuEmp").hidden=!c.platform_admin;$("cuUsr").hidden=!puedeAdmin();$("cuAud").hidden=!puedeAdmin();
+  (async()=>{if(c.platform_admin)await pintarEmpresas();if(puedeAdmin())await pintarUsuarios();})();
 }
 $("cuSes").addEventListener("click",async e=>{const id=e.target.id;
   if(id==="cuIn")auOpen();if(id==="cuOut")salir();
@@ -1629,11 +1684,16 @@ $("cuSes").addEventListener("change",e=>{if(e.target.id==="cuEmpSel")cambiarEmpr
 $("cuPw").addEventListener("submit",async e=>{e.preventDefault();const m=$("cuPwMsg");m.className="hint";
   if(await cambiarClave($("cuPw1").value,$("cuPw2").value,t=>{m.textContent=t;})){$("cuPw").reset();m.className="ok";m.textContent="Contraseña cambiada.";}});
 
+// empresa cuyos usuarios se administran: la propia, o la que elija el administrador de la plataforma
+const ADM={emp:null,emps:null};
+const admEmp=()=>ADM.emp&&SB.ctx&&SB.ctx.platform_admin?ADM.emp:{id:SB.emp.id,nombre:SB.emp.nombre,rol:SB.emp.rol};
 async function pintarUsuarios(){
-  const box=$("cuUsr"),emp=SB.emp;box.innerHTML=`<h3>Usuarios de ${esc(emp.nombre)}</h3><p class="hint">Cargando…</p>`;
+  const box=$("cuUsr"),emp=admEmp(),plat0=SB.ctx.platform_admin;
+  const sel=plat0&&ADM.emps&&ADM.emps.length>1?`<label class="flbl" style="max-width:420px">Empresa<select id="uEmpSel">${ADM.emps.map(x=>`<option value="${esc(x.id)}"${x.id===emp.id?" selected":""}>${esc(x.nombre)}${x.activa?"":" (dada de baja)"}</option>`).join("")}</select></label>`:"";
+  box.innerHTML=`<h3>Usuarios de ${esc(emp.nombre)}</h3>${sel}<p class="hint">Cargando…</p>`;
   let l;try{l=await rpc("bpcal_adm_usuarios",{p_emp:emp.id});}catch(err){box.innerHTML=`<h3>Usuarios</h3><p class="err">${esc(errTxt(err))}</p>`;return;}
-  const yo=SB.ctx.user_id,plat=SB.ctx.platform_admin,opts=cur=>Object.entries(ROLES).filter(([k])=>k!=="owner"||emp.rol==="owner"||plat||cur==="owner").map(([k,n])=>`<option value="${k}"${k===cur?" selected":""}>${n}</option>`).join("");
-  box.innerHTML=`<h3>Usuarios de ${esc(emp.nombre)}</h3>
+  const yo=SB.ctx.user_id,plat=plat0,opts=cur=>Object.entries(ROLES).filter(([k])=>k!=="owner"||emp.rol==="owner"||plat||cur==="owner").map(([k,n])=>`<option value="${k}"${k===cur?" selected":""}>${n}</option>`).join("");
+  box.innerHTML=`<h3>Usuarios de ${esc(emp.nombre)}</h3>${sel}
     <p class="note">Los usuarios de Previsión meteorológica entran con su misma cuenta. Para alguien que no la tiene, el alta le crea el usuario con una contraseña inicial: al primer ingreso activa el segundo factor y la cambia.</p>
     <div class="tbl"><table class="utbl"><thead><tr><th>Usuario</th><th style="text-align:left">Nombre</th><th style="text-align:left">Rol</th><th style="text-align:left">Estado</th><th></th></tr></thead><tbody>
     ${l.map(u=>`<tr data-u="${esc(u.user_id)}"><td class="txt">${esc(u.email)}</td>
@@ -1651,9 +1711,20 @@ async function pintarUsuarios(){
       <label>Rol<select id="uRol">${opts("planner")}</select></label><label>Contraseña inicial <i>(no hace falta si ya usa Previsión meteorológica en tu empresa)</i><input type="text" id="uPw" minlength="10"></label></div>
       <div class="row"><button type="button" class="ghost small" id="uGen">Generar contraseña</button><button type="submit">Dar de alta</button></div></form>
     <p class="hint" id="uMsg" role="status"></p>`;
+  pintarRegistro(emp);
 }
+$("cuUsr").addEventListener("change",e=>{if(e.target.id==="uEmpSel"){const x=(ADM.emps||[]).find(y=>y.id===e.target.value);if(x){ADM.emp={id:x.id,nombre:x.nombre,rol:"owner"};pintarUsuarios();}}});
+// últimos movimientos (registro de la empresa)
+const ACC_TXT={"insert memberships":"Alta de usuario","update memberships":"Cambio de rol","delete memberships":"Baja de usuario","clave usuario":"Contraseña inicial nueva",
+  "insert organizations":"Empresa creada","update organizations":"Empresa modificada","delete organizations":"Empresa borrada","delete bpcal_remolcadores":"Remolcador borrado","delete bpcal_calculos":"Cálculo borrado"};
+async function pintarRegistro(emp){const box=$("cuAud");box.hidden=false;box.innerHTML=`<h3>Últimos movimientos de ${esc(emp.nombre)}</h3><p class="hint">Cargando…</p>`;
+  let l;try{l=await rpc("bpcal_adm_registro",{p_emp:emp.id,p_n:30});}catch(err){box.innerHTML=`<h3>Últimos movimientos</h3><p class="err">${esc(rpcErr(err))}</p>`;return;}
+  box.innerHTML=`<h3>Últimos movimientos de ${esc(emp.nombre)}</h3><div class="tbl"><table><thead><tr><th>Cuándo</th><th style="text-align:left">Movimiento</th><th style="text-align:left">Detalle</th><th style="text-align:left">Quién</th></tr></thead><tbody>
+    ${l.map(x=>{const d=x.detalle||{},det=[d.nombre,d.rol_antes&&("antes "+(ROLES[d.rol_antes]||d.rol_antes)),d.rol_despues&&((ROLES[d.rol_despues]||d.rol_despues)),d.origen==="meteo"?"desde Previsión meteorológica":"",d.segundo_factor_reiniciado?"con reinicio del 2.º factor":""].filter(Boolean).join(" · ");
+      return `<tr><td>${new Date(x.fecha).toLocaleString("es-AR",{hour12:false,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td class="txt">${esc(ACC_TXT[x.accion+" "+x.entidad]||x.accion+" "+x.entidad)}</td><td class="txt">${esc(det)}</td><td class="txt">${esc(x.quien||"sistema")}</td></tr>`;}).join("")||`<tr><td colspan="4" class="txt hint">Sin movimientos.</td></tr>`}
+    </tbody></table></div>`;}
 $("cuUsr").addEventListener("click",async e=>{
-  const t=e.target,msg=$("uMsg"),emp=SB.emp,ok=d=>{msg.className="ok";msg.textContent=(d&&d.msg)||"Listo.";},ko=err=>{msg.className="err";msg.textContent=errTxt(err);};
+  const t=e.target,msg=$("uMsg"),emp=admEmp(),ok=d=>{msg.className="ok";msg.textContent=(d&&d.msg)||"Listo.";},ko=err=>{msg.className="err";msg.textContent=errTxt(err);};
   if(t.id==="uGen"){$("uPw").value=genPw();return;}
   if(t.id==="uClaveGen"){$("uClavePw").value=genPw();return;}
   if(t.id==="uClaveNo"){$("uClaveF").hidden=true;return;}
@@ -1663,7 +1734,7 @@ $("cuUsr").addEventListener("click",async e=>{
   if(acc==="baja"){if(t.dataset.conf!=="1"){t.dataset.conf="1";t.textContent="¿Seguro? Tocá de nuevo";return;}
     try{const d=await rpc("bpcal_adm_usuario_baja",{p_emp:emp.id,p_user:u});await pintarUsuarios();ok(d);}catch(err){ko(err);}}
 });
-$("cuUsr").addEventListener("submit",async e=>{e.preventDefault();const msg=$("uMsg"),emp=SB.emp;msg.className="hint";msg.textContent="Guardando…";
+$("cuUsr").addEventListener("submit",async e=>{e.preventDefault();const msg=$("uMsg"),emp=admEmp();msg.className="hint";msg.textContent="Guardando…";
   try{if(e.target.id==="uAltaF"){const pw=$("uPw").value.trim();
       const d=await rpc("bpcal_adm_usuario_alta",{p_emp:emp.id,p_email:$("uMail").value.trim(),p_nombre:$("uNom").value.trim()||null,p_rol:$("uRol").value,p_pw:pw||null});
       await pintarUsuarios();const m=$("uMsg");m.className="ok";m.textContent=d.msg+(d.created?` Pasale el correo y la contraseña inicial: ${pw}`:"");}
@@ -1676,13 +1747,14 @@ $("cuUsr").addEventListener("submit",async e=>{e.preventDefault();const msg=$("u
 async function pintarEmpresas(){
   const box=$("cuEmp");box.innerHTML=`<h3>Empresas de BP-cal</h3><p class="hint">Cargando…</p>`;
   let l;try{l=await rpc("bpcal_adm_empresas");}catch(err){box.innerHTML=`<h3>Empresas de BP-cal</h3><p class="err">${esc(errTxt(err))}</p>`;return;}
+  ADM.emps=l;
   box.innerHTML=`<h3>Empresas de BP-cal</h3>
     <p class="note">Solo las ve el administrador de la plataforma. Las que salen de Previsión meteorológica se crean solas cuando alguien de esa empresa entra por primera vez.</p>
     <div class="tbl"><table class="utbl"><thead><tr><th>Empresa</th><th style="text-align:left">Activa</th><th>Usuarios</th><th>Máx.</th><th>Remolc.</th><th>Cálculos</th><th style="text-align:left">Notas</th><th></th></tr></thead><tbody>
     ${l.map(x=>`<tr data-e="${esc(x.id)}" data-n="${esc(x.nombre)}"><td class="txt"><input type="text" data-k="nom" value="${esc(x.nombre)}" maxlength="120"><div class="hint">${x.meteo?"Meteo: "+esc(x.meteo):"Solo BP-cal"}${x.titulares?" · "+esc(x.titulares):""}</div></td>
       <td class="txt"><input type="checkbox" data-k="act"${x.activa?" checked":""}></td><td>${x.usuarios}</td><td><input type="number" data-k="lim" min="1" max="1000" value="${x.limite_usuarios}" style="width:5em"></td><td>${x.remolcadores}</td><td>${x.calculos}</td>
       <td class="txt"><input type="text" data-k="not" value="${esc(x.notas||"")}" maxlength="500"></td>
-      <td class="txt"><button type="button" class="small" data-acc="guardar">Guardar</button>${x.activa?"":` <button type="button" class="small danger" data-acc="borrar">Borrar…</button>`}</td></tr>`).join("")}
+      <td class="txt"><button type="button" class="small" data-acc="guardar">Guardar</button> <button type="button" class="small ghost" data-acc="usuarios">Usuarios</button>${x.activa?"":` <button type="button" class="small danger" data-acc="borrar">Borrar…</button>`}</td></tr>`).join("")}
     </tbody></table></div>
     <form class="stack" id="eAltaF" autocomplete="off"><h3>Nueva empresa</h3>
       <div class="fgrid"><label>Nombre de la empresa<input type="text" id="eNom" required minlength="2" maxlength="120"></label><label>Correo del titular<input type="email" id="eMail" required></label>
@@ -1693,6 +1765,7 @@ async function pintarEmpresas(){
 $("cuEmp").addEventListener("click",async e=>{
   const t=e.target,msg=$("eMsg");if(t.id==="eGen"){$("ePw").value=genPw();return;}
   const acc=t.dataset.acc;if(!acc)return;const tr=t.closest("tr"),id=tr.dataset.e;
+  if(acc==="usuarios"){ADM.emp={id,nombre:tr.dataset.n,rol:"owner"};$("cuUsr").hidden=false;await pintarUsuarios();$("cuUsr").scrollIntoView({block:"start"});return;}
   try{
     if(acc==="guardar"){const d=await rpc("bpcal_adm_empresa_editar",{p_emp:id,p_nombre:tr.querySelector('[data-k="nom"]').value,p_activa:tr.querySelector('[data-k="act"]').checked,p_notas:tr.querySelector('[data-k="not"]').value,p_limite:parseInt(tr.querySelector('[data-k="lim"]').value)||null});
       await pintarEmpresas();$("eMsg").className="ok";$("eMsg").textContent=d.msg;}
@@ -1707,6 +1780,177 @@ $("cuEmp").addEventListener("submit",async e=>{e.preventDefault();const msg=$("e
     await pintarEmpresas();$("eMsg").className="ok";$("eMsg").textContent=d.msg+(d.created?` Contraseña inicial del titular: ${pw}`:"");}
   catch(err){msg.className="err";msg.textContent=/null value|10 caracteres/i.test(String(err.message))?"El titular no tiene usuario: hace falta una contraseña inicial de 10 caracteres o más, con letras y números.":errTxt(err);}
 });
+
+/* =====================================================================
+   AYUDA — manual en línea, novedades y asistente con IA que aprende
+   (igual que en Previsión meteorológica). La IA es la función «ayuda-bpcal»
+   de Supabase; sin sesión o sin IA busca en el manual y en lo aprendido.
+   ===================================================================== */
+const HELP={md:null,secs:[],kb:null,hist:[],busy:false,tab:"ia",loading:null,nov:null};
+const helpIa=()=>Almacen.remoto;
+const helpApr=()=>Almacen.remoto&&!!(SB.ctx&&SB.ctx.platform_admin);
+function helpVis(){document.querySelector('[data-ht="apr"]').hidden=!helpApr();}
+const STOPW=new Set("como para que por con los las del una uno unos unas sus mas pero sin sobre este esta esto ese esa eso hay tengo quiero puedo donde cuando cual cuales hace hacer tiene ver veo vos usted algo".split(" "));
+const normTxt=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const toks=t=>normTxt(t).split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!STOPW.has(w)).map(w=>w.length>5?w.replace(/(es|s)$/,""):w);
+const slug=t=>normTxt(t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function mdInline(t){return esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
+  .replace(/\[\[ir:([a-z0-9:_\-]+)\]\]/g,(m,k)=>actBtn(k))
+  .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');}
+function mdRender(md,base){const L=String(md||"").replace(/\r/g,"").split("\n");let h="",list=null,para=[];base=base||1;
+  const flush=()=>{if(para.length){h+="<p>"+mdInline(para.join(" "))+"</p>";para=[];}},close=()=>{if(list){h+=`</${list}>`;list=null;}};
+  for(const ln of L){let m;
+    if(/^\|/.test(ln.trim())){flush();close();const c=ln.trim().replace(/^\||\|$/g,"").split("|").map(x=>x.trim());if(c.every(x=>/^:?-+:?$/.test(x)))continue;para.push(c.join(" · "));flush();continue;}
+    if((m=ln.match(/^(#{1,4})\s+(.*)$/))){flush();close();const n=Math.min(6,m[1].length+base);h+=`<h${n} id="man-${slug(m[2])}">${mdInline(m[2])}</h${n}>`;continue;}
+    if((m=ln.match(/^\s*(-|\*|\d+\.)\s+(.*)$/))){flush();const t=/\d/.test(m[1])?"ol":"ul";if(list!==t){close();h+=`<${t}>`;list=t;}h+=`<li>${mdInline(m[2])}</li>`;continue;}
+    if(!ln.trim()){flush();close();continue;}
+    if(list&&/^\s/.test(ln)){h=h.replace(/<\/li>$/," "+mdInline(ln.trim())+"</li>");continue;}
+    close();para.push(ln.trim());}
+  flush();close();return h;}
+async function manLoad(){if(HELP.md)return HELP.md;if(HELP.loading)return HELP.loading;
+  HELP.loading=(async()=>{try{const r=await fetch("docs/manual.md",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);HELP.md=await r.text();}
+    catch(e){HELP.md="";HELP.loading=null;return "";}
+    const secs=[];let cur=null,top=null;
+    HELP.md.split("\n").forEach(ln=>{const m=ln.match(/^(##|###)\s+(.*)$/);
+      if(m){const lv=m[1].length;if(lv===2)top=m[2];cur={id:"man-"+slug(m[2]),title:m[2],lv,parent:lv===3?top:null,md:""};secs.push(cur);}
+      else if(cur)cur.md+=ln+"\n";});
+    secs.forEach(x=>{x.tk=toks(x.title);x.bt=toks(x.md);});HELP.secs=secs;return HELP.md;})();
+  return HELP.loading;}
+async function kbLoad(force){if(!Almacen.remoto)return [];if(HELP.kb&&!force)return HELP.kb;
+  let d=[];try{d=(await rpc("bpcal_ayuda_kb"))||[];}catch(e){d=[];}
+  HELP.kb=d.map(k=>Object.assign(k,{tk:toks(k.pregunta),bt:toks(k.respuesta)}));return HELP.kb;}
+function scoreOf(q,tk,bt){let sc=0;q.forEach(w=>{const a=tk.filter(x=>x.startsWith(w)||w.startsWith(x)).length,b=bt.filter(x=>x===w).length;sc+=a*4+Math.min(b,5);});return sc;}
+function manSearch(q,n){const t=toks(q);if(!t.length)return [];return HELP.secs.map(s=>({s,sc:scoreOf(t,s.tk,s.bt)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,n||5);}
+function manRenderAll(){if(!HELP.md){$("manBody").innerHTML='<p class="hint">No se pudo cargar el manual. Probá de nuevo con conexión.</p>';return;}
+  $("manToc").innerHTML=HELP.secs.map(x=>`<a href="#${x.id}" data-mansec="${x.id}" class="l${x.lv}">${esc(x.title)}</a>`).join("");
+  $("manBody").innerHTML=mdRender(HELP.md);}
+async function manShow(id){helpTab("man");await manLoad();if(!$("manBody").querySelector("h2"))manRenderAll();$("manQ").value="";
+  if(id){const el=document.getElementById(id);if(el)el.scrollIntoView({block:"start"});}}
+$("manQ").addEventListener("input",()=>{const q=$("manQ").value.trim();if(!q){manRenderAll();return;}
+  const R=manSearch(q,12);$("manBody").innerHTML=R.length?R.map(({s})=>`<div class="manhit" data-mansec="${s.id}"><b>${esc(s.parent?s.parent+" · ":"")}${esc(s.title)}</b><br><span class="hint">${esc(s.md.replace(/[#*`\[\]|]/g,"").slice(0,180))}…</span></div>`).join(""):'<p class="hint">No hay resultados. Probá con otras palabras o preguntale al asistente.</p>';});
+// botones que puede proponer el asistente: [[ir:...]]
+const IR_TXT={calc:"Cálculo",convoy:"Convoy",flota:"Flota",guard:"Guardados",metodo:"Método",herr:"Herramientas"};
+function actInfo(k){const p=k.split(":");
+  if(IR_TXT[p[0]]&&p.length===1)return {lab:IR_TXT[p[0]],run:()=>ir(p[0])};
+  if(p[0]==="manual"&&p[1])return {lab:"Ver en el manual",run:()=>manShow("man-"+p.slice(1).join(":"))};
+  return null;}
+function actBtn(k){const a=actInfo(k);return a?`<button type="button" class="ghost small" data-act="${esc(k)}">${esc(a.lab)}</button>`:"";}
+// lo que el usuario está viendo, para orientar la respuesta
+function ctxDesc(){const vw=Object.keys(VISTAS).find(k=>!$(VISTAS[k]).hidden)||"calc",out=["Pestaña: "+(IR_TXT[vw]||vw)];
+  if(vw==="calc"||vw==="convoy")out.push(`Maniobra: ${MODOS[S.modo].n}`+(ULT&&ULT.r&&!ULT.r.err?`, BP mínimo ${fmt(ULT.r.bpReq,1)} t, caso dominante ${ULT.r.caso?ULT.r.caso.tit:"—"}`:""));
+  out.push(`Flota: ${FLOTA.length} remolcador(es)`);
+  out.push(Almacen.remoto?`Sesión iniciada, empresa ${SB.emp.nombre}, rol ${ROLES[SB.emp.rol]||SB.emp.rol}${SB.ctx.platform_admin?", administrador de la plataforma":""}`:"Sin iniciar sesión (se guarda en el navegador)");
+  return out.join(". ").slice(0,600);}
+function chatAdd(cls,html){const d=document.createElement("div");d.className="msg "+cls;d.innerHTML=html;$("chatLog").appendChild(d);d.scrollIntoView({block:"end"});return d;}
+function chatHello(){if($("chatLog").children.length)return;
+  chatAdd("b",`<p>Hola${Almacen.remoto&&SB.ctx.full_name?", "+esc(SB.ctx.full_name.split(" ")[0]):""}. Preguntame cómo hacer algo en BP-cal, qué significa un dato o cómo sale un cálculo.</p><p class="hint">${helpIa()?"Respondo con el manual, con lo que fui aprendiendo y con la pantalla que estás viendo.":"Sin sesión iniciada respondo buscando en el manual. Con sesión también responde el asistente con IA."}</p>`);}
+function votesHtml(id){return id?`<div class="votes" data-qid="${esc(id)}"><button type="button" class="ghost small" data-vote="1">👍 Sirvió</button><button type="button" class="ghost small" data-vote="-1">👎 No sirvió</button></div>`:"";}
+async function askLocal(q){await manLoad();const kb=await kbLoad();const t=toks(q);
+  const K=kb.map(k=>({k,sc:scoreOf(t,k.tk,k.bt)+(normTxt(k.pregunta).replace(/[^a-z0-9]/g,"")===normTxt(q).replace(/[^a-z0-9]/g,"")?50:0)})).filter(x=>x.sc>=Math.max(4,t.length*3)).sort((a,b)=>b.sc-a.sc);
+  const R=manSearch(q,2);let html="",txt="";
+  if(K.length){html+=`<p><b>Respuesta aprendida</b></p>${mdRender(K[0].k.respuesta,2)}`;txt+=K[0].k.respuesta+"\n";}
+  if(R.length){html+=`<p>${K.length?"En el manual también:":"Esto dice el manual:"}</p>`;
+    R.forEach(({s})=>{const ex=s.md.trim().split("\n").slice(0,8).join("\n");html+=`<p><b>${esc(s.parent?s.parent+" · ":"")}${esc(s.title)}</b></p>${mdRender(ex,3)}<div class="acts"><button type="button" class="ghost small" data-mansec="${s.id}">Abrir esta sección</button></div>`;txt+=s.title+": "+ex.slice(0,400)+"\n";});}
+  if(!html)html="<p>No encontré eso en el manual. Probá con otras palabras"+(Almacen.remoto?"; la pregunta queda registrada para mejorar la ayuda":"")+".</p>";
+  let id=null;if(Almacen.remoto){try{id=await rpc("bpcal_ayuda_registrar",{p_pregunta:q,p_respuesta:txt||"(sin respuesta en el manual)",p_vista:ctxDesc().slice(0,300),p_fuente:"manual",p_kb:K.slice(0,3).map(x=>x.k.id)});}catch(e){}}
+  return {html,txt,id,src:"Respuesta desde el manual"+(K.length?" y lo aprendido":"")};}
+async function askIa(q){let r;try{r=await SB.c.functions.invoke("ayuda-bpcal",{body:{pregunta:q,vista:ctxDesc(),historial:HELP.hist.slice(-6)}});}catch(e){return {fail:true};}
+  const {data,error}=r;
+  if(error){let body=null;try{body=error.context&&typeof error.context.json==="function"?await error.context.json():null;}catch(e){}
+    if(body&&body.msg&&body.limite)return {html:`<p>${esc(body.msg)}</p>`,txt:body.msg,stop:true};return {fail:true,why:body&&body.msg};}
+  if(!data||!data.ok){if(data&&data.msg)return {html:`<p>${esc(data.msg)}</p>`,txt:data.msg,stop:true};return {fail:true};}
+  return {html:mdRender(data.respuesta,2),txt:data.respuesta,id:data.id||null,src:"Asistente con IA"+(data.restantes!=null?` · te quedan ${data.restantes} preguntas hoy`:"")};}
+$("chatForm").addEventListener("submit",async e=>{e.preventDefault();const q=$("chatQ").value.trim();if(!q||HELP.busy)return;
+  HELP.busy=true;$("chatGo").disabled=true;$("chatQ").value="";chatAdd("u",esc(q));const w=chatAdd("b",'<p class="hint">Pensando…</p>');
+  let a=null;if(helpIa())a=await askIa(q);
+  if(!a||a.fail){const note=a&&a.fail?(a.why?"El asistente con IA no respondió ("+a.why+"); busqué en el manual.":"El asistente con IA no está disponible; busqué en el manual."):"";a=await askLocal(q);if(note)a.src=note;}
+  w.innerHTML=a.html+(a.src?`<div class="src">${esc(a.src)}</div>`:"")+votesHtml(a.id);
+  HELP.hist.push({role:"user",content:q.slice(0,1000)},{role:"assistant",content:String(a.txt||"").slice(0,2000)});HELP.hist=HELP.hist.slice(-12);
+  HELP.busy=false;$("chatGo").disabled=false;$("chatQ").focus();});
+$("chatQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit();}});
+// novedades: el registro de cambios
+async function novLoad(){if(HELP.nov)return;try{const r=await fetch("CHANGELOG.md",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);
+    let t=await r.text();t=t.split("\n## Commits")[0];const i=t.indexOf("\n## [");HELP.nov=i>=0?t.slice(i):t;$("novBody").innerHTML=mdRender(HELP.nov,1);}
+  catch(e){$("novBody").innerHTML='<p class="hint">No se pudieron cargar las novedades.</p>';}}
+function helpTab(t){HELP.tab=t;document.querySelectorAll("[data-ht]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ht===t)));
+  $("hpIa").hidden=t!=="ia";$("hpMan").hidden=t!=="man";$("hpApr").hidden=t!=="apr";$("hpNov").hidden=t!=="nov";if(t==="nov")novLoad();
+  if(t==="ia"){chatHello();setTimeout(()=>$("chatQ").focus(),30);}if(t==="man")manLoad().then(()=>{if(!$("manBody").querySelector("h2")&&!$("manQ").value)manRenderAll();});if(t==="apr")aprRender();}
+function helpOpen(t){helpVis();$("helpVer").textContent="v"+APP_VERSION;$("helpDlg").hidden=false;helpTab(t||"ia");manLoad();}
+$("helpFab").addEventListener("click",()=>{if($("helpDlg").hidden)helpOpen();else $("helpDlg").hidden=true;});
+$("navHelp").addEventListener("click",()=>helpOpen());
+$("helpClose").addEventListener("click",()=>{$("helpDlg").hidden=true;});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("helpDlg").hidden)$("helpDlg").hidden=true;});
+document.querySelectorAll("[data-ht]").forEach(b=>b.addEventListener("click",()=>helpTab(b.dataset.ht)));
+$("helpDlg").addEventListener("click",async e=>{
+  const a=e.target.closest("[data-act]");if(a){const x=actInfo(a.dataset.act);if(x){x.run();if(window.innerWidth<900&&!a.dataset.act.startsWith("manual"))$("helpDlg").hidden=true;}return;}
+  const ms=e.target.closest("[data-mansec]");if(ms){e.preventDefault();manShow(ms.dataset.mansec);return;}
+  const v=e.target.closest("[data-vote]");if(v){const box=v.closest("[data-qid]"),id=box.dataset.qid;
+    if(v.dataset.vote==="-1"){box.innerHTML=`<textarea rows="2" maxlength="2000" placeholder="¿Qué esperabas o cuál es la respuesta correcta? (opcional)" style="width:100%" aria-label="Corrección"></textarea><button type="button" class="small" data-votesend="1">Enviar</button>`;box.querySelector("textarea").focus();return;}
+    try{const d=await rpc("bpcal_ayuda_votar",{p_id:id,p_voto:1});box.innerHTML=`<span class="hint">${esc(d.msg)}</span>`;}catch(err){box.innerHTML=`<span class="err">${esc(rpcErr(err))}</span>`;}HELP.kb=null;return;}
+  const vs=e.target.closest("[data-votesend]");if(vs){const box=vs.closest("[data-qid]");
+    try{const d=await rpc("bpcal_ayuda_votar",{p_id:box.dataset.qid,p_voto:-1,p_correccion:box.querySelector("textarea").value||null});box.innerHTML=`<span class="hint">${esc(d.msg)}</span>`;}catch(err){box.innerHTML=`<span class="err">${esc(rpcErr(err))}</span>`;}}});
+// aprendizaje (administrador de la plataforma)
+async function aprRender(){const el=$("hpApr");if(!helpApr()){el.innerHTML='<p class="hint">Solo para el administrador de la plataforma.</p>';return;}
+  el.innerHTML='<p class="hint">Cargando…</p>';
+  let d;try{d=await rpc("bpcal_ayuda_admin");}catch(err){el.innerHTML=`<p class="err">${esc(rpcErr(err))}</p>`;return;}
+  const st=d.stats||{},R=d.revisar||[],K=d.conocimiento||[];
+  el.innerHTML=`<div class="panel" style="padding:8px 10px;font-size:.88rem">Últimos 30 días: <b>${st.n||0}</b> consultas (${st.ia||0} con IA, ${(st.n||0)-(st.ia||0)} con el manual) · 👍 ${st.up||0} · 👎 ${st.down||0}</div>
+  <h3>Para revisar <span class="hint">(👎 sin revisar)</span></h3>
+  ${R.map(x=>`<div class="aprcard" data-cq="${esc(x.id)}"><div><b data-cqq>${esc(x.pregunta)}</b> <span class="hint">· ${new Date(x.creado).toLocaleDateString("es-AR")} · ${x.fuente==="ia"?"IA":"manual"}</span></div>
+    <details><summary class="hint">Respuesta que se dio</summary><div style="white-space:pre-wrap">${esc(x.respuesta||"")}</div></details>
+    ${x.correccion?`<div><span class="lbl">Lo que esperaba el usuario</span><div style="white-space:pre-wrap">${esc(x.correccion)}</div></div>`:""}
+    <label class="flbl">Respuesta correcta<textarea data-cqa>${esc(x.correccion||x.respuesta||"")}</textarea></label>
+    <div class="row"><button type="button" class="small" data-cqok="1">Guardar como respuesta correcta</button><button type="button" class="ghost small" data-cqno="1">Descartar</button></div></div>`).join("")||'<p class="hint">No hay consultas para revisar.</p>'}
+  <h3>Conocimiento aprendido <span class="hint">(${K.length})</span></h3>
+  <form class="aprcard" id="aprNew"><b>Agregar pregunta y respuesta</b><input type="text" id="aprQ" maxlength="500" placeholder="Pregunta" required aria-label="Pregunta"><textarea id="aprA" maxlength="4000" placeholder="Respuesta (podés usar **negrita**, listas con - y botones [[ir:flota]])" required aria-label="Respuesta"></textarea><div><button type="submit" class="small">Agregar</button></div></form>
+  <div class="stack aprkb">${K.map(x=>`<div class="aprcard" data-kb="${esc(x.id)}"><input type="text" data-kq value="${esc(x.pregunta)}" maxlength="500" aria-label="Pregunta"><textarea data-ka maxlength="4000" aria-label="Respuesta">${esc(x.respuesta)}</textarea>
+    <div class="row"><span class="chip ${x.origen==="admin"?"go":"na"}">${x.origen==="admin"?"Revisada":"Por votos"}</span><span class="hint">votos ${x.votos}</span>
+    <label class="chk"><input type="checkbox" data-kon${x.activa?" checked":""}> Activa</label><button type="button" class="ghost small" data-ksave="1">Guardar</button><button type="button" class="ghost small" data-kdel="1">Borrar</button></div></div>`).join("")}</div>
+  <p class="hint" id="aprMsg" role="status"></p>`;}
+$("hpApr").addEventListener("submit",async e=>{if(e.target.id!=="aprNew")return;e.preventDefault();
+  try{await rpc("bpcal_ayuda_kb_guardar",{p_id:null,p_pregunta:$("aprQ").value.trim(),p_respuesta:$("aprA").value.trim(),p_activa:true,p_consulta:null});HELP.kb=null;aprRender();}
+  catch(err){$("aprMsg").textContent="No se pudo: "+rpcErr(err);}});
+$("hpApr").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const msg=t=>{const m=$("aprMsg");if(m)m.textContent=t;};
+  try{
+    const cq=b.closest("[data-cq]");
+    if(cq&&b.dataset.cqok){const a=cq.querySelector("[data-cqa]").value.trim();if(!a)return;
+      await rpc("bpcal_ayuda_kb_guardar",{p_id:null,p_pregunta:cq.querySelector("[data-cqq]").textContent.slice(0,500),p_respuesta:a.slice(0,4000),p_activa:true,p_consulta:cq.dataset.cq});HELP.kb=null;aprRender();return;}
+    if(cq&&b.dataset.cqno){await rpc("bpcal_ayuda_descartar",{p_consulta:cq.dataset.cq});cq.remove();return;}
+    const kb=b.closest("[data-kb]");if(!kb)return;const id=kb.dataset.kb;
+    if(b.dataset.ksave){await rpc("bpcal_ayuda_kb_guardar",{p_id:id,p_pregunta:kb.querySelector("[data-kq]").value.trim(),p_respuesta:kb.querySelector("[data-ka]").value.trim(),p_activa:kb.querySelector("[data-kon]").checked,p_consulta:null});msg("Guardado.");HELP.kb=null;return;}
+    if(b.dataset.kdel){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tocá de nuevo para borrar";setTimeout(()=>{b.dataset.sure="";b.textContent="Borrar";},4000);return;}
+      await rpc("bpcal_ayuda_kb_borrar",{p_id:id});kb.remove();HELP.kb=null;}
+  }catch(err){msg("No se pudo: "+rpcErr(err));}});
+
+/* =====================================================================
+   FLOTA — traer buques de Previsión meteorológica (con usuario en las dos apps)
+   ===================================================================== */
+const tipoDe=t=>/asd|azimut|z.?drive|schottel/i.test(t||"")?"ASD":/voith|tractor|vsp/i.test(t||"")?"Tractor (Voith)":/conv|h[eé]lice fija|single|twin screw/i.test(t||"")?"Convencional":"ASD";
+function pintarImport(){const ok=Almacen.remoto&&SB.ctx&&SB.ctx.meteo&&puedeEscribir();$("impBox").hidden=!ok;}
+async function listarImport(){const box=$("impList"),msg=$("impMsg");msg.className="hint";msg.textContent="Buscando buques…";box.innerHTML="";
+  let l;try{l=(await rpc("bpcal_meteo_buques",{p_emp:SB.emp.id}))||[];}catch(err){msg.className="err";msg.textContent=rpcErr(err);return;}
+  msg.textContent=l.length?"":"No hay buques en tus empresas de Previsión meteorológica.";
+  if(!l.length)return;
+  box.innerHTML=`<div class="tbl"><table class="utbl"><thead><tr><th></th><th style="text-align:left">Buque</th><th style="text-align:left">Empresa en meteo</th><th style="text-align:left">Tipo</th><th>BP certificado (t)</th></tr></thead><tbody>
+    ${l.map(v=>`<tr data-v="${esc(v.id)}" data-n="${esc(v.nombre)}" data-m="${esc(v.mmsi||"")}"><td><input type="checkbox" data-k="sel"${v.importado?" disabled":""} aria-label="Traer ${esc(v.nombre)}"></td>
+      <td class="txt"><b>${esc(v.nombre)}</b>${v.tipo?`<div class="hint">${esc(v.tipo)}</div>`:""}${v.importado?`<span class="chip go">Ya está en la flota</span>`:v.activo===false?`<span class="chip na">Inactivo en meteo</span>`:""}</td>
+      <td class="txt">${esc(v.empresa)}</td>
+      <td class="txt"><select data-k="tipo"${v.importado?" disabled":""}>${["ASD","Tractor (Voith)","Convencional","Otro"].map(o=>`<option${o===tipoDe(v.tipo)?" selected":""}>${o}</option>`).join("")}</select></td>
+      <td><input type="number" data-k="bp" min="1" step="0.1" style="width:6em"${v.importado?" disabled":""} aria-label="BP de ${esc(v.nombre)}"></td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="row"><button type="button" id="impGo">Traer los tildados</button><span class="hint">En meteo no figura el bollard pull: cargalo del certificado. Después podés completar el resto en «Editar».</span></div>`;}
+$("impVer").addEventListener("click",listarImport);
+$("impList").addEventListener("input",e=>{if(e.target.dataset.k==="bp"){const c=e.target.closest("tr").querySelector('[data-k="sel"]');if(c&&!c.disabled&&e.target.value)c.checked=true;}});
+$("impList").addEventListener("click",async e=>{if(e.target.id!=="impGo")return;const msg=$("impMsg"),rows=[...$("impList").querySelectorAll("tr[data-v]")].filter(r=>r.querySelector('[data-k="sel"]').checked);
+  if(!rows.length){msg.className="err";msg.textContent="Tildá al menos un buque.";return;}
+  const falta=rows.filter(r=>!(parseFloat(r.querySelector('[data-k="bp"]').value)>0));
+  if(falta.length){msg.className="err";msg.textContent="Falta el BP certificado de: "+falta.map(r=>r.dataset.n).join(", ")+".";return;}
+  e.target.disabled=true;msg.className="hint";msg.textContent="Trayendo…";let n=0;
+  try{for(const r of rows){await Almacen.guardarRemolcador({id:uid(),nombre:r.dataset.n.slice(0,80),tipo:r.querySelector('[data-k="tipo"]').value,bp:parseFloat(r.querySelector('[data-k="bp"]').value),
+        matricula:"",eslora:null,desp:null,fecha:null,vence:null,notas:"De Previsión meteorológica"+(r.dataset.m?" · MMSI "+r.dataset.m:""),cert:null,meteo_id:r.dataset.v,actualizado:new Date().toISOString()});n++;}
+    await cargarFlota();pintarFlota();await listarImport();msg.className="ok";msg.textContent=`Listo: ${n} remolcador(es) agregados a la flota.`;}
+  catch(err){msg.className="err";msg.textContent=`Se trajeron ${n}. No se pudo seguir: ${errTxt(err)}`;await cargarFlota();pintarFlota();}
+  finally{e.target.disabled=false;}});
 
 /* ============================ INICIO ============================ */
 (async function(){

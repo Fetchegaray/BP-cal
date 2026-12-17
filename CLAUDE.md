@@ -6,7 +6,7 @@ Se publica en GitHub Pages. Con sesión iniciada guarda en Supabase (mismo proye
 
 ## Estructura
 - `index.html`: la app entera (HTML, CSS y un solo `<script>`).
-- `docs/manual.md`: método de cálculo y uso. Lo puede usar un asistente de ayuda.
+- `docs/manual.md`: método de cálculo y uso. Lo lee la ayuda de la app y el asistente con IA (`ayuda-bpcal`): actualizarlo con cada cambio que se vea.
 - `docs/migracion-supabase.md`: cómo está armado el guardado en Supabase.
 - La base vive en `prevision-datos/supabase/014_bpcal.sql` y siguientes: los cambios de base de BP-cal son migraciones nuevas de ese repositorio, con sus reglas (se registran también en el CHANGELOG de `prevision-meteo`).
 - `CHANGELOG.md` y `VERSION`.
