@@ -11,6 +11,11 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.1.1] · 2026-12-17
+### Corregido
+- El panel de ayuda ya no queda unos píxeles cortado a la izquierda en pantallas angostas.
+- El manual nombraba todavía «Cuenta» en dos lugares donde ahora es «Herramientas».
+
 ## [2.1.0] · 2026-12-17
 ### Agregado
 - **Ayuda, igual que en Previsión meteorológica:** botón «?» (en el celular, «Ayuda» en el menú) con cuatro partes:

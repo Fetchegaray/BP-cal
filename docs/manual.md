@@ -110,7 +110,7 @@ BP × Te (en remolque) × forma de trabajo × coseno del ángulo de su línea re
 ### Ingresar
 BP-cal usa la misma cuenta que Previsión meteorológica: el mismo correo, la misma contraseña y el mismo segundo factor (el código de 6 números de la app de autenticación del celular).
 - **Si ya usás Previsión meteorológica:** entrá con tus datos de siempre. La primera vez, BP-cal te arma tu empresa con el mismo rol que tenés allá (el capitán pasa a planificador, y quien está en lectura o demo pasa a lectura).
-- **Si no la usás:** el titular o el administrador de tu empresa te da de alta en **Cuenta → Usuarios** con una contraseña inicial. Al primer ingreso activás el segundo factor (escaneás el QR con Google Authenticator, Microsoft Authenticator u otra) y elegís tu propia contraseña: 10 caracteres o más, con letras y números.
+- **Si no la usás:** el titular o el administrador de tu empresa te da de alta en **Herramientas → Usuarios** con una contraseña inicial. Al primer ingreso activás el segundo factor (escaneás el QR con Google Authenticator, Microsoft Authenticator u otra) y elegís tu propia contraseña: 10 caracteres o más, con letras y números.
 - **Mantener la sesión en este equipo:** si lo tildás, la sesión sigue abierta al cerrar el navegador. La sesión se cierra sola después de 8 horas sin uso.
 - **Seguir sin iniciar sesión:** la app funciona igual, pero todo queda solo en ese navegador.
 
@@ -150,5 +150,5 @@ Los que ya trajiste aparecen como «Ya está en la flota» y no se repiten. Lo p
 ## Dónde quedan los datos
 - **Con la sesión iniciada:** la flota, los certificados, los cálculos y tu tabla Te se guardan en la base de la empresa (Supabase), y los ve todo el equipo de la empresa desde cualquier equipo. Los datos de BP-cal están en una base aparte de los de Previsión meteorológica. La tabla Te es de cada usuario. La pantalla de la última vez queda en el navegador.
 - **Sin sesión:** todo se guarda en el navegador de este equipo. Si borrás los datos del navegador, se pierden.
-- **Pasar lo del navegador a la empresa:** al ingresar, si en ese navegador hay remolcadores o cálculos guardados sin sesión, la app ofrece subirlos. También se puede hacer después desde **Cuenta → Subir los datos de este navegador**. Lo subido queda además en el navegador, como copia.
+- **Pasar lo del navegador a la empresa:** al ingresar, si en ese navegador hay remolcadores o cálculos guardados sin sesión, la app ofrece subirlos. También se puede hacer después desde **Herramientas → Subir los datos de este navegador**. Lo subido queda además en el navegador, como copia.
 - **Respaldo:** **Flota → Descargar respaldo** baja un archivo con la flota, los certificados, los cálculos y la tabla Te, con o sin sesión. **Cargar respaldo** los suma a donde estés trabajando.

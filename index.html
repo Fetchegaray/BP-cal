@@ -119,7 +119,7 @@ input[type=email],input[type=password]{font:500 .95rem var(--f-body);padding:7px
 .utbl select,.utbl input{min-width:7em}
 /* ---- ayuda ---- */
 .helpfab{position:fixed;right:16px;bottom:16px;z-index:1400;width:48px;height:48px;border-radius:50%;font:700 1.35rem var(--f-body);padding:0;box-shadow:0 4px 14px rgba(0,0,0,.28)}
-.helpdlg{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);z-index:1600;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.22);display:flex;flex-direction:column}
+.helpdlg{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);z-index:1600;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.22);display:flex;flex-direction:column}
 .hdhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
 .hdhead .sp{flex:1}.hdhead a{font-size:.82rem;color:var(--ink)}
 .hdbody{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -449,7 +449,7 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
 
 <script>
 "use strict";
-const APP_VERSION="2.1.0";
+const APP_VERSION="2.1.1";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const G=9.80665, RHO_AIR=1.225, KN=0.514444, NU=1.19e-6;
