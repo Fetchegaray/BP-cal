@@ -1,33 +1,32 @@
-# Paso de BP-cal a Supabase
+# BP-cal en Supabase
 
-Hoy BP-cal guarda todo en el navegador (IndexedDB). Cuando Fernando lo pida, se pasa a la misma base de Supabase de «Previsión meteorológica». Así la flota, los certificados y los cálculos quedan por empresa, con el mismo inicio de sesión y el mismo doble factor.
+Desde la versión 2.0.0, BP-cal guarda en Supabase cuando hay sesión iniciada, y en el navegador (IndexedDB) cuando no la hay.
 
-## Qué cambia
-1. **Base:** se ejecuta el SQL de `supabase/borrador_bpcal.sql`, renumerado como la migración siguiente de `prevision-datos/supabase/` (por ejemplo `014_bpcal.sql`), después de ajustarlo a las funciones de empresa y doble factor del esquema `app`.
-2. **Archivos:** se crea el bucket privado `bpcal-certificados`. La ruta de cada archivo es `<empresa_id>/<remolcador_id>/<nombre>`.
-3. **App:** se escribe `AlmacenSupabase` con las mismas funciones que `AlmacenLocal` y se cambia la línea `const Almacen=AlmacenLocal;`. El resto del código no se toca.
-4. **Pasaje de datos:** la primera vez que alguien entra con sesión y tiene datos locales, la app ofrece subirlos (flota, certificados y cálculos) y después los deja en el navegador como copia.
+## Cómo está armado
+- **Mismo proyecto de Supabase que Previsión meteorológica,** para compartir el inicio de sesión: la cuenta (Supabase Auth), la contraseña inicial obligatoria (`public.profiles.must_change_pw`) y el segundo factor son los mismos.
+- **Base propia:** el esquema `bpcal`, con `empresas`, `miembros`, `autoalta`, `remolcadores`, `calculos`, `config` y `registro`. No se expone por la API: la app entra solo por las funciones `public.bpcal_*` (security definer, segundo factor obligatorio).
+- **Usuarios de meteo:** la primera vez que entran, `bpcal_entrar()` les crea una empresa de BP-cal por cada empresa de meteo (`empresas.org_meteo`), con el mismo rol. Se hace una sola vez por usuario (`autoalta`), así una baja en BP-cal no se deshace sola.
+- **Certificados:** bucket privado `bpcal-certificados`, ruta `<empresa_id>/<remolcador_id>/certificado.<ext>`.
+- **SQL:** `prevision-datos/supabase/014_bpcal.sql`. Además redefine `app.otra_empresa`, `adm_usuario_baja` y `seg_eventos` de meteo para tener en cuenta a los usuarios de BP-cal.
 
-## Interfaz que tiene que cumplir `AlmacenSupabase`
+## En la app
+- `AlmacenSupabase` (bloque «SESIÓN Y BASE» de `index.html`) cumple la misma interfaz que `AlmacenLocal`. Al iniciar sesión se cambia `Almacen` y se vuelve a leer todo (`recargarDatos()`).
+- «ultimo» (la pantalla de la última vez) sigue en el navegador, para no escribir en la base en cada cambio.
+- Si `bpcal_entrar` no existe (no se ejecutó el SQL), la app avisa y trabaja en el navegador.
+- La sesión se guarda con la clave `bpcal-sesion`, separada de la de meteo, para que las dos apps no se pisen al renovar el token.
 
-| Función | Local (hoy) | Supabase |
-|---|---|---|
-| `listarRemolcadores()` | IndexedDB `remolcadores` | `select` de `app.bpcal_remolcadores` |
-| `guardarRemolcador(t)` | `put` | `upsert` |
-| `borrarRemolcador(id)` | borra remolcador y certificado | `delete` + borrar el archivo del bucket |
-| `guardarCertificado(id, blob, nombre)` | `put` en `certificados` | `storage.upload` y guardar la ruta en el remolcador |
-| `leerCertificado(id)` | devuelve `{blob, nombre}` | `storage.download` y devuelve lo mismo |
-| `listarCalculos()` / `guardarCalculo(c)` / `borrarCalculo(id)` | `calculos` | `app.bpcal_calculos` |
-| `leerConfig(k)` / `guardarConfig(k, valor)` | `config` | `app.bpcal_config` por usuario |
-| `nombre` | «en este equipo» | nombre de la empresa |
+## Funciones
+| Función | Para qué |
+|---|---|
+| `bpcal_entrar()` | Contexto: usuario, empresas, rol, contraseña inicial pendiente. Crea el acceso de los usuarios de meteo. |
+| `bpcal_flota(emp)` · `bpcal_remolcador_guardar(emp, p)` · `bpcal_remolcador_borrar(emp, id)` | Flota. Borrar devuelve la ruta del certificado para quitar el archivo. |
+| `bpcal_calculos(emp)` · `bpcal_calculo_guardar(emp, p)` · `bpcal_calculo_borrar(emp, id)` | Cálculos guardados. |
+| `bpcal_config_leer(clave)` · `bpcal_config_guardar(clave, valor)` | Preferencias por usuario (tabla Te). |
+| `bpcal_adm_usuarios` · `_usuario_alta` · `_usuario_editar` · `_usuario_clave` · `_usuario_baja` | Usuarios de la empresa (titular y administrador). |
+| `bpcal_adm_empresas` · `_empresa_alta` · `_empresa_editar` · `_empresa_borrar` | Empresas (administrador de la plataforma). |
+| `confirmar_cambio_clave()` | La de meteo: confirma el cambio de la contraseña inicial. |
 
-## Consumo de recursos
-- Los cálculos se guardan como un JSON chico, de pocos kB.
-- Los certificados son el único peso real. Cada uno tiene un tope de 15 MB y se descarga solo cuando se pide verlo.
-- No hay cálculos del lado del servidor: todo sigue corriendo en el navegador.
-- El último estado de la pantalla («ultimo») sigue guardándose en el navegador. No va a la base, para no escribir en cada cambio.
-
-## Servidor (VPS)
-- Sumar jsPDF y jsPDF-AutoTable a `VENDOR` en `build.mjs`, sin CDN.
+## Servidor (VPS), pendiente para la migración
+- Sumar supabase-js, jsPDF y jsPDF-AutoTable a `VENDOR` en `build.mjs`, sin CDN.
 - Agregar la ruta de BP-cal al portero y a `nginx-sitio.conf`.
 - La CSP no necesita sitios nuevos además de Supabase.

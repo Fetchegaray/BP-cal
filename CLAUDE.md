@@ -2,16 +2,17 @@
 
 Herramienta web de Fernando Etchegaray para calcular el bollard pull requerido: remolque en mar, remolque en río y maniobras en puerto, con convoy, líneas y flota. Es la **segunda herramienta del paquete** que va a publicar junto con «Previsión meteorológica» (repositorios `Fetchegaray/prevision-meteo` y `Fetchegaray/prevision-datos`). Usa el mismo formato y estilo.
 
-Hoy se publica en GitHub Pages y guarda todo en el navegador (IndexedDB). Más adelante va a pasar a Supabase y al VPS del paquete, con el mismo inicio de sesión.
+Se publica en GitHub Pages. Con sesión iniciada guarda en Supabase (mismo proyecto e inicio de sesión que Previsión meteorológica, base propia en el esquema `bpcal`); sin sesión, en el navegador (IndexedDB). Más adelante pasa al VPS del paquete.
 
 ## Estructura
 - `index.html`: la app entera (HTML, CSS y un solo `<script>`).
 - `docs/manual.md`: método de cálculo y uso. Lo puede usar un asistente de ayuda.
-- `docs/migracion-supabase.md` y `supabase/borrador_bpcal.sql`: el paso a Supabase. **No ejecutar** hasta que Fernando lo pida.
+- `docs/migracion-supabase.md`: cómo está armado el guardado en Supabase.
+- La base vive en `prevision-datos/supabase/014_bpcal.sql` y siguientes: los cambios de base de BP-cal son migraciones nuevas de ese repositorio, con sus reglas (se registran también en el CHANGELOG de `prevision-meteo`).
 - `CHANGELOG.md` y `VERSION`.
 
 ## Reglas de código
-- **Datos:** todo pasa por el objeto `Almacen` (bloque «ALMACÉN»). Ninguna otra parte del código toca IndexedDB, localStorage ni la red para guardar. Para pasar a Supabase se escribe `AlmacenSupabase` con la misma interfaz y se cambia una línea.
+- **Datos:** todo pasa por el objeto `Almacen`: `AlmacenLocal` (bloque «ALMACÉN») o `AlmacenSupabase` (bloque «SESIÓN Y BASE»), con la misma interfaz. Ninguna otra parte del código toca IndexedDB ni la base para guardar. A la base se entra solo por las funciones `public.bpcal_*`.
 - **Seguridad:** escapar con `esc()` todo texto de usuario que vaya a HTML. No usar código en línea (`onclick=`, `<script>` extra). Validar tipo y tamaño de los archivos subidos (certificados: PDF o imagen, hasta 15 MB).
 - **Gráficos:** en SVG, con colores explícitos (`palPantalla()` en pantalla, `PAL_PDF` en el informe), para que se exporten igual al PDF.
 - **Cálculo:** cualquier coeficiente o criterio nuevo tiene que quedar explicado en la pestaña Método y en `docs/manual.md`, con su referencia. Los valores aproximados se marcan como tales y se pueden editar.
@@ -22,6 +23,7 @@ Hoy se publica en GitHub Pages y guarda todo en el navegador (IndexedDB). Más a
 3. **Probar:**
    - Sintaxis del script.
    - Navegador automático (Playwright) en los tres modos, Convoy con arrastre, Flota con certificado, PDF y recarga de la página.
+   - Con Supabase simulado (Postgres local con 001 a 014): ingreso con segundo factor, contraseña inicial, guardado y recarga, certificados, roles y subida de los datos del navegador.
 4. **Publicar:**
    - Commit con la atribución y push a `main`.
    - Agregar la fila con el commit en «Commits de cada versión».

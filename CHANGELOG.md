@@ -11,6 +11,30 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.0.0] · 2026-12-17
+### Agregado
+- **Inicio de sesión con segundo factor,** con la misma cuenta de Previsión meteorológica (mismo correo, contraseña y código de la app de autenticación). Pantalla de ingreso con activación del segundo factor por QR y cambio obligatorio de la contraseña inicial. «Mantener la sesión en este equipo» y cierre solo después de 8 horas sin uso.
+- **Empresas y usuarios propios de BP-cal:** los usuarios de Previsión meteorológica reciben su empresa la primera vez que entran, con el mismo rol. Los demás los da de alta el titular o el administrador de la empresa. Roles: titular, administrador, planificador y lectura.
+- **Pestaña Cuenta:** sesión y empresa (con selector si hay varias), cambio de contraseña, usuarios de la empresa (alta, rol, nombre, contraseña inicial, reinicio del segundo factor y baja) y, para el administrador de la plataforma, empresas de BP-cal (alta con titular, edición, baja y borrado).
+- **Subir los datos del navegador:** al ingresar, si hay remolcadores o cálculos guardados sin sesión, la app ofrece subirlos a la empresa (también desde Cuenta).
+- En Guardados se ve quién guardó cada cálculo.
+### Cambiado
+- **Con sesión, todo se guarda en la base** de la empresa: flota, certificados, cálculos y tabla Te (esta, por usuario). Lo ve todo el equipo desde cualquier equipo. Sin sesión sigue guardándose en el navegador, como antes.
+- El encabezado muestra dónde se guardan los datos y la sesión, con «Ingresar» o «Salir».
+- Con rol de lectura, los botones de guardar, editar y borrar quedan deshabilitados u ocultos.
+### Corregido
+- Los errores al guardar un cálculo o borrar un remolcador o un cálculo ahora se avisan; antes se perdían sin mensaje.
+- Los identificadores nuevos son siempre uuid (también en navegadores sin `crypto.randomUUID`). Los respaldos viejos con otros identificadores se convierten al cargarlos.
+### Seguridad
+- La base de BP-cal es un esquema aparte (`bpcal`) que no se expone por la API: la app usa solo funciones que exigen el segundo factor y la contraseña inicial ya cambiada, y controlan empresa y rol. Las tablas tienen seguridad por fila y la política `mfa_obligatorio`.
+- Los certificados van a un bucket privado (`bpcal-certificados`), en una carpeta por empresa. Solo los ve la empresa, y solo la suben o la borran los roles que escriben.
+- Un correo que ya tiene cuenta en otra empresa solo lo suma el administrador de la plataforma. La contraseña y el segundo factor de una cuenta que también se usa en Previsión meteorológica o en otra empresa solo los cambia el administrador de la plataforma.
+- Supabase se carga con verificación de integridad (SRI), igual que en Previsión meteorológica.
+### Base de datos
+- SQL nuevo **`prevision-datos/supabase/014_bpcal.sql`**, que se ejecuta en Supabase → SQL Editor después de 013. Reemplaza al borrador `supabase/borrador_bpcal.sql`, que se quita. Sin ejecutarlo, la app avisa que la base no está instalada y sigue guardando en el navegador.
+### Servidor
+- Sin cambios. Al pasar al VPS hay que sumar supabase-js, jsPDF y jsPDF-AutoTable a `VENDOR` y la ruta de BP-cal al portero y a `nginx-sitio.conf` (ver `docs/migracion-supabase.md`).
+
 ## [1.2.0] · 2026-12-13
 ### Agregado
 - **Banda del abarloado:** se elige si el remolcador va a babor o a estribor del remolcado. Con 2 remolcadores, el segundo va del otro lado.

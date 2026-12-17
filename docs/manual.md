@@ -15,6 +15,7 @@ Es una herramienta de planificación. No reemplaza el cálculo aprobado por la s
 - **Flota:** alta, edición y baja de remolcadores, con su BP certificado, fechas y el certificado adjunto (PDF o imagen, hasta 15 MB). Desde la lista se ve o se descarga. También está el respaldo: descargar y cargar un archivo con la flota, los certificados y los cálculos.
 - **Guardados:** cálculos guardados, para abrir, sacar el PDF o borrar.
 - **Método:** resumen de las fórmulas y criterios.
+- **Cuenta:** sesión, empresa, cambio de contraseña, usuarios de la empresa (titular y administrador) y empresas de BP-cal (administrador de la plataforma).
 
 ## Datos del remolcado
 - **Tipo:** buque de formas finas, buque de formas llenas, barcaza con proa lanzada o pontón de proa y popa rectas. El tipo carga coeficientes típicos (Cb, factor de forma, Cp, Cd de viento, reflexión de olas), que se pueden cambiar en «Coeficientes y eficiencia».
@@ -97,5 +98,35 @@ BP × Te (en remolque) × forma de trabajo × coseno del ángulo de su línea re
 - **Roce:** μ × compresión. Sirve como referencia y para dimensionar el amarre de cada defensa (MBL ≥ 3 × el corte). No se cuenta para el tiro: lo toma el spring.
 - Cargá el desplazamiento del remolcador en Flota; si falta, se estima por la eslora.
 
+## Ingreso y cuenta
+
+### Ingresar
+BP-cal usa la misma cuenta que Previsión meteorológica: el mismo correo, la misma contraseña y el mismo segundo factor (el código de 6 números de la app de autenticación del celular).
+- **Si ya usás Previsión meteorológica:** entrá con tus datos de siempre. La primera vez, BP-cal te arma tu empresa con el mismo rol que tenés allá (el capitán pasa a planificador, y quien está en lectura o demo pasa a lectura).
+- **Si no la usás:** el titular o el administrador de tu empresa te da de alta en **Cuenta → Usuarios** con una contraseña inicial. Al primer ingreso activás el segundo factor (escaneás el QR con Google Authenticator, Microsoft Authenticator u otra) y elegís tu propia contraseña: 10 caracteres o más, con letras y números.
+- **Mantener la sesión en este equipo:** si lo tildás, la sesión sigue abierta al cerrar el navegador. La sesión se cierra sola después de 8 horas sin uso.
+- **Seguir sin iniciar sesión:** la app funciona igual, pero todo queda solo en ese navegador.
+
+La sesión de BP-cal es independiente de la de Previsión meteorológica: salir de una no te saca de la otra.
+
+### Roles
+- **Titular:** todo, incluidos los usuarios y otros titulares.
+- **Administrador:** todo, incluidos los usuarios (menos los titulares).
+- **Planificador:** calcula, guarda cálculos y edita la flota.
+- **Lectura:** ve la flota, los certificados y los cálculos, abre y saca PDF, pero no guarda ni borra.
+
+### Usuarios de la empresa (Cuenta → Usuarios)
+Lo ven el titular y el administrador. Se puede:
+- Dar de alta con correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. Un compañero que ya usa Previsión meteorológica en la misma empresa se suma con su cuenta de siempre, sin contraseña inicial. Un correo que ya tiene cuenta en otra empresa solo lo suma el administrador de la plataforma.
+- Cambiar el nombre y el rol.
+- Poner una contraseña inicial nueva y, si perdió el celular, reiniciar el segundo factor. Si la cuenta también se usa en Previsión meteorológica o en otra empresa, eso lo hace el administrador de la plataforma, porque cambia la cuenta en todos lados.
+- Dar de baja: lo saca de la empresa. Si no le queda ninguna empresa (ni en BP-cal ni en Previsión meteorológica), la cuenta queda bloqueada pero no se borra. La empresa tiene que tener al menos un titular.
+
+### Empresas (Cuenta → Empresas de BP-cal)
+Solo para el administrador de la plataforma: crear una empresa con su titular, cambiar el nombre, el máximo de usuarios y las notas, darla de baja (sus usuarios dejan de entrar, los datos se conservan) y, ya dada de baja, borrarla con todos sus datos escribiendo el nombre exacto.
+
 ## Dónde quedan los datos
-Todo se guarda en el navegador de este equipo: flota, certificados, cálculos y tabla Te. Si borrás los datos del navegador, se pierden. Usá **Flota → Descargar respaldo** para tener una copia o pasar todo a otra PC.
+- **Con la sesión iniciada:** la flota, los certificados, los cálculos y tu tabla Te se guardan en la base de la empresa (Supabase), y los ve todo el equipo de la empresa desde cualquier equipo. Los datos de BP-cal están en una base aparte de los de Previsión meteorológica. La tabla Te es de cada usuario. La pantalla de la última vez queda en el navegador.
+- **Sin sesión:** todo se guarda en el navegador de este equipo. Si borrás los datos del navegador, se pierden.
+- **Pasar lo del navegador a la empresa:** al ingresar, si en ese navegador hay remolcadores o cálculos guardados sin sesión, la app ofrece subirlos. También se puede hacer después desde **Cuenta → Subir los datos de este navegador**. Lo subido queda además en el navegador, como copia.
+- **Respaldo:** **Flota → Descargar respaldo** baja un archivo con la flota, los certificados, los cálculos y la tabla Te, con o sin sesión. **Cargar respaldo** los suma a donde estés trabajando.

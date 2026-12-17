@@ -106,8 +106,20 @@ details[open]>summary{margin-bottom:12px}
 .refs{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .refs b{font-family:var(--f-disp);text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
 .refs span{border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--panel)}
+.login{position:fixed;inset:0;z-index:5000;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}
+.login .card{border-radius:12px;padding:24px;max-width:440px;width:100%;gap:12px}
+.login code{font:.85rem var(--f-mono);word-break:break-all}
+.login label.lbl{display:grid;gap:4px}
+input[type=email],input[type=password]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);width:100%;min-width:0}
+.chk{display:flex;gap:8px;align-items:center;font-size:.88rem}
+.chk input{width:auto}
+.ses{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.aviso{border-left:6px solid var(--wave)}
+.utbl td,.utbl th{vertical-align:middle}
+.utbl select,.utbl input{min-width:7em}
 @media print{.noprint,.appnav,header .upd{display:none!important}body{background:#fff;color:#000}.panel,.card{break-inside:avoid}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 </head>
 <body>
 <div class="wrap">
@@ -120,11 +132,12 @@ details[open]>summary{margin-bottom:12px}
   <div class="upd">
     <div><div class="lbl">Versión</div><div class="mono" id="verTxt">—</div></div>
     <div><div class="lbl">Datos</div><div class="mono" id="almTxt">en este equipo</div></div>
+    <div><div class="lbl">Sesión</div><div class="ses"><span class="mono" id="sesTxt">sin iniciar</span><button type="button" class="small ghost noprint" id="sesBtn">Ingresar</button></div></div>
   </div>
 </header>
 
 <nav class="appnav noprint" id="appNav" aria-label="Secciones">
-  <button type="button" data-view="calc">Cálculo</button><button type="button" data-view="convoy">Convoy</button><button type="button" data-view="flota">Flota</button><button type="button" data-view="guard">Guardados</button><button type="button" data-view="metodo">Método</button>
+  <button type="button" data-view="calc">Cálculo</button><button type="button" data-view="convoy">Convoy</button><button type="button" data-view="flota">Flota</button><button type="button" data-view="guard">Guardados</button><button type="button" data-view="metodo">Método</button><button type="button" data-view="cuenta">Cuenta</button>
 </nav>
 
 <div class="refs" id="refs" aria-label="Normas y referencias de cálculo">
@@ -137,6 +150,46 @@ details[open]>summary{margin-bottom:12px}
   <span data-tip="Práctica de maniobra portuaria (PIANC): margen dinámico de 20 a 25 % sobre las fuerzas estáticas por ráfagas, inercia e interacción. PIANC WG33 «Guidelines for the design of fender systems» (2002): energía de contacto con masa agregada, excentricidad y factor por contacto anormal, usada para las defensas.">PIANC</span>
   <span data-tip="Valores con criterio práctico, no normativos: Cp por tipo de proa, factor por varios remolcadores (0,9), eficiencia en abarloado (0,85) y tensiones estimadas de cabos y trincas, y rendimiento de las cubiertas de tractor rellenas con cabos usadas como defensa. Están marcados y se pueden editar.">Criterios prácticos (editables)</span>
 </div>
+
+<div class="login" id="login" hidden>
+  <div class="card">
+    <div><div class="lbl">BP-cal · bollard pull</div><h2 style="margin:0">Ingresar</h2></div>
+    <p class="note" style="margin:0">Con el mismo usuario de Previsión meteorológica, o con el que te dio el administrador de tu empresa.</p>
+    <form id="auCred" class="stack">
+      <label class="lbl" for="auEmail">Correo<input type="email" id="auEmail" autocomplete="username" required></label>
+      <label class="lbl" for="auPw">Contraseña<input type="password" id="auPw" autocomplete="current-password" required></label>
+      <label class="chk" for="auRem"><input type="checkbox" id="auRem"> Mantener la sesión en este equipo</label>
+      <button type="submit" id="auGo">Entrar</button>
+    </form>
+    <form id="auEnroll" class="stack" hidden>
+      <p style="margin:0"><b>Activá el segundo factor.</b> Escaneá este código con una app de autenticación del celular (Google Authenticator, Microsoft Authenticator u otra).</p>
+      <img id="auQr" alt="Código QR para la app de autenticación" style="width:210px;height:210px;background:#fff;justify-self:center;padding:6px;border-radius:8px">
+      <p class="note" style="margin:0">Si no podés escanearlo, cargá esta clave a mano en la app: <code id="auSecret"></code></p>
+      <label class="lbl" for="auCode1">Código de 6 números que muestra la app<input type="text" id="auCode1" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+      <button type="submit">Verificar y activar</button>
+    </form>
+    <form id="auMfa" class="stack" hidden>
+      <p style="margin:0">Ingresá el código de 6 números de tu app de autenticación (el mismo que usás en Previsión meteorológica).</p>
+      <label class="lbl" for="auCode">Código<input type="text" id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+      <button type="submit">Verificar</button>
+    </form>
+    <form id="auNewPw" class="stack" hidden>
+      <p style="margin:0"><b>Cambiá la contraseña inicial.</b> La que te dieron es provisoria: elegí una nueva para seguir.</p>
+      <label class="lbl" for="auNp1">Contraseña nueva (10 caracteres o más, con letras y números)<input type="password" id="auNp1" autocomplete="new-password" required minlength="10"></label>
+      <label class="lbl" for="auNp2">Repetir<input type="password" id="auNp2" autocomplete="new-password" required minlength="10"></label>
+      <button type="submit">Guardar y entrar</button>
+    </form>
+    <p class="note" id="auMsg" role="status" style="margin:0"></p>
+    <button type="button" class="ghost small" id="auBack" hidden>Volver</button>
+    <button type="button" class="ghost small" id="auSkip">Seguir sin iniciar sesión (se guarda solo en este equipo)</button>
+  </div>
+</div>
+
+<section class="panel stack aviso noprint" id="subirBox" hidden>
+  <h3>Datos guardados en este equipo</h3>
+  <p class="note" id="subirTxt"></p>
+  <div class="row"><button type="button" id="subirSi">Subir a la empresa</button><button type="button" class="ghost" id="subirNo">Ahora no</button><span class="hint" id="subirMsg"></span></div>
+</section>
 
 <!-- ===================== CÁLCULO ===================== -->
 <main id="vCalc" class="stack">
@@ -231,6 +284,7 @@ details[open]>summary{margin-bottom:12px}
   <div class="plan">
     <form class="panel stack" id="tugForm" autocomplete="off">
       <h3 id="tugFormTit">Agregar remolcador</h3>
+      <p class="note" id="tRo" hidden>Tu rol en la empresa es de solo lectura: podés ver la flota y los certificados, pero no cambiarlos.</p>
       <input type="hidden" id="tId">
       <div class="fgrid">
         <label data-tip="Nombre del remolcador como figura en sus papeles. Ej.: Ona Triunfo." class="w2">Nombre<input type="text" id="tNom" maxlength="80" required></label>
@@ -258,7 +312,7 @@ details[open]>summary{margin-bottom:12px}
       </section>
       <section class="panel stack">
         <h3>Respaldo</h3>
-        <p class="note">La flota, los certificados y los cálculos se guardan en este navegador. Para pasarlos a otra PC o tener una copia, descargá el respaldo y cargalo en la otra.</p>
+        <p class="note" id="bkTxt">La flota, los certificados y los cálculos se guardan en este navegador. Para pasarlos a otra PC o tener una copia, descargá el respaldo y cargalo en la otra.</p>
         <div class="row">
           <button type="button" class="ghost" id="bkExp">Descargar respaldo</button>
           <button type="button" class="ghost" id="bkImpBtn">Cargar respaldo…</button><input type="file" id="bkImp" accept="application/json,.json" hidden>
@@ -275,6 +329,22 @@ details[open]>summary{margin-bottom:12px}
     <h3>Cálculos guardados</h3>
     <div class="tbl" id="guardList"></div>
   </section>
+</main>
+
+<!-- ===================== CUENTA ===================== -->
+<main id="vCuenta" class="stack" hidden>
+  <section class="panel stack" id="cuSes"></section>
+  <form class="panel stack" id="cuPw" hidden autocomplete="off">
+    <h3>Cambiar mi contraseña</h3>
+    <p class="note">Es la misma cuenta de Previsión meteorológica: si la cambiás acá, cambia en las dos.</p>
+    <div class="fgrid">
+      <label>Contraseña nueva (10 caracteres o más, con letras y números)<input type="password" id="cuPw1" autocomplete="new-password" minlength="10" required></label>
+      <label>Repetir<input type="password" id="cuPw2" autocomplete="new-password" minlength="10" required></label>
+    </div>
+    <div class="row"><button type="submit">Cambiar contraseña</button><span class="hint" id="cuPwMsg"></span></div>
+  </form>
+  <section class="panel stack" id="cuUsr" hidden></section>
+  <section class="panel stack" id="cuEmp" hidden></section>
 </main>
 
 <!-- ===================== MÉTODO ===================== -->
@@ -325,7 +395,7 @@ details[open]>summary{margin-bottom:12px}
 
 <script>
 "use strict";
-const APP_VERSION="1.2.0";
+const APP_VERSION="2.0.0";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const G=9.80665, RHO_AIR=1.225, KN=0.514444, NU=1.19e-6;
@@ -354,11 +424,11 @@ const AlmacenLocal=(()=>{
   const put=(st,o)=>tx(st,"readwrite",s=>s.put(o));
   const del=(st,id)=>tx(st,"readwrite",s=>s.delete(id));
   return {
-    nombre:"en este equipo",
+    nombre:"en este equipo",remoto:false,
     listarRemolcadores:()=>all("remolcadores"),
     guardarRemolcador:t=>put("remolcadores",t),
     borrarRemolcador:async id=>{await del("certificados",id);await del("remolcadores",id);},
-    guardarCertificado:(id,blob,nombre)=>put("certificados",{id,blob,nombre,tipo:blob.type,tam:blob.size}),
+    guardarCertificado:async(id,blob,nombre)=>{await put("certificados",{id,blob,nombre,tipo:blob.type,tam:blob.size});return null;},
     leerCertificado:id=>get("certificados",id),
     listarCalculos:()=>all("calculos"),
     guardarCalculo:c=>put("calculos",c),
@@ -367,7 +437,7 @@ const AlmacenLocal=(()=>{
     guardarConfig:(k,valor)=>put("config",{id:k,valor}),
   };
 })();
-const Almacen=AlmacenLocal;
+let Almacen=AlmacenLocal;   // con sesión iniciada pasa a AlmacenSupabase (bloque «SESIÓN Y BASE»)
 
 /* ============================ MOTOR DE CÁLCULO ============================ */
 const TIPOS={
@@ -1190,13 +1260,14 @@ window.addEventListener("pointerup",()=>{if(!DRAG)return;const mv=DRAG.moved;DRA
 })();
 
 /* ============================ NAVEGACIÓN ============================ */
-const VISTAS={calc:"vCalc",convoy:"vConvoy",flota:"vFlota",guard:"vGuard",metodo:"vMetodo"};
-function ir(vw){for(const [k,id] of Object.entries(VISTAS))$(id).hidden=k!==vw;for(const b of $("appNav").children)b.toggleAttribute("aria-current",b.dataset.view===vw),b.dataset.view===vw&&b.setAttribute("aria-current","page");if(vw==="guard")pintarGuardados();if(vw==="flota")pintarFlota();if(vw==="calc")pintarResultado();if(vw==="convoy")pintarConvoy();window.scrollTo(0,0);}
+const VISTAS={calc:"vCalc",convoy:"vConvoy",flota:"vFlota",guard:"vGuard",metodo:"vMetodo",cuenta:"vCuenta"};
+function ir(vw){for(const [k,id] of Object.entries(VISTAS))$(id).hidden=k!==vw;for(const b of $("appNav").children)b.toggleAttribute("aria-current",b.dataset.view===vw),b.dataset.view===vw&&b.setAttribute("aria-current","page");if(vw==="guard")pintarGuardados();if(vw==="flota")pintarFlota();if(vw==="calc")pintarResultado();if(vw==="convoy")pintarConvoy();if(vw==="cuenta")pintarCuenta();window.scrollTo(0,0);}
 $("appNav").addEventListener("click",e=>{const v=e.target.dataset.view;if(v)ir(v);});
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 
 /* ============================ FLOTA ============================ */
-const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const uid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;};
+const isUuid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 async function cargarFlota(){FLOTA=(await Almacen.listarRemolcadores()).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));}
 function fechaAR(d){if(!d)return "—";const [y,m,dd]=d.split("-");return `${dd}/${m}/${y}`;}
 function pintarFlota(){
@@ -1208,7 +1279,7 @@ function pintarFlota(){
       ${t.notas?`<span class="hint">${esc(t.notas)}</span>`:""}
       <span class="hint">${t.cert?`Certificado: ${esc(t.cert.nombre)} (${fmt(t.cert.tam/1048576,2)} MB)`:"Sin certificado cargado"}</span></div>
       <div class="stack" style="gap:6px">${t.cert?`<button type="button" class="small" data-acc="ver">Ver certificado</button><button type="button" class="small ghost" data-acc="bajar">Descargar</button>`:""}
-      <button type="button" class="small ghost" data-acc="editar">Editar</button><button type="button" class="small danger" data-acc="borrar">Borrar</button></div></div>`;}).join("")
+      ${puedeEscribir()?`<button type="button" class="small ghost" data-acc="editar">Editar</button><button type="button" class="small danger" data-acc="borrar">Borrar</button>`:""}</div></div>`;}).join("")
     :`<p class="note">Sin remolcadores cargados.</p>`;
 }
 function limpiarForm(){$("tugForm").reset();$("tId").value="";$("tugFormTit").textContent="Agregar remolcador";$("tCancelar").hidden=true;$("tCertAct").textContent="";}
@@ -1222,12 +1293,13 @@ $("tugForm").addEventListener("submit",async e=>{
   const t={id,nombre:$("tNom").value.trim(),tipo:$("tTipo").value,bp:parseFloat($("tBp").value),matricula:$("tMat").value.trim(),eslora:parseFloat($("tEsl").value)||null,desp:parseFloat($("tDesp").value)||null,fecha:$("tFecha").value||null,vence:$("tVence").value||null,notas:$("tNotas").value.trim(),cert:prev?prev.cert:null,actualizado:new Date().toISOString()};
   if(!t.nombre||!(t.bp>0)){msg.className="err";msg.textContent="Falta el nombre o el BP.";return;}
   try{
-    if(file){await Almacen.guardarCertificado(id,file,file.name);t.cert={nombre:file.name,tipo:file.type,tam:file.size};}
+    if(!puedeEscribir())throw new Error("tu rol es de solo lectura");
+    if(file){const ci=await Almacen.guardarCertificado(id,file,file.name);t.cert=Object.assign({nombre:file.name,tipo:file.type,tam:file.size},ci||{});}
     await Almacen.guardarRemolcador(t);await cargarFlota();pintarFlota();limpiarForm();toast(`${t.nombre} guardado`);
-  }catch(err){msg.className="err";msg.textContent="No se pudo guardar: "+err.message;}
+  }catch(err){msg.className="err";msg.textContent="No se pudo guardar: "+errTxt(err);}
 });
 async function abrirCert(id,bajar){
-  const c=await Almacen.leerCertificado(id);if(!c){toast("No se encontró el certificado");return;}
+  let c=null;try{c=await Almacen.leerCertificado(id);}catch(err){toast("No se pudo bajar el certificado: "+errTxt(err));return;}if(!c){toast("No se encontró el certificado");return;}
   const url=URL.createObjectURL(c.blob);
   if(bajar){const a=document.createElement("a");a.href=url;a.download=c.nombre||"certificado";document.body.appendChild(a);a.click();a.remove();}
   else window.open(url,"_blank","noopener");
@@ -1241,28 +1313,41 @@ $("tugList").addEventListener("click",async e=>{
     $("tugFormTit").textContent="Editar "+t.nombre;$("tCancelar").hidden=false;$("tCertAct").textContent=t.cert?`Certificado actual: ${t.cert.nombre}. Si elegís otro archivo, lo reemplaza.`:"";window.scrollTo(0,0);}
   if(acc==="borrar"){
     if(e.target.dataset.conf!=="1"){e.target.dataset.conf="1";e.target.textContent="¿Seguro? Tocá de nuevo";setTimeout(()=>{if(e.target.isConnected){e.target.dataset.conf="";e.target.textContent="Borrar";}},4000);return;}
-    await Almacen.borrarRemolcador(id);await cargarFlota();pintarFlota();toast(`${t.nombre} borrado`);}
+    try{await Almacen.borrarRemolcador(id);await cargarFlota();pintarFlota();toast(`${t.nombre} borrado`);}catch(err){toast("No se pudo borrar: "+errTxt(err));}}
 });
 
 /* respaldo */
 const blobToB64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsDataURL(b);});
 async function b64ToBlob(d){return (await fetch(d)).blob();}
+async function armarRespaldo(alm,te){
+  const rem=await alm.listarRemolcadores(), certs=[];
+  for(const t of rem)if(t.cert){try{const c=await alm.leerCertificado(t.id);if(c)certs.push({id:t.id,nombre:c.nombre,datos:await blobToB64(c.blob)});}catch(e){console.error(e);}}
+  return {app:"BP-cal",version:APP_VERSION,fecha:new Date().toISOString(),remolcadores:rem,certificados:certs,calculos:await alm.listarCalculos(),te};
+}
+// carga un respaldo en el almacén actual; los ids viejos que no son uuid se cambian (la base los pide así)
+async function cargarRespaldo(d,alm){
+  const map={},nid=x=>isUuid(x)?x:(map[x]=map[x]||uid());
+  let nr=0,nc=0;
+  for(const t0 of d.remolcadores||[]){if(!t0.id||!t0.nombre||!(t0.bp>0))continue;const t=Object.assign({},t0,{id:nid(t0.id)});if(t.cert)t.cert={nombre:t.cert.nombre,tipo:t.cert.tipo,tam:t.cert.tam};await alm.guardarRemolcador(t);nr++;}
+  if(alm.remoto)FLOTA=await alm.listarRemolcadores();
+  for(const c of d.certificados||[]){if(!/^data:(application\/pdf|image\/[\w.+-]+);base64,/.test(c.datos||""))continue;const b=await b64ToBlob(c.datos);if(b.size>15*1048576)continue;await alm.guardarCertificado(nid(c.id),b,c.nombre);}
+  for(const c0 of d.calculos||[])if(c0.id&&c0.v){await alm.guardarCalculo(Object.assign({},c0,{id:nid(c0.id)}));nc++;}
+  if(Array.isArray(d.te)&&d.te.length===TE_HS.length){TE=d.te;await alm.guardarConfig("te",TE);}
+  return {nr,nc};
+}
 $("bkExp").addEventListener("click",async()=>{
-  const rem=await Almacen.listarRemolcadores(), certs=[];
-  for(const t of rem)if(t.cert){const c=await Almacen.leerCertificado(t.id);if(c)certs.push({id:t.id,nombre:c.nombre,datos:await blobToB64(c.blob)});}
-  const out={app:"BP-cal",version:APP_VERSION,fecha:new Date().toISOString(),remolcadores:rem,certificados:certs,calculos:await Almacen.listarCalculos(),te:TE};
+  let out;try{out=await armarRespaldo(Almacen,TE);}catch(err){toast("No se pudo armar el respaldo: "+errTxt(err));return;}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));a.download=`BP-cal respaldo ${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();
 });
 $("bkImpBtn").addEventListener("click",()=>$("bkImp").click());
 $("bkImp").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;const msg=$("bkMsg");
   try{const d=JSON.parse(await f.text());if(d.app!=="BP-cal")throw new Error("no es un respaldo de BP-cal");
-    for(const t of d.remolcadores||[]){if(!t.id||!t.nombre||!(t.bp>0))continue;await Almacen.guardarRemolcador(t);}
-    for(const c of d.certificados||[]){if(!/^data:(application\/pdf|image\/[\w.+-]+);base64,/.test(c.datos||""))continue;await Almacen.guardarCertificado(c.id,await b64ToBlob(c.datos),c.nombre);}
-    for(const c of d.calculos||[])if(c.id&&c.v)await Almacen.guardarCalculo(c);
-    if(Array.isArray(d.te)&&d.te.length===TE_HS.length){TE=d.te;await Almacen.guardarConfig("te",TE);}
-    await cargarFlota();pintarFlota();msg.className="ok";msg.textContent=`Respaldo cargado: ${(d.remolcadores||[]).length} remolcadores, ${(d.calculos||[]).length} cálculos.`;
-  }catch(err){msg.className="err";msg.textContent="No se pudo cargar: "+err.message;}
+    if(!puedeEscribir())throw new Error("tu rol es de solo lectura");
+    msg.className="hint";msg.textContent="Cargando…";
+    const n=await cargarRespaldo(d,Almacen);
+    await cargarFlota();pintarFlota();msg.className="ok";msg.textContent=`Respaldo cargado: ${n.nr} remolcadores, ${n.nc} cálculos.`;
+  }catch(err){msg.className="err";msg.textContent="No se pudo cargar: "+errTxt(err);}
   e.target.value="";
 });
 
@@ -1270,15 +1355,19 @@ $("bkImp").addEventListener("change",async e=>{
 $("btnGuardar").addEventListener("click",async()=>{
   if(!ULT||ULT.r.err){toast("Completá los datos antes de guardar");return;}
   const nom=$("calcNom").value.trim()||`${MODOS[S.modo].n} · ${new Date().toLocaleString("es-AR",{hour12:false})}`;
-  await Almacen.guardarCalculo({id:uid(),nombre:nom,fecha:new Date().toISOString(),modo:S.modo,v:JSON.parse(JSON.stringify(S.v)),cvs:JSON.parse(JSON.stringify(S.cvs)),te:TE,bp:ULT.r.bpReq,version:APP_VERSION});
-  toast("Cálculo guardado");
+  if(!puedeEscribir()){toast("Tu rol es de solo lectura: no podés guardar cálculos");return;}
+  const b=$("btnGuardar");b.disabled=true;
+  try{await Almacen.guardarCalculo({id:uid(),nombre:nom,fecha:new Date().toISOString(),modo:S.modo,v:JSON.parse(JSON.stringify(S.v)),cvs:JSON.parse(JSON.stringify(S.cvs)),te:TE,bp:isFinite(ULT.r.bpReq)?ULT.r.bpReq:null,version:APP_VERSION});
+    toast(Almacen.remoto?`Cálculo guardado en ${Almacen.nombre}`:"Cálculo guardado en este equipo");}
+  catch(err){toast("No se pudo guardar: "+errTxt(err));}
+  finally{b.disabled=false;}
 });
 async function pintarGuardados(){
-  const l=(await Almacen.listarCalculos()).sort((a,b)=>b.fecha.localeCompare(a.fecha));
-  $("guardList").innerHTML=l.length?`<table><thead><tr><th>Nombre</th><th style="text-align:left">Tipo</th><th>Fecha</th><th>BP req.</th><th></th></tr></thead><tbody>${l.map(c=>`<tr data-id="${esc(c.id)}"><td class="txt">${esc(c.nombre)}</td><td class="txt">${esc((MODOS[c.modo]||{}).n||c.modo)}</td><td>${new Date(c.fecha).toLocaleDateString("es-AR")}</td><td>${isFinite(c.bp)?fmt(c.bp,1)+" t":"—"}</td><td><button type="button" class="small" data-acc="abrir">Abrir</button> <button type="button" class="small ghost" data-acc="pdf">PDF</button> <button type="button" class="small danger" data-acc="borrar">Borrar</button></td></tr>`).join("")}</tbody></table>`:`<p class="note">Todavía no guardaste cálculos.</p>`;
+  let l;try{l=(await Almacen.listarCalculos()).sort((a,b)=>Date.parse(b.fecha)-Date.parse(a.fecha));}catch(err){$("guardList").innerHTML=`<p class="err">No se pudieron leer los cálculos: ${esc(errTxt(err))}</p>`;return;}
+  $("guardList").innerHTML=l.length?`<table><thead><tr><th>Nombre</th><th style="text-align:left">Tipo</th><th>Fecha</th><th>BP req.</th><th></th></tr></thead><tbody>${l.map(c=>`<tr data-id="${esc(c.id)}"><td class="txt">${esc(c.nombre)}</td><td class="txt">${esc((MODOS[c.modo]||{}).n||c.modo)}</td><td>${new Date(c.fecha).toLocaleDateString("es-AR")}${c.autor?`<div class="hint">${esc(c.autor)}</div>`:""}</td><td>${isFinite(c.bp)?fmt(c.bp,1)+" t":"—"}</td><td><button type="button" class="small" data-acc="abrir">Abrir</button> <button type="button" class="small ghost" data-acc="pdf">PDF</button>${puedeEscribir()?` <button type="button" class="small danger" data-acc="borrar">Borrar</button>`:""}</td></tr>`).join("")}</tbody></table>`:`<p class="note">Todavía no guardaste cálculos.</p>`;
   $("guardList").onclick=async e=>{const acc=e.target.dataset.acc;if(!acc)return;const id=e.target.closest("tr").dataset.id;const c=l.find(x=>x.id===id);if(!c)return;
     if(acc==="abrir"||acc==="pdf"){S.modo=c.modo;S.v=JSON.parse(JSON.stringify(c.v));S.cvs=c.cvs?JSON.parse(JSON.stringify(c.cvs)):{};modeDefaults();if(c.te)TE=c.te;$("calcNom").value=c.nombre;pintarModo();pintarEntradas();ir("calc");if(acc==="pdf")informePdf();}
-    if(acc==="borrar"){if(e.target.dataset.conf!=="1"){e.target.dataset.conf="1";e.target.textContent="¿Seguro?";return;}await Almacen.borrarCalculo(id);pintarGuardados();}};
+    if(acc==="borrar"){if(e.target.dataset.conf!=="1"){e.target.dataset.conf="1";e.target.textContent="¿Seguro?";return;}try{await Almacen.borrarCalculo(id);}catch(err){toast("No se pudo borrar: "+errTxt(err));}pintarGuardados();}};
 }
 
 /* ============================ PDF ============================ */
@@ -1342,15 +1431,292 @@ async function informePdf(){
 }
 $("btnPdf").addEventListener("click",informePdf);
 
+/* =====================================================================
+   SESIÓN Y BASE — inicio de sesión con segundo factor y AlmacenSupabase.
+   Mismo proyecto de Supabase que Previsión meteorológica (mismo usuario,
+   contraseña y segundo factor), con base propia: esquema «bpcal», al que la
+   app entra solo por las funciones public.bpcal_* (014_bpcal.sql).
+   Sin sesión, o si la base de BP-cal no está instalada, todo sigue en este navegador.
+   ===================================================================== */
+const SB_URL="https://hhyiekkwjxtomrpmrdeb.supabase.co",SB_KEY="sb_publishable_YLVLTaq4YZasMmQT0dtcuQ_bDxzpStm";
+const BUCKET="bpcal-certificados",REMKEY="bpcal-recordar",EMPKEY="bpcal-empresa";
+const ROLES={owner:"Titular",admin:"Administrador",planner:"Planificador",viewer:"Lectura"};
+let REM=false;try{REM=localStorage.getItem(REMKEY)==="1";}catch(e){}
+// la sesión vive en sessionStorage (se borra al cerrar) salvo que se pida recordarla
+const authStore={getItem:k=>{try{return sessionStorage.getItem(k)??localStorage.getItem(k);}catch(e){return null;}},
+  setItem:(k,v)=>{try{if(REM){localStorage.setItem(k,v);sessionStorage.removeItem(k);}else{sessionStorage.setItem(k,v);localStorage.removeItem(k);}}catch(e){}},
+  removeItem:k=>{try{sessionStorage.removeItem(k);localStorage.removeItem(k);}catch(e){}}};
+const SB={c:null,ctx:null,emp:null,factor:null,sinBase:false};
+try{if(window.supabase&&window.supabase.createClient)SB.c=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storage:authStore,storageKey:"bpcal-sesion",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}catch(e){console.error(e);}
+
+function errTxt(e){const m=String((e&&e.message)||e||"error desconocido");
+  if(/fetch|network|Failed to/i.test(m))return "no hay conexión con la base";
+  if(/JWT|expired|aal2|segundo factor/i.test(m))return "la sesión venció: volvé a ingresar";
+  return m;}
+async function rpc(fn,args){const {data,error}=await SB.c.rpc(fn,args||{});if(error)throw error;return data;}
+const sinFuncion=e=>{const m=String((e&&(e.code||"")+" "+(e.message||""))||"");return /PGRST202|42883|Could not find the function|does not exist/i.test(m);};
+const puedeEscribir=()=>!Almacen.remoto||(SB.emp&&["owner","admin","planner"].includes(SB.emp.rol))||(SB.ctx&&SB.ctx.platform_admin);
+const puedeAdmin=()=>Almacen.remoto&&SB.emp&&(["owner","admin"].includes(SB.emp.rol)||(SB.ctx&&SB.ctx.platform_admin));
+
+function AlmacenSupabase(emp){
+  const cache=new Map();   // remolcadores leídos, para encontrar la ruta del certificado
+  const guardar=async t=>{const r=await rpc("bpcal_remolcador_guardar",{p_emp:emp.id,p:t});if(r)cache.set(r.id,r);return r;};
+  return {
+    nombre:emp.nombre,remoto:true,
+    listarRemolcadores:async()=>{const l=(await rpc("bpcal_flota",{p_emp:emp.id}))||[];cache.clear();l.forEach(t=>cache.set(t.id,t));return l;},
+    guardarRemolcador:guardar,
+    borrarRemolcador:async id=>{const r=await rpc("bpcal_remolcador_borrar",{p_emp:emp.id,p_id:id});cache.delete(id);
+      if(r&&r.cert_ruta){const {error}=await SB.c.storage.from(BUCKET).remove([r.cert_ruta]);if(error)console.error(error);}},
+    // sube el archivo a <empresa>/<remolcador>/certificado.<ext>; si el remolcador ya existe, le anota el certificado
+    guardarCertificado:async(id,blob,nombre)=>{
+      const ext=((/\.([a-z0-9]{1,5})$/i.exec(nombre||"")||[])[1]||(blob.type==="application/pdf"?"pdf":"jpg")).toLowerCase();
+      const ruta=`${emp.id}/${id}/certificado.${ext}`, ant=cache.get(id);
+      const {error}=await SB.c.storage.from(BUCKET).upload(ruta,blob,{upsert:true,contentType:blob.type||undefined});if(error)throw error;
+      const cert={ruta,nombre:nombre||"certificado",tipo:blob.type,tam:blob.size};
+      if(ant){if(ant.cert&&ant.cert.ruta&&ant.cert.ruta!==ruta)SB.c.storage.from(BUCKET).remove([ant.cert.ruta]).catch(()=>{});
+        await guardar(Object.assign({},ant,{cert}));}
+      return cert;},
+    leerCertificado:async id=>{const t=cache.get(id)||FLOTA.find(x=>x.id===id);const c=t&&t.cert;if(!c||!c.ruta)return null;
+      const {data,error}=await SB.c.storage.from(BUCKET).download(c.ruta);if(error)throw error;return {blob:data,nombre:c.nombre};},
+    listarCalculos:async()=>(await rpc("bpcal_calculos",{p_emp:emp.id}))||[],
+    guardarCalculo:c=>rpc("bpcal_calculo_guardar",{p_emp:emp.id,p:c}),
+    borrarCalculo:id=>rpc("bpcal_calculo_borrar",{p_emp:emp.id,p_id:id}),
+    // «ultimo» (la pantalla de la última vez) queda en el navegador para no escribir en la base en cada cambio
+    leerConfig:k=>k==="ultimo"?AlmacenLocal.leerConfig(k):rpc("bpcal_config_leer",{p_clave:k}),
+    guardarConfig:(k,v)=>k==="ultimo"?AlmacenLocal.guardarConfig(k,v):rpc("bpcal_config_guardar",{p_clave:k,p_valor:v}),
+  };
+}
+
+// ---- después de cambiar de almacén: volver a leer todo y repintar ----
+async function recargarDatos(){
+  try{const t=await Almacen.leerConfig("te");TE=Array.isArray(t)&&t.length===TE_HS.length?t:teDef();}catch(e){console.error(e);}
+  try{await cargarFlota();}catch(err){FLOTA=[];toast("No se pudo leer la flota: "+errTxt(err));}
+  pintarSesion();
+  const vw=Object.keys(VISTAS).find(k=>!$(VISTAS[k]).hidden)||"calc";
+  if(vw==="calc")pintarTe();ir(vw);
+}
+function pintarSesion(){
+  const r=Almacen.remoto;
+  $("almTxt").textContent=r?SB.emp.nombre:"en este equipo";
+  $("sesTxt").textContent=r?`${SB.ctx.email} · ${ROLES[SB.emp.rol]||SB.emp.rol}`:(SB.sinBase?"base no instalada":"sin iniciar");
+  $("sesBtn").textContent=r?"Salir":"Ingresar";$("sesBtn").hidden=!SB.c||SB.sinBase&&!r;
+  $("bkTxt").textContent=r?`La flota, los certificados y los cálculos se guardan en la base de ${SB.emp.nombre}, y los ve todo el equipo de la empresa. El respaldo baja una copia a un archivo.`
+    :"La flota, los certificados y los cálculos se guardan en este navegador. Para pasarlos a otra PC o tener una copia, descargá el respaldo y cargalo en la otra. Con la sesión iniciada se guardan en la base de la empresa.";
+  const w=puedeEscribir();$("tRo").hidden=w;$("tGuardar").disabled=!w;$("bkImpBtn").disabled=!w;$("btnGuardar").disabled=!w;
+  $("btnGuardar").title=w?"":"Tu rol es de solo lectura";
+}
+
+// ---- datos que quedaron en el navegador: ofrecer subirlos a la empresa ----
+async function revisarLocal(){
+  $("subirBox").hidden=true;if(!Almacen.remoto||!puedeEscribir())return;
+  let n={r:0,c:0};
+  try{n.r=(await AlmacenLocal.listarRemolcadores()).length;n.c=(await AlmacenLocal.listarCalculos()).length;}catch(e){return;}
+  let hecho=null;try{hecho=localStorage.getItem("bpcal-subido-"+SB.emp.id);}catch(e){}
+  SB.local=n;if(!(n.r||n.c)||hecho)return;
+  $("subirTxt").textContent=`En este navegador hay ${n.r} remolcador(es) y ${n.c} cálculo(s) guardados antes de iniciar sesión. ¿Los subo a la base de ${SB.emp.nombre}? Quedan también acá como copia.`;
+  $("subirMsg").textContent="";$("subirBox").hidden=false;
+}
+async function subirLocal(msgEl){
+  msgEl.className="hint";msgEl.textContent="Subiendo…";
+  try{const d=await armarRespaldo(AlmacenLocal,await AlmacenLocal.leerConfig("te"));
+    if(!Array.isArray(d.te))delete d.te;
+    const n=await cargarRespaldo(d,Almacen);
+    try{localStorage.setItem("bpcal-subido-"+SB.emp.id,new Date().toISOString());}catch(e){}
+    await recargarDatos();msgEl.className="ok";msgEl.textContent=`Listo: ${n.nr} remolcador(es) y ${n.nc} cálculo(s) subidos a ${SB.emp.nombre}.`;return true;}
+  catch(err){msgEl.className="err";msgEl.textContent="No se pudo subir: "+errTxt(err);return false;}
+}
+$("subirSi").addEventListener("click",async e=>{e.target.disabled=true;if(await subirLocal($("subirMsg")))setTimeout(()=>{$("subirBox").hidden=true;},2500);e.target.disabled=false;});
+$("subirNo").addEventListener("click",()=>{try{localStorage.setItem("bpcal-subido-"+SB.emp.id,"no");}catch(e){}$("subirBox").hidden=true;toast("Podés subirlos cuando quieras desde Cuenta");});
+
+// ---- ingreso ----
+const auShow=w=>{["auCred","auEnroll","auMfa","auNewPw"].forEach(id=>$(id).hidden=id!==w);$("auBack").hidden=w==="auCred";$("auMsg").textContent="";
+  setTimeout(()=>{const f=$(w).querySelector("input");if(f)f.focus();},50);};
+const auErr=e=>{const m=String((e&&e.message)||e||"");
+  if(/Invalid login credentials/i.test(m))return "Correo o contraseña incorrectos.";
+  if(/banned/i.test(m))return "Tu usuario está dado de baja. Consultá con el administrador de tu empresa.";
+  if(/Email not confirmed/i.test(m))return "El correo no está confirmado. Consultá con el administrador.";
+  if(/Invalid TOTP|invalid.*code|expired/i.test(m))return "El código no es válido o venció: probá con el siguiente que muestre la app.";
+  if(/rate limit|too many/i.test(m))return "Demasiados intentos: esperá unos minutos.";
+  if(/fetch|network/i.test(m))return "No hay conexión con el servidor.";
+  return m;};
+function auOpen(msg){if(!SB.c){toast("Sin conexión con la base: se guarda en este equipo");return;}$("login").hidden=false;$("auRem").checked=REM;auShow("auCred");if(msg)$("auMsg").textContent=msg;}
+$("auCred").addEventListener("submit",async e=>{e.preventDefault();const b=$("auGo");b.disabled=true;$("auMsg").textContent="Verificando…";
+  REM=$("auRem").checked;try{if(REM)localStorage.setItem(REMKEY,"1");else localStorage.removeItem(REMKEY);}catch(_){}
+  try{const {error}=await SB.c.auth.signInWithPassword({email:$("auEmail").value.trim(),password:$("auPw").value});if(error)throw error;$("auPw").value="";await auNext();}
+  catch(err){$("auMsg").textContent=auErr(err);}b.disabled=false;});
+async function auNext(){
+  const {data:a,error}=await SB.c.auth.mfa.getAuthenticatorAssuranceLevel();if(error)throw error;
+  if(a.currentLevel==="aal2")return sbStart();
+  const {data:f,error:e2}=await SB.c.auth.mfa.listFactors();if(e2)throw e2;
+  const tot=(f.totp||[]).find(x=>x.status==="verified");
+  if(tot){SB.factor=tot.id;auShow("auMfa");return;}
+  for(const x of (f.all||[]).filter(x=>x.status!=="verified"))await SB.c.auth.mfa.unenroll({factorId:x.id});
+  const {data:en,error:e3}=await SB.c.auth.mfa.enroll({factorType:"totp",issuer:"STI BP-cal y Prevision",friendlyName:"Celular "+new Date().toISOString().slice(0,10)});if(e3)throw e3;
+  SB.factor=en.id;$("auQr").src=en.totp.qr_code;$("auSecret").textContent=en.totp.secret;auShow("auEnroll");}
+async function auVerify(code){code=String(code||"").replace(/\D/g,"");if(code.length!==6){$("auMsg").textContent="El código tiene 6 números.";return;}
+  $("auMsg").textContent="Verificando…";
+  try{const {error}=await SB.c.auth.mfa.challengeAndVerify({factorId:SB.factor,code});if(error)throw error;$("auCode").value="";$("auCode1").value="";await sbStart();}
+  catch(err){$("auMsg").textContent=auErr(err);}}
+$("auEnroll").addEventListener("submit",e=>{e.preventDefault();auVerify($("auCode1").value);});
+$("auMfa").addEventListener("submit",e=>{e.preventDefault();auVerify($("auCode").value);});
+const pwBad=a=>!a||a.length<10||!/[A-Za-z]/.test(a)||!/[0-9]/.test(a);
+async function cambiarClave(a,b,msg){
+  if(a!==b){msg("Las dos contraseñas no coinciden.");return false;}
+  if(pwBad(a)){msg("Tiene que tener al menos 10 caracteres, con letras y números.");return false;}
+  msg("Guardando…");
+  try{const {error}=await SB.c.auth.updateUser({password:a});if(error)throw error;
+    const d=await rpc("confirmar_cambio_clave");if(d&&d.ok===false){msg(d.msg||"No se pudo confirmar el cambio.");return false;}return true;}
+  catch(err){const m=auErr(err);msg(/same|different from the old/i.test(m)?"La contraseña nueva tiene que ser distinta de la anterior.":/weak|short|characters/i.test(m)?"La contraseña es demasiado débil: probá con una más larga.":"No se pudo cambiar: "+m);return false;}}
+$("auNewPw").addEventListener("submit",async e=>{e.preventDefault();
+  if(await cambiarClave($("auNp1").value,$("auNp2").value,t=>{$("auMsg").textContent=t;})){$("auNp1").value="";$("auNp2").value="";await sbStart();}});
+$("auBack").addEventListener("click",async()=>{try{await SB.c.auth.signOut();}catch(e){}auShow("auCred");});
+$("auSkip").addEventListener("click",async()=>{$("login").hidden=true;await usarLocal();});
+async function usarLocal(){SB.ctx=null;SB.emp=null;Almacen=AlmacenLocal;$("subirBox").hidden=true;await recargarDatos();}
+
+async function sbStart(){
+  let ctx;
+  try{ctx=await rpc("bpcal_entrar");}
+  catch(err){if(sinFuncion(err)){SB.sinBase=true;$("login").hidden=true;await usarLocal();toast("La base de BP-cal todavía no está instalada: por ahora se guarda en este equipo");return;}throw err;}
+  if(!ctx)throw new Error("la sesión no tiene el segundo factor verificado");
+  if(ctx.must_change_pw){$("login").hidden=false;auShow("auNewPw");return;}
+  if(!ctx.empresas||!ctx.empresas.length){$("login").hidden=false;auShow("auCred");
+    $("auMsg").textContent=ctx.inactivas?"Tu empresa está dada de baja en BP-cal. Consultá con el administrador de la plataforma.":"Tu usuario todavía no tiene empresa en BP-cal. Pedile al administrador de tu empresa que te dé de alta, o seguí sin iniciar sesión.";
+    try{await SB.c.auth.signOut();}catch(e){}return;}
+  SB.ctx=ctx;let pref=null;try{pref=localStorage.getItem(EMPKEY);}catch(e){}
+  SB.emp=ctx.empresas.find(x=>x.id===pref)||ctx.empresas[0];
+  Almacen=AlmacenSupabase(SB.emp);$("login").hidden=true;
+  await recargarDatos();idleReset();await revisarLocal();
+}
+async function cambiarEmpresa(id){const e=SB.ctx.empresas.find(x=>x.id===id);if(!e)return;SB.emp=e;try{localStorage.setItem(EMPKEY,id);}catch(_){}
+  Almacen=AlmacenSupabase(e);await recargarDatos();await revisarLocal();toast("Trabajando en "+e.nombre);}
+async function salir(){try{if(SB.c)await SB.c.auth.signOut();}catch(e){}try{localStorage.removeItem(REMKEY);sessionStorage.removeItem("bpcal-sesion");}catch(e){}location.reload();}
+$("sesBtn").addEventListener("click",()=>{if(Almacen.remoto)salir();else auOpen();});
+// cierre por inactividad: 8 horas sin usar la app (igual que Previsión meteorológica)
+let idleT=null;const idleReset=()=>{clearTimeout(idleT);if(Almacen.remoto)idleT=setTimeout(salir,8*36e5);};
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,idleReset,{passive:true}));
+async function iniciarSesion(){
+  if(!SB.c){await usarLocal();return;}
+  try{const {data}=await SB.c.auth.getSession();
+    if(data&&data.session){const {data:a}=await SB.c.auth.mfa.getAuthenticatorAssuranceLevel();
+      if(a&&a.currentLevel==="aal2"){await sbStart();return;}
+      if(a&&a.nextLevel==="aal2"){const {data:f}=await SB.c.auth.mfa.listFactors();const tot=(f.totp||[]).find(x=>x.status==="verified");if(tot){SB.factor=tot.id;$("login").hidden=false;auShow("auMfa");await usarLocal();return;}}}}
+  catch(e){console.error(e);}
+  await usarLocal();auOpen();}
+
+/* ---- Cuenta: sesión, contraseña, usuarios de la empresa y empresas de la plataforma ---- */
+const genPw=()=>{const a="abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ",d="23456789",all=a+d,r=crypto.getRandomValues(new Uint32Array(12));
+  let s=[...r].map((x,i)=>i===0?a[x%a.length]:i===1?d[x%d.length]:all[x%all.length]).join("");return s;};
+function pintarCuenta(){
+  const r=Almacen.remoto;
+  if(!r){$("cuSes").innerHTML=`<h3>Sesión</h3><p class="note">${SB.sinBase?"La base de BP-cal todavía no está instalada en Supabase. Mientras tanto, todo se guarda en este navegador.":"Estás usando BP-cal sin iniciar sesión: todo se guarda solo en este navegador. Ingresá con tu usuario de Previsión meteorológica o con el que te dio el administrador de tu empresa para guardar en la base y compartir con tu equipo."}</p>
+    ${SB.c&&!SB.sinBase?`<div class="row"><button type="button" id="cuIn">Ingresar</button></div>`:""}`;
+    $("cuPw").hidden=true;$("cuUsr").hidden=true;$("cuEmp").hidden=true;return;}
+  const c=SB.ctx,e=SB.emp;
+  $("cuSes").innerHTML=`<h3>Sesión</h3>
+    <div class="inst"><div class="card"><div class="lbl">Usuario</div><b>${esc(c.email)}</b>${c.full_name?`<span class="hint">${esc(c.full_name)}</span>`:""}${c.platform_admin?`<span class="chip go">Administrador de la plataforma</span>`:""}</div>
+    <div class="card"><div class="lbl">Empresa</div>${c.empresas.length>1?`<select id="cuEmpSel">${c.empresas.map(x=>`<option value="${esc(x.id)}"${x.id===e.id?" selected":""}>${esc(x.nombre)}</option>`).join("")}</select>`:`<b>${esc(e.nombre)}</b>`}
+      <span class="hint">Rol: ${esc(ROLES[e.rol]||e.rol)}${e.meteo?" · vinculada a Previsión meteorológica":""}</span></div></div>
+    <p class="note">Mismo usuario, contraseña y segundo factor que Previsión meteorológica. Los datos de BP-cal se guardan aparte.</p>
+    <div class="row"><button type="button" class="ghost" id="cuOut">Salir</button>${puedeEscribir()?`<button type="button" class="ghost" id="cuSubir">Subir los datos de este navegador…</button>`:""}<span class="hint" id="cuSubMsg"></span></div>`;
+  $("cuPw").hidden=false;$("cuPwMsg").textContent="";
+  $("cuUsr").hidden=!puedeAdmin();if(puedeAdmin())pintarUsuarios();
+  $("cuEmp").hidden=!c.platform_admin;if(c.platform_admin)pintarEmpresas();
+}
+$("cuSes").addEventListener("click",async e=>{const id=e.target.id;
+  if(id==="cuIn")auOpen();if(id==="cuOut")salir();
+  if(id==="cuSubir"){e.target.disabled=true;await subirLocal($("cuSubMsg"));e.target.disabled=false;}});
+$("cuSes").addEventListener("change",e=>{if(e.target.id==="cuEmpSel")cambiarEmpresa(e.target.value);});
+$("cuPw").addEventListener("submit",async e=>{e.preventDefault();const m=$("cuPwMsg");m.className="hint";
+  if(await cambiarClave($("cuPw1").value,$("cuPw2").value,t=>{m.textContent=t;})){$("cuPw").reset();m.className="ok";m.textContent="Contraseña cambiada.";}});
+
+async function pintarUsuarios(){
+  const box=$("cuUsr"),emp=SB.emp;box.innerHTML=`<h3>Usuarios de ${esc(emp.nombre)}</h3><p class="hint">Cargando…</p>`;
+  let l;try{l=await rpc("bpcal_adm_usuarios",{p_emp:emp.id});}catch(err){box.innerHTML=`<h3>Usuarios</h3><p class="err">${esc(errTxt(err))}</p>`;return;}
+  const yo=SB.ctx.user_id,plat=SB.ctx.platform_admin,opts=cur=>Object.entries(ROLES).filter(([k])=>k!=="owner"||emp.rol==="owner"||plat||cur==="owner").map(([k,n])=>`<option value="${k}"${k===cur?" selected":""}>${n}</option>`).join("");
+  box.innerHTML=`<h3>Usuarios de ${esc(emp.nombre)}</h3>
+    <p class="note">Los usuarios de Previsión meteorológica entran con su misma cuenta. Para alguien que no la tiene, el alta le crea el usuario con una contraseña inicial: al primer ingreso activa el segundo factor y la cambia.</p>
+    <div class="tbl"><table class="utbl"><thead><tr><th>Usuario</th><th style="text-align:left">Nombre</th><th style="text-align:left">Rol</th><th style="text-align:left">Estado</th><th></th></tr></thead><tbody>
+    ${l.map(u=>`<tr data-u="${esc(u.user_id)}"><td class="txt">${esc(u.email)}</td>
+      <td class="txt"><input type="text" data-k="nom" value="${esc(u.nombre||"")}" maxlength="120"${u.compartida&&!plat?" disabled title=\"Cuenta compartida: el nombre lo cambia el administrador de la plataforma\"":""}></td>
+      <td class="txt"><select data-k="rol"${u.user_id===yo&&!plat?" disabled":""}>${opts(u.rol)}</select></td>
+      <td class="txt">${u.mfa?`<span class="chip go">2.º factor activo</span>`:`<span class="chip warn">Sin 2.º factor</span>`} ${u.must_change_pw?`<span class="chip warn">Contraseña inicial</span>`:""} ${u.meteo?`<span class="chip na">También en meteo</span>`:u.compartida?`<span class="chip na">Otra empresa</span>`:""}</td>
+      <td class="txt"><button type="button" class="small" data-acc="guardar">Guardar</button>${u.user_id!==yo&&(!u.compartida||plat)&&!(u.platform_admin&&!plat)?` <button type="button" class="small ghost" data-acc="clave">Nueva contraseña…</button>`:""}${u.user_id!==yo?` <button type="button" class="small danger" data-acc="baja">Dar de baja</button>`:""}</td></tr>`).join("")}
+    </tbody></table></div>
+    <form class="stack" id="uClaveF" hidden autocomplete="off"><h3 id="uClaveTit">Nueva contraseña inicial</h3><input type="hidden" id="uClaveId">
+      <div class="fgrid"><label>Contraseña inicial<input type="text" id="uClavePw" minlength="10" required></label>
+      <label class="chk" style="align-self:end"><input type="checkbox" id="uClaveMfa"> Reiniciar también el segundo factor (perdió el celular)</label></div>
+      <div class="row"><button type="button" class="ghost small" id="uClaveGen">Generar</button><button type="submit">Cargar contraseña</button><button type="button" class="ghost" id="uClaveNo">Cancelar</button></div></form>
+    <form class="stack" id="uAltaF" autocomplete="off"><h3>Dar de alta un usuario</h3>
+      <div class="fgrid"><label>Correo<input type="email" id="uMail" required maxlength="200"></label><label>Nombre y apellido<input type="text" id="uNom" maxlength="120"></label>
+      <label>Rol<select id="uRol">${opts("planner")}</select></label><label>Contraseña inicial <i>(no hace falta si ya usa Previsión meteorológica en tu empresa)</i><input type="text" id="uPw" minlength="10"></label></div>
+      <div class="row"><button type="button" class="ghost small" id="uGen">Generar contraseña</button><button type="submit">Dar de alta</button></div></form>
+    <p class="hint" id="uMsg" role="status"></p>`;
+}
+$("cuUsr").addEventListener("click",async e=>{
+  const t=e.target,msg=$("uMsg"),emp=SB.emp,ok=d=>{msg.className="ok";msg.textContent=(d&&d.msg)||"Listo.";},ko=err=>{msg.className="err";msg.textContent=errTxt(err);};
+  if(t.id==="uGen"){$("uPw").value=genPw();return;}
+  if(t.id==="uClaveGen"){$("uClavePw").value=genPw();return;}
+  if(t.id==="uClaveNo"){$("uClaveF").hidden=true;return;}
+  const acc=t.dataset.acc;if(!acc)return;const tr=t.closest("tr"),u=tr.dataset.u;
+  if(acc==="guardar"){try{ok(await rpc("bpcal_adm_usuario_editar",{p_emp:emp.id,p_user:u,p_nombre:tr.querySelector('[data-k="nom"]').value,p_rol:tr.querySelector('[data-k="rol"]').value}));}catch(err){ko(err);}}
+  if(acc==="clave"){$("uClaveId").value=u;$("uClaveTit").textContent="Nueva contraseña inicial para "+tr.cells[0].textContent;$("uClavePw").value=genPw();$("uClaveMfa").checked=false;$("uClaveF").hidden=false;$("uClavePw").focus();}
+  if(acc==="baja"){if(t.dataset.conf!=="1"){t.dataset.conf="1";t.textContent="¿Seguro? Tocá de nuevo";return;}
+    try{const d=await rpc("bpcal_adm_usuario_baja",{p_emp:emp.id,p_user:u});await pintarUsuarios();ok(d);}catch(err){ko(err);}}
+});
+$("cuUsr").addEventListener("submit",async e=>{e.preventDefault();const msg=$("uMsg"),emp=SB.emp;msg.className="hint";msg.textContent="Guardando…";
+  try{if(e.target.id==="uAltaF"){const pw=$("uPw").value.trim();
+      const d=await rpc("bpcal_adm_usuario_alta",{p_emp:emp.id,p_email:$("uMail").value.trim(),p_nombre:$("uNom").value.trim()||null,p_rol:$("uRol").value,p_pw:pw||null});
+      await pintarUsuarios();const m=$("uMsg");m.className="ok";m.textContent=d.msg+(d.created?` Pasale el correo y la contraseña inicial: ${pw}`:"");}
+    if(e.target.id==="uClaveF"){const pw=$("uClavePw").value.trim();
+      const d=await rpc("bpcal_adm_usuario_clave",{p_emp:emp.id,p_user:$("uClaveId").value,p_pw:pw,p_reset_mfa:$("uClaveMfa").checked});
+      await pintarUsuarios();const m=$("uMsg");m.className="ok";m.textContent=`${d.msg} Contraseña inicial: ${pw}`;}}
+  catch(err){msg.className="err";msg.textContent=/El correo no es válido|contraseña tiene que/i.test(String(err.message))?err.message:(/null value|check_pw|10 caracteres/i.test(String(err.message))?"Para un usuario nuevo hace falta una contraseña inicial de 10 caracteres o más, con letras y números.":errTxt(err));}
+});
+
+async function pintarEmpresas(){
+  const box=$("cuEmp");box.innerHTML=`<h3>Empresas de BP-cal</h3><p class="hint">Cargando…</p>`;
+  let l;try{l=await rpc("bpcal_adm_empresas");}catch(err){box.innerHTML=`<h3>Empresas de BP-cal</h3><p class="err">${esc(errTxt(err))}</p>`;return;}
+  box.innerHTML=`<h3>Empresas de BP-cal</h3>
+    <p class="note">Solo las ve el administrador de la plataforma. Las que salen de Previsión meteorológica se crean solas cuando alguien de esa empresa entra por primera vez.</p>
+    <div class="tbl"><table class="utbl"><thead><tr><th>Empresa</th><th style="text-align:left">Activa</th><th>Usuarios</th><th>Máx.</th><th>Remolc.</th><th>Cálculos</th><th style="text-align:left">Notas</th><th></th></tr></thead><tbody>
+    ${l.map(x=>`<tr data-e="${esc(x.id)}" data-n="${esc(x.nombre)}"><td class="txt"><input type="text" data-k="nom" value="${esc(x.nombre)}" maxlength="120"><div class="hint">${x.meteo?"Meteo: "+esc(x.meteo):"Solo BP-cal"}${x.titulares?" · "+esc(x.titulares):""}</div></td>
+      <td class="txt"><input type="checkbox" data-k="act"${x.activa?" checked":""}></td><td>${x.usuarios}</td><td><input type="number" data-k="lim" min="1" max="1000" value="${x.limite_usuarios}" style="width:5em"></td><td>${x.remolcadores}</td><td>${x.calculos}</td>
+      <td class="txt"><input type="text" data-k="not" value="${esc(x.notas||"")}" maxlength="500"></td>
+      <td class="txt"><button type="button" class="small" data-acc="guardar">Guardar</button>${x.activa?"":` <button type="button" class="small danger" data-acc="borrar">Borrar…</button>`}</td></tr>`).join("")}
+    </tbody></table></div>
+    <form class="stack" id="eAltaF" autocomplete="off"><h3>Nueva empresa</h3>
+      <div class="fgrid"><label>Nombre de la empresa<input type="text" id="eNom" required minlength="2" maxlength="120"></label><label>Correo del titular<input type="email" id="eMail" required></label>
+      <label>Nombre del titular<input type="text" id="eTit" maxlength="120"></label><label>Contraseña inicial <i>(si el titular todavía no tiene usuario)</i><input type="text" id="ePw" minlength="10"></label></div>
+      <div class="row"><button type="button" class="ghost small" id="eGen">Generar contraseña</button><button type="submit">Crear empresa</button></div></form>
+    <p class="hint" id="eMsg" role="status"></p>`;
+}
+$("cuEmp").addEventListener("click",async e=>{
+  const t=e.target,msg=$("eMsg");if(t.id==="eGen"){$("ePw").value=genPw();return;}
+  const acc=t.dataset.acc;if(!acc)return;const tr=t.closest("tr"),id=tr.dataset.e;
+  try{
+    if(acc==="guardar"){const d=await rpc("bpcal_adm_empresa_editar",{p_emp:id,p_nombre:tr.querySelector('[data-k="nom"]').value,p_activa:tr.querySelector('[data-k="act"]').checked,p_notas:tr.querySelector('[data-k="not"]').value,p_limite:parseInt(tr.querySelector('[data-k="lim"]').value)||null});
+      await pintarEmpresas();$("eMsg").className="ok";$("eMsg").textContent=d.msg;}
+    if(acc==="borrar"){const n=prompt(`Se borra la empresa «${tr.dataset.n}» de BP-cal con su flota, certificados y cálculos. No se puede deshacer. Para confirmar, escribí el nombre exacto:`);if(n===null)return;
+      const d=await rpc("bpcal_adm_empresa_borrar",{p_emp:id,p_confirmar:n});
+      if(d.rutas&&d.rutas.length){const {error}=await SB.c.storage.from(BUCKET).remove(d.rutas);if(error)console.error(error);}
+      await pintarEmpresas();$("eMsg").className="ok";$("eMsg").textContent=d.msg;}
+  }catch(err){msg.className="err";msg.textContent=errTxt(err);}
+});
+$("cuEmp").addEventListener("submit",async e=>{e.preventDefault();const msg=$("eMsg");msg.className="hint";msg.textContent="Creando…";
+  try{const pw=$("ePw").value.trim();const d=await rpc("bpcal_adm_empresa_alta",{p_nombre:$("eNom").value.trim(),p_email:$("eMail").value.trim(),p_titular:$("eTit").value.trim()||null,p_pw:pw||null});
+    await pintarEmpresas();$("eMsg").className="ok";$("eMsg").textContent=d.msg+(d.created?` Contraseña inicial del titular: ${pw}`:"");}
+  catch(err){msg.className="err";msg.textContent=/null value|10 caracteres/i.test(String(err.message))?"El titular no tiene usuario: hace falta una contraseña inicial de 10 caracteres o más, con letras y números.":errTxt(err);}
+});
+
 /* ============================ INICIO ============================ */
 (async function(){
   $("verTxt").textContent=APP_VERSION;$("almTxt").textContent=Almacen.nombre;
   S.v=defaults();modeDefaults();
-  try{const u=await Almacen.leerConfig("ultimo");if(u&&u.v){S.modo=u.modo||"mar";Object.assign(S.v,u.v);if(u.cvs)S.cvs=u.cvs;modeDefaults();$("calcNom").value=u.calcNom||"";}
-    const t=await Almacen.leerConfig("te");if(Array.isArray(t)&&t.length===TE_HS.length)TE=t;
-    await cargarFlota();
-  }catch(err){toast("No se pudo abrir el almacenamiento del navegador: "+err.message);}
+  // la pantalla de la última vez vive siempre en este navegador
+  try{const u=await AlmacenLocal.leerConfig("ultimo");if(u&&u.v){S.modo=u.modo||"mar";Object.assign(S.v,u.v);if(u.cvs)S.cvs=u.cvs;modeDefaults();$("calcNom").value=u.calcNom||"";}}
+  catch(err){toast("No se pudo abrir el almacenamiento del navegador: "+err.message);}
   pintarModo();pintarEntradas();ir("calc");
+  await iniciarSesion();
 })();
 </script>
 </body>
