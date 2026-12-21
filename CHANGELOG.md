@@ -11,6 +11,21 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.5.0] · 2026-12-21
+### Agregado
+- **Puntos de firme de los cabos del abarloado y de las trincas de empuje:** se arrastran en el dibujo del convoy, tanto en el remolcado como en el remolcador, y se guardan con el cálculo. Doble clic en un punto lo vuelve a su lugar.
+- **Aviso «Mal orientado»** cuando un spring queda de forma que no puede tomar el tiro.
+### Cambiado
+- **Mismo criterio de MBL para todas las líneas** (cable, pennant, bridas, cabos, springs y trincas), en mar, río y puerto. La tabla y el informe PDF muestran por separado el **MBL por la maniobra** (factor × tensión con la fuerza de la maniobra), que define si alcanza, y el **MBL IMO / DNV** (según el BP certificado), como referencia. Antes, los cabos de gancho, proa, abarloado y las trincas se calculaban con el BP pleno del remolcador, así que el MBL que define «Alcanza» puede bajar.
+- En abarloado y trincas, para que alcance, el MBL además tiene que superar la tensión con el remolcador a BP pleno.
+- En abarloado y trincas, el valor IMO / DNV se aplica por analogía, porque la norma no da fórmula para esas líneas.
+- Las defensas se siguen calculando con los cabos a BP pleno.
+- En los springs con puntos de firme movidos a mano, la tensión y el MBL requerido salen del ángulo real del cabo. Sin mover los puntos se usa la posición de siempre.
+### Base de datos
+- Sin cambios: los puntos se guardan con el convoy de cada cálculo.
+### Servidor
+- Sin cambios.
+
 ## [2.4.0] · 2026-12-21
 ### Agregado
 - **Punto móvil en el gráfico polar:** el punto de fuerza máxima se puede arrastrar y se mueve siempre sobre la curva de BP. Muestra el BP y el ángulo del lugar donde se suelta, con una línea desde el centro. El máximo queda marcado con un círculo hueco. Se maneja también con las flechas del teclado (Mayús = de a 10°), y con doble clic o la tecla Inicio vuelve al máximo. El ángulo elegido se mantiene al cambiar datos y vuelve al máximo al cambiar de modo.

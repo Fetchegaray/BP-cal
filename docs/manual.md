@@ -17,7 +17,7 @@ Es una herramienta de planificación. No reemplaza el cálculo aprobado por la s
 
 ## Pestañas
 - **Cálculo:** datos del remolcado, condiciones de diseño y coeficientes. El resultado se actualiza solo. Muestra el BP mínimo, los casos verificados, la tabla de fuerzas, los gráficos y qué remolcadores de la flota alcanzan. Desde acá se guarda el cálculo y se arma el informe PDF.
-- **Convoy:** dibujo a escala en planta. Con «Propuesta automática», la herramienta elige maniobra, cantidad de remolcadores y cuáles de la flota usar. Con «Manual» elegís todo vos. Los remolcadores y los puntos de amarre (círculos naranja) se pueden arrastrar; al mover algo, la configuración pasa a manual. «Rehacer propuesta» vuelve a la automática.
+- **Convoy:** dibujo a escala en planta. Con «Propuesta automática», la herramienta elige maniobra, cantidad de remolcadores y cuáles de la flota usar. Con «Manual» elegís todo vos. Los remolcadores y los puntos de firme de los cabos (círculos naranja) se pueden arrastrar; al mover algo, la configuración pasa a manual. «Rehacer propuesta» vuelve a la automática.
 - **Flota:** alta, edición y baja de remolcadores, con su BP certificado, fechas y el certificado adjunto (PDF o imagen, hasta 15 MB) y el **cable de remolque** del guinche (material, diámetro, MBL, largo a bordo, peso sumergido y factor de seguridad propio del cable). Desde la lista se ve o se descarga. Si también usás Previsión meteorológica, desde acá traés sus buques (ver «Traer buques de Previsión meteorológica»). También está el respaldo: descargar y cargar un archivo con la flota, los certificados y los cálculos.
 - **Guardados:** cálculos guardados, para abrir, sacar el PDF o borrar.
 - **Método:** resumen de las fórmulas y criterios.
@@ -82,6 +82,12 @@ Verificalos con la edición vigente de DNV-ST-N001 y editalos si corresponde. En
 - **Empuje:** remolcador empujando, con trincas en remolque y de frente contra el costado en puerto.
 - **Remolcador de cola:** atado a la popa del remolcado, para gobierno y frenado. No suma tiro hacia adelante.
 
+### Mover los puntos de firme de los cabos
+- **Guinche, gancho, proa y cola:** se arrastra el punto de amarre sobre el borde del casco del remolcado.
+- **Abarloado y trincas de empuje (en remolque):** se arrastra cada punta del cabo, en la cubierta del remolcado y en la del remolcador. El punto del remolcador se mueve con él; el del remolcado queda fijo donde lo pusiste. Si dos cabos comparten la bita, al arrastrar se separa uno y el otro queda.
+- **Volver atrás:** doble clic en un punto del abarloado o de una trinca lo devuelve a su lugar. «Rehacer propuesta» o cambiar la forma de trabajo borra todos los cambios.
+- **Tensión:** en los springs se recalcula con el ángulo real en planta (tiro ÷ coseno). Si el spring queda orientado al revés y no puede tomar el tiro, se marca «Mal orientado» y la configuración no alcanza. Los cabos de proa y popa y las trincas siguen con su tensión estimada, que no depende del ángulo.
+
 ### Propuesta automática
 - Mar: guinche. Río: gancho.
 - Puerto: un remolcador en el **panamá de proa** y otro en el **panamá de popa**, con tiro de proa (ASD o tractor) o con gancho (convencional), abiertos a unos 90° desde la banda de afuera, que es la posición para sostener el buque frente al muelle. En punteado se ve dónde van en la aproximación: en línea, el de proa adelante y el de popa atrás, frenando y gobernando (el frenado se verifica con «Verificar frenado del buque»). Si van 3, el tercero empuja de través en el medio, desde afuera.
@@ -91,13 +97,15 @@ Verificalos con la edición vigente de DNV-ST-N001 y editalos si corresponde. En
 BP × Te (en remolque) × forma de trabajo × coseno del ángulo de su línea respecto de la dirección en que hay que tirar. Con varios remolcadores tirando del mismo remolcado se aplica un factor por interacción (0,9 por defecto, editable). Es un criterio práctico.
 
 ### Líneas
-- **Tensión:** la parte de la fuerza de cada remolcador dividida por el coseno del ángulo. En la brida se reparte entre las patas según su ángulo. Abarloado: cabos de proa y popa estimados en 25 % del BP. Empuje: trincas en 35 % del BP. Las estimadas se marcan en el dibujo con línea punteada.
-- **MBL requerido:**
-  - Cable, pennant y bridas de remolque de mar: tres verificaciones, cada una con su margen en % (MBL ÷ requerido − 1):
-    - **Para la operación:** MBL ≥ factor de seguridad de la operación × tensión de diseño. El factor es de cada cálculo («Factor de seguridad de la operación» en el convoy, 2,5 por defecto). Es la que define si la línea alcanza.
+- **Tensión:** la parte de la fuerza de cada remolcador dividida por el coseno del ángulo. En la brida se reparte entre las patas según su ángulo. Es la tensión con la fuerza que necesita la maniobra, no con el BP pleno. Abarloado: el spring de proa toma todo el tiro, el de popa se estima en 70 % y los cabos de proa y popa en 25 % del tiro del remolcador en la maniobra. Empuje: cada trinca, 35 %. Remolcador de cola, y remolcadores de puerto que en esa condición no toman fuerza: se usa su BP, porque no hay una fuerza de maniobra calculada. Las estimadas se marcan en el dibujo con línea punteada.
+- **MBL requerido:** el mismo criterio para todas las líneas (cable, pennant, bridas, cabos, springs y trincas) y en los tres modos. La tabla muestra los dos valores, **MBL por la maniobra** y **MBL IMO / DNV**.
+  - Verificaciones, cada una con su margen en % (MBL ÷ requerido − 1):
+    - **Para la maniobra:** MBL ≥ factor de seguridad de la operación × tensión de la línea. El factor es de cada cálculo («Factor de seguridad de la operación» en el convoy, 2,5 por defecto). Es la que define si la línea alcanza.
     - **Carga de trabajo del cable:** la tensión de diseño no supera MBL ÷ factor propio del cable, el que se carga en Flota (por ejemplo, 1:5). También define si alcanza. Si el cable no tiene el factor cargado, no se verifica y se avisa.
     - **Criterio IMO / DNV (MSC/Circ.884):** 3 × BP hasta 40 t; (3,8 − BP/50) × BP de 40 a 90 t; 2 × BP por encima, con el BP certificado del remolcador. Pennant y brida de acero: igual que el cable; de fibra, 2,3 × con BP menor a 50 t y 1,5 × con BP mayor. Se muestra como referencia y, si no cumple, como aviso: no cambia el resultado de la operación, pero es el criterio que pide un surveyor de garantía en remolque oceánico.
-  - Demás líneas: factor de seguridad editable (2,5 por defecto) sobre el BP del remolcador o la tensión estimada.
+    - **Cabos del abarloado y trincas:** la norma no da fórmula para ellos. Se aplica por analogía la misma relación MBL / BP a su tensión con el remolcador a BP pleno. Es un criterio propio, no normativo, y se marca «analogía».
+  - **BP pleno en abarloado y trincas:** además del MBL por la maniobra, el MBL tiene que superar la tensión con el remolcador a BP pleno, para que el cabo no se corte si se usa toda la potencia. También define si alcanza. No lleva factor de seguridad (criterio propio): si se va a trabajar a pleno, tomá como mínimo el MBL IMO / DNV.
+  - Las defensas del abarloado se siguen calculando con los cabos a BP pleno.
 - **Cable de mar:**
   - Los datos salen de **Flota** (cable de remolque del remolcador). Si el remolcador no lo tiene cargado, el convoy lo pide: lo cargás ahí mismo y queda guardado en la flota, o seguís con el **cable ideal**: MBL mínimo DNV / IMO, largo `1800 × BP / MBL` redondeado a 10 m y peso sumergido estimado en 0,05 kg/m por t de MBL (acero, aproximado). Lo que cambies en la tabla de líneas vale solo para ese cálculo.
   - **Cable a bordo:** se verifica contra el largo mínimo `1800 × BP / MBL` (IMO MSC/Circ.884, reglas DNV para remolcadores). Es lo que tiene que haber en el guinche, no lo que se larga.
