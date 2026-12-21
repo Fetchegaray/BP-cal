@@ -70,7 +70,7 @@ Verificalos con la edición vigente de DNV-ST-N001 y editalos si corresponde. En
 
 ## Gráficos
 - **Gráfico de fuerzas:** cuánto aporta cada componente en cada caso.
-- **Polar por ángulo:** BP requerido si todo el ambiente (viento, corriente y olas) llega desde cada dirección. 0° es de proa y 90° de estribor. Sirve para ver el rumbo más desfavorable. En remolque, los círculos verdes son los BP de la flota.
+- **Polar por ángulo:** BP requerido si todo el ambiente (viento, corriente y olas) llega desde cada dirección. 0° es de proa y 90° de estribor. Sirve para ver el rumbo más desfavorable. En remolque, los círculos verdes son los BP de la flota. El punto naranja se puede arrastrar sobre la curva para leer el BP de cualquier ángulo (o moverlo con las flechas del teclado); con doble clic vuelve al máximo, que queda marcado con un círculo hueco.
 - **BP según la velocidad:** en remolque, curvas con calma y con viento y olas de diseño, con la velocidad pedida marcada y las líneas de BP de la flota. En puerto, BP total según el viento, con y sin corriente, y el BP sumado de los mejores remolcadores de la flota.
 
 ## Convoy

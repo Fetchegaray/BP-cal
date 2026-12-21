@@ -11,6 +11,16 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.4.0] · 2026-12-21
+### Agregado
+- **Punto móvil en el gráfico polar:** el punto de fuerza máxima se puede arrastrar y se mueve siempre sobre la curva de BP. Muestra el BP y el ángulo del lugar donde se suelta, con una línea desde el centro. El máximo queda marcado con un círculo hueco. Se maneja también con las flechas del teclado (Mayús = de a 10°), y con doble clic o la tecla Inicio vuelve al máximo. El ángulo elegido se mantiene al cambiar datos y vuelve al máximo al cambiar de modo.
+### Cambiado
+- El informe PDF sigue mostrando el máximo.
+### Base de datos
+- Sin cambios.
+### Servidor
+- Sin cambios.
+
 ## [2.3.0] · 2026-12-21
 ### Agregado
 - **Factor de seguridad del cable en Flota:** el propio de cada cable (por ejemplo, 1:5), que define su carga de trabajo, MBL ÷ factor.

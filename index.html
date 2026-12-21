@@ -456,7 +456,7 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
 
 <script>
 "use strict";
-const APP_VERSION="2.3.0";
+const APP_VERSION="2.4.0";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const G=9.80665, RHO_AIR=1.225, KN=0.514444, NU=1.19e-6;
@@ -803,13 +803,14 @@ function gBarras(r,P){
 }
 function niceMax(x){const p=Math.pow(10,Math.floor(Math.log10(x)));for(const m of [1,1.5,2,2.5,3,4,5,6,8,10])if(m*p>=x)return m*p;return 10*p;}
 
-function gPolar(modo,v,P,flota){
+const pm0=pts=>{const f=pts.filter(p=>isFinite(p.bp));return f.length?f.reduce((a,b)=>b.bp>a.bp?b:a).a:0;};
+function gPolar(modo,v,P,flota,interactivo=false){
   const pts=[];for(let a=0;a<=360;a+=5){const f=fuerzaAngulo(modo,v,a);pts.push({a,bp:bpDeFuerza(modo,v,f.F,modo==="puerto"?0:v.hs)});}
   const fin=pts.filter(p=>isFinite(p.bp)), mx=Math.max(...fin.map(p=>p.bp),1);
   const refs=modo==="puerto"?[]:(flota||[]).map(t=>({n:t.nombre,bp:t.bp})).slice(0,4);
   const R=niceMax(Math.max(mx,...refs.map(x=>x.bp))*1.05), W=420, C=W/2, rad=W/2-46;
   const toXY=(a,bp)=>{const t=(a-90)*Math.PI/180, rr=Math.min(bp,R)/R*rad;return [C+rr*Math.cos(t),C+rr*Math.sin(t)];};
-  let s=`<svg viewBox="0 0 ${W} ${W+24}" width="100%" style="max-width:460px;color:${P.ink}" role="img" aria-label="BP requerido según el ángulo">`;
+  let s=`<svg viewBox="0 0 ${W} ${W+24}" width="100%" style="max-width:460px;color:${P.ink}" role="img" aria-label="BP requerido según el ángulo" data-c="${C}" data-rad="${rad}" data-r="${R}" data-amax="${pm0(pts)}">`;
   for(let i=1;i<=4;i++){s+=sv("circle",{cx:C,cy:C,r:rad*i/4,fill:"none",stroke:P.line});s+=txt(C+4,C-rad*i/4+12,fmt(R*i/4,0)+" t",{fs:10,fill:P.muted});}
   for(let a=0;a<360;a+=30){const [x,y]=toXY(a,R);s+=sv("line",{x1:C,y1:C,x2:x,y2:y,stroke:P.line});const [lx,ly]=toXY(a,R*1.12);s+=txt(lx,ly+4,a+"°",{fs:10,a:"middle",fill:P.muted});}
   // silueta del remolcado (proa arriba)
@@ -818,9 +819,59 @@ function gPolar(modo,v,P,flota){
   for(const [i,rf] of refs.entries()){s+=sv("circle",{cx:C,cy:C,r:Math.min(rf.bp,R)/R*rad,fill:"none",stroke:P.go,"stroke-dasharray":"5 4"});s+=txt(C,C+Math.min(rf.bp,R)/R*rad-4,rf.n,{fs:10,a:"middle",fill:P.go});}
   s+=sv("path",{d:fin.map((p,i)=>(i?"L":"M")+toXY(p.a,p.bp).map(n=>n.toFixed(1)).join(" ")).join(" ")+"Z",fill:P.accent,"fill-opacity":.15,stroke:P.accent,"stroke-width":2});
   const pm=fin.reduce((a,b)=>b.bp>a.bp?b:a);const [mx2,my2]=toXY(pm.a,pm.bp);
-  s+=sv("circle",{cx:mx2,cy:my2,r:4,fill:P.accent})+txt(mx2+(mx2>C?6:-6),my2-6,`${fmt(pm.bp,1)} t a ${pm.a}°`,{fs:11,fw:600,a:mx2>C?"start":"end"});
+  if(interactivo){
+    // marca fija del máximo + punto que se arrastra sobre la curva (lo maneja polarArrastre)
+    s+=sv("circle",{class:"pMax",cx:mx2,cy:my2,r:4,fill:"none",stroke:P.accent,"stroke-width":1.5},`<title>Máximo: ${fmt(pm.bp,1)} t a ${pm.a}°</title>`);
+    s+=sv("line",{class:"pRad",x1:C,y1:C,x2:mx2,y2:my2,stroke:P.accent,"stroke-dasharray":"3 3","stroke-width":1});
+    s+=sv("circle",{class:"pHit",cx:mx2,cy:my2,r:16,fill:"transparent",style:"cursor:grab;touch-action:none"});
+    s+=sv("circle",{class:"pPto",cx:mx2,cy:my2,r:6,fill:P.accent,stroke:P.bg,"stroke-width":2,tabindex:0,role:"slider","aria-label":"Ángulo de llegada del ambiente",style:"cursor:grab;outline:none;touch-action:none"});
+    s+=txt(mx2,my2,"",{fs:11,fw:600,halo:P.bg}).replace("<text ",'<text class="pLbl" ');
+  }else s+=sv("circle",{cx:mx2,cy:my2,r:4,fill:P.accent})+txt(mx2+(mx2>C?6:-6),my2-6,`${fmt(pm.bp,1)} t a ${pm.a}°`,{fs:11,fw:600,a:mx2>C?"start":"end"});
   s+=txt(C,W+16,modo==="puerto"?"BP total según la dirección de viento y corriente (0° = de proa, 90° = de estribor)":"BP requerido según la dirección de viento, corriente y olas (0° = de proa)",{fs:11,a:"middle",fill:P.muted});
   return s+"</svg>";
+}
+
+/* Polar: el punto se arrastra (o se mueve con las flechas) y sigue la curva de BP según el ángulo.
+   Doble clic o tecla Inicio: vuelve al máximo. El ángulo elegido se mantiene al recalcular. */
+let POLAR_SEL={modo:null,a:null};
+function polarArrastre(v){
+  const svg=$("gPolar").querySelector("svg");if(!svg)return;
+  const C=+svg.dataset.c,rad=+svg.dataset.rad,R=+svg.dataset.r,amax=+svg.dataset.amax,modo=S.modo;
+  if(POLAR_SEL.modo!==modo)POLAR_SEL={modo,a:null};
+  const pto=svg.querySelector(".pPto"),hit=svg.querySelector(".pHit"),rl=svg.querySelector(".pRad"),lbl=svg.querySelector(".pLbl"),mk=svg.querySelector(".pMax");
+  const bpA=a=>bpDeFuerza(modo,v,fuerzaAngulo(modo,v,a).F,modo==="puerto"?0:v.hs);
+  const xy=(a,bp)=>{const t=(a-90)*Math.PI/180,rr=Math.min(bp,R)/R*rad;return [C+rr*Math.cos(t),C+rr*Math.sin(t)];};
+  // máximo fino (a 1°) cerca del de la grilla de 5°
+  let am=amax,bm=bpA(amax);for(let a=amax-5;a<=amax+5;a++){const aa=(a+360)%360,b=bpA(aa);if(isFinite(b)&&b>bm){bm=b;am=aa;}}
+  const [mx,my]=xy(am,bm);mk.setAttribute("cx",mx.toFixed(1));mk.setAttribute("cy",my.toFixed(1));
+  mk.querySelector("title").textContent=`Máximo: ${fmt(bm,1)} t a ${am}°`;
+  function poner(a){
+    a=((Math.round(a)%360)+360)%360;let bp=bpA(a);
+    if(!isFinite(bp))return;
+    POLAR_SEL.a=a===am?null:a;
+    const [x,y]=xy(a,bp),der=x>=C;
+    for(const el of [pto,hit]){el.setAttribute("cx",x.toFixed(1));el.setAttribute("cy",y.toFixed(1));}
+    rl.setAttribute("x2",x.toFixed(1));rl.setAttribute("y2",y.toFixed(1));
+    lbl.setAttribute("x",(x+(der?10:-10)).toFixed(1));lbl.setAttribute("y",(y+(y<C?-8:16)).toFixed(1));
+    lbl.setAttribute("text-anchor",der?"start":"end");
+    lbl.textContent=`${fmt(bp,1)} t a ${a}°${a===am?" (máx.)":""}`;
+    mk.style.display=a===am?"none":"";
+    pto.setAttribute("aria-valuenow",a);pto.setAttribute("aria-valuetext",lbl.textContent);
+  }
+  const anguloDe=e=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);
+    return (Math.atan2(p.y-C,p.x-C)*180/Math.PI+90+360)%360;};
+  let arr=false;
+  for(const el of [pto,hit]){
+    el.addEventListener("pointerdown",e=>{arr=true;el.setPointerCapture(e.pointerId);el.style.cursor="grabbing";pto.focus({preventScroll:true});e.preventDefault();});
+    el.addEventListener("pointermove",e=>{if(arr)poner(anguloDe(e));});
+    const suelta=()=>{arr=false;el.style.cursor="grab";};
+    el.addEventListener("pointerup",suelta);el.addEventListener("pointercancel",suelta);
+    el.addEventListener("dblclick",()=>poner(am));
+  }
+  pto.addEventListener("keydown",e=>{const a=POLAR_SEL.a??am,d=e.shiftKey?10:1;
+    if(e.key==="ArrowRight"||e.key==="ArrowUp")poner(a+d);else if(e.key==="ArrowLeft"||e.key==="ArrowDown")poner(a-d);else if(e.key==="Home")poner(am);else return;e.preventDefault();});
+  pto.setAttribute("aria-valuemin",0);pto.setAttribute("aria-valuemax",359);
+  poner(POLAR_SEL.a??am);
 }
 
 function gVelocidad(modo,v,P,flota){
@@ -857,7 +908,8 @@ function gVelocidad(modo,v,P,flota){
 function pintarGraficos(r,v){
   const P=palPantalla();
   $("gBar").innerHTML=gBarras(r,P);
-  $("gPolar").innerHTML=gPolar(S.modo,v,P,FLOTA);
+  $("gPolar").innerHTML=gPolar(S.modo,v,P,FLOTA,true);
+  polarArrastre(v);
   $("gVel").innerHTML=gVelocidad(S.modo,v,P,FLOTA);
   $("gVelTit").textContent=S.modo==="puerto"?"BP total según el viento":"BP según la velocidad de remolque";
 }
