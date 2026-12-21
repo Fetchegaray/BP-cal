@@ -11,6 +11,20 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.6.0] · 2026-12-21
+### Agregado
+- **Número y color propios para cada cabo,** iguales en el dibujo, la lista y el informe PDF (en el PDF, la tabla lleva el número).
+- **Elegir un cabo** desde la lista o tocándolo en el dibujo, donde queda resaltado.
+- **Copiar material y MBL** a los otros cabos del mismo remolcador, en abarloado y empuje.
+### Cambiado
+- **La tabla de líneas pasa a ser una lista con detalle:** a la izquierda, cada cabo con lo que necesita, su MBL y su estado; a la derecha, el detalle del elegido con una barra por criterio. En el celular, el detalle se abre debajo del cabo. Ya no hay que correr la tabla de costado.
+- **El estado ya no tapa el color del cabo:** se muestra con el borde y un símbolo (✓ cumple, ✕ no cumple, ? falta el MBL).
+- Al cargar un MBL, Tab o Enter pasan al siguiente.
+### Base de datos
+- Sin cambios.
+### Servidor
+- Sin cambios.
+
 ## [2.5.0] · 2026-12-21
 ### Agregado
 - **Puntos de firme de los cabos del abarloado y de las trincas de empuje:** se arrastran en el dibujo del convoy, tanto en el remolcado como en el remolcador, y se guardan con el cálculo. Doble clic en un punto lo vuelve a su lugar.
