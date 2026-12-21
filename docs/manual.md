@@ -18,7 +18,7 @@ Es una herramienta de planificación. No reemplaza el cálculo aprobado por la s
 ## Pestañas
 - **Cálculo:** datos del remolcado, condiciones de diseño y coeficientes. El resultado se actualiza solo. Muestra el BP mínimo, los casos verificados, la tabla de fuerzas, los gráficos y qué remolcadores de la flota alcanzan. Desde acá se guarda el cálculo y se arma el informe PDF.
 - **Convoy:** dibujo a escala en planta. Con «Propuesta automática», la herramienta elige maniobra, cantidad de remolcadores y cuáles de la flota usar. Con «Manual» elegís todo vos. Los remolcadores y los puntos de amarre (círculos naranja) se pueden arrastrar; al mover algo, la configuración pasa a manual. «Rehacer propuesta» vuelve a la automática.
-- **Flota:** alta, edición y baja de remolcadores, con su BP certificado, fechas y el certificado adjunto (PDF o imagen, hasta 15 MB) y el **cable de remolque** del guinche (material, diámetro, MBL, largo a bordo y peso sumergido). Desde la lista se ve o se descarga. Si también usás Previsión meteorológica, desde acá traés sus buques (ver «Traer buques de Previsión meteorológica»). También está el respaldo: descargar y cargar un archivo con la flota, los certificados y los cálculos.
+- **Flota:** alta, edición y baja de remolcadores, con su BP certificado, fechas y el certificado adjunto (PDF o imagen, hasta 15 MB) y el **cable de remolque** del guinche (material, diámetro, MBL, largo a bordo, peso sumergido y factor de seguridad propio del cable). Desde la lista se ve o se descarga. Si también usás Previsión meteorológica, desde acá traés sus buques (ver «Traer buques de Previsión meteorológica»). También está el respaldo: descargar y cargar un archivo con la flota, los certificados y los cálculos.
 - **Guardados:** cálculos guardados, para abrir, sacar el PDF o borrar.
 - **Método:** resumen de las fórmulas y criterios.
 - **Herramientas:** cuenta y usuarios: sesión, empresa, cambio de contraseña, empresas de BP-cal (administrador de la plataforma), usuarios de la empresa y últimos movimientos (titular y administrador).
@@ -93,8 +93,10 @@ BP × Te (en remolque) × forma de trabajo × coseno del ángulo de su línea re
 ### Líneas
 - **Tensión:** la parte de la fuerza de cada remolcador dividida por el coseno del ángulo. En la brida se reparte entre las patas según su ángulo. Abarloado: cabos de proa y popa estimados en 25 % del BP. Empuje: trincas en 35 % del BP. Las estimadas se marcan en el dibujo con línea punteada.
 - **MBL requerido:**
-  - Cable de remolque de mar (DNV / IMO MSC/Circ.884): 3 × BP hasta 40 t; (3,8 − BP/50) × BP de 40 a 90 t; 2 × BP por encima.
-  - Pennant y brida de acero: igual que el cable. De fibra: 2,3 × MBL del cable con BP menor a 50 t, 1,5 × con BP mayor.
+  - Cable, pennant y bridas de remolque de mar: tres verificaciones, cada una con su margen en % (MBL ÷ requerido − 1):
+    - **Para la operación:** MBL ≥ factor de seguridad de la operación × tensión de diseño. El factor es de cada cálculo («Factor de seguridad de la operación» en el convoy, 2,5 por defecto). Es la que define si la línea alcanza.
+    - **Carga de trabajo del cable:** la tensión de diseño no supera MBL ÷ factor propio del cable, el que se carga en Flota (por ejemplo, 1:5). También define si alcanza. Si el cable no tiene el factor cargado, no se verifica y se avisa.
+    - **Criterio IMO / DNV (MSC/Circ.884):** 3 × BP hasta 40 t; (3,8 − BP/50) × BP de 40 a 90 t; 2 × BP por encima, con el BP certificado del remolcador. Pennant y brida de acero: igual que el cable; de fibra, 2,3 × con BP menor a 50 t y 1,5 × con BP mayor. Se muestra como referencia y, si no cumple, como aviso: no cambia el resultado de la operación, pero es el criterio que pide un surveyor de garantía en remolque oceánico.
   - Demás líneas: factor de seguridad editable (2,5 por defecto) sobre el BP del remolcador o la tensión estimada.
 - **Cable de mar:**
   - Los datos salen de **Flota** (cable de remolque del remolcador). Si el remolcador no lo tiene cargado, el convoy lo pide: lo cargás ahí mismo y queda guardado en la flota, o seguís con el **cable ideal**: MBL mínimo DNV / IMO, largo `1800 × BP / MBL` redondeado a 10 m y peso sumergido estimado en 0,05 kg/m por t de MBL (acero, aproximado). Lo que cambies en la tabla de líneas vale solo para ese cálculo.

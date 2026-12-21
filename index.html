@@ -348,6 +348,7 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
         <label data-tip="Carga de rotura mínima del certificado del cable, en t. Ej.: 180 t.">MBL <i>(t)</i><input type="number" id="tCabMbl" min="0" step="0.1"></label>
         <label data-tip="Largo total del cable en el guinche, en m. Ej.: 700 m.">Largo a bordo <i>(m)</i><input type="number" id="tCabLargo" min="0" step="1"></label>
         <label data-tip="Peso por metro del cable sumergido, para la catenaria. Ej.: cable de acero de 52 mm ≈ 9,5 kg/m.">Peso sumergido <i>(kg/m)</i><input type="number" id="tCabPeso" min="0" step="0.1"></label>
+        <label data-tip="Factor de seguridad propio del cable, del fabricante o del certificado. Define su carga de trabajo: MBL / factor. Ej.: 5 (1:5).">Factor de seguridad del cable <i>(1:x)</i><input type="number" id="tCabFs" min="1" step="0.1"></label>
         <label data-tip="Archivo del certificado (PDF o foto) para guardarlo junto al remolcador y descargarlo cuando haga falta. Hasta 15 MB." class="w2">Certificado de bollard pull <i>(PDF o imagen, hasta 15 MB)</i><input type="file" id="tCert" accept="application/pdf,image/*"></label>
       </div>
       <div class="hint" id="tCertAct"></div>
@@ -435,7 +436,7 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
       <li><b>Propuesta automática:</b> en mar usa tiro de popa con guinche; en río, tiro de popa con gancho; en puerto, un remolcador en el panamá de proa y otro en el de popa, con tiro de proa (ASD o tractor) o con gancho (convencional), abiertos a unos 90° desde la banda de afuera (en punteado, su posición en línea durante la aproximación); si van 3, el tercero empuja de través desde afuera y toma un tercio de la fuerza. Busca la menor cantidad de remolcadores de la flota que alcanza, con el menor BP total. Si no hay combinación, propone remolcadores genéricos con el BP necesario.</li>
       <li><b>Aporte de cada remolcador:</b> BP × Te (remolque) × forma de trabajo × coseno del ángulo de su línea respecto de la dirección en que hay que tirar. Forma de trabajo: tiro de popa y empuje 1; tiro de proa 0,9 (convencional 0,5); abarloado 0,85; remolcador de cola 0 (gobierna y frena). Con varios remolcadores tirando del mismo remolcado se aplica un factor por interacción (0,9 por defecto, editable).</li>
       <li><b>Tensión de las líneas:</b> la parte de la fuerza que le toca a cada remolcador dividida por el coseno del ángulo; en la brida, repartida entre las patas según su ángulo. En el abarloado, el spring toma el tiro y los cabos de proa y popa se estiman en 25 % del BP; en el empuje, cada trinca en 35 % del BP.</li>
-      <li><b>MBL:</b> cable de remolque de mar según DNV / IMO MSC/Circ.884 (3 × BP hasta 40 t; (3,8 − BP/50) × BP de 40 a 90 t; 2 × BP por encima). Pennant y brida de acero, igual que el cable; de fibra, 2,3 × el MBL del cable con BP menor a 50 t y 1,5 × con BP mayor. Demás líneas: factor de seguridad editable (2,5 por defecto) sobre el BP del remolcador o la tensión estimada.</li>
+      <li><b>MBL de las líneas de remolque de mar (cable, pennant y bridas):</b> tres verificaciones, cada una con su margen en %. (1) Para la operación: MBL ≥ factor de seguridad de la operación × tensión de diseño; es la que define si alcanza. (2) Carga de trabajo del cable: la tensión de diseño no supera MBL / factor propio del cable, cargado en Flota. (3) Criterio IMO MSC/Circ.884 / DNV, como referencia y aviso: 3 × BP hasta 40 t; (3,8 − BP/50) × BP de 40 a 90 t; 2 × BP por encima, con el BP certificado; pennant y brida de acero, igual que el cable; de fibra, 2,3 × con BP menor a 50 t y 1,5 × con BP mayor. Demás líneas: factor de seguridad editable (2,5 por defecto) sobre el BP del remolcador o la tensión estimada.</li>
       <li><b>Largo del cable y catenaria:</b> el cable sale de Flota; si el remolcador no lo tiene, se usa el ideal (MBL mínimo DNV / IMO, largo <code>1800 × BP / MBL</code> y peso sumergido estimado en 0,05 kg/m por t de MBL, aproximado). El cable a bordo se verifica contra el mínimo <code>1800 × BP / MBL</code> (IMO MSC/Circ.884, reglas DNV para remolcadores). Por separado, cada tramo de la ruta (mar / costa y río / canal) tiene su largo filado y su profundidad mínima: la flecha sale de la catenaria con el peso sumergido del cable y la tensión horizontal, con la tensión mínima (la de los casos más livianos) y con la de diseño, y se pide que quede por debajo del 80 % de la profundidad del tramo. Sin filado cargado, se toma el más largo que no toca fondo.</li>
     </ul>
     <h3>Defensas de cubierta (abarloado)</h3>
@@ -455,7 +456,7 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
 
 <script>
 "use strict";
-const APP_VERSION="2.2.0";
+const APP_VERSION="2.3.0";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const G=9.80665, RHO_AIR=1.225, KN=0.514444, NU=1.19e-6;
@@ -976,7 +977,7 @@ function cvKey(t,k){return t.slot+":"+k;}
 function cableIdeal(bp){const mbl=Math.round(mblDNV(bp)*10)/10;return {material:"acero",mbl,largo:Math.ceil(1800*bp/Math.max(mbl,1e-9)/10)*10,peso:Math.round(.05*mbl*10)/10,ideal:true};}
 /* Cable del remolcador: el de la flota completado con el ideal en lo que falte. */
 function cableTug(t){const I=tugInfo(t),id=cableIdeal(I.bp),c=I.f&&I.f.cable;if(!c)return id;
-  const o={material:c.material||"acero",diam:c.diam||null,mbl:c.mbl||id.mbl,largo:c.largo||id.largo,peso:c.peso||(c.mbl?Math.round(.05*c.mbl*10)/10:id.peso),flota:true};
+  const o={material:c.material||"acero",diam:c.diam||null,mbl:c.mbl||id.mbl,largo:c.largo||id.largo,peso:c.peso||(c.mbl?Math.round(.05*c.mbl*10)/10:id.peso),fs:c.fs||null,flota:true};
   o.faltan=["mbl","largo","peso"].filter(k=>!c[k]);return o;}
 function cvProp(t,k){const p=S.cv.props[cvKey(t,k)]||{};
   if(k==="cable"&&t.forma==="guinche"){const c=cableTug(t);const o=Object.assign({},c,p);for(const x of ["mbl","largo","peso"])if(o[x]==null)o[x]=c[x];o.manual=Object.keys(p).some(x=>p[x]!=null);return o;}
@@ -1075,17 +1076,24 @@ function evaluar(tugs,v,r){
   // líneas
   tugs.forEach((t,i)=>{const x=out.tugs[i],g=x.g,bp=g.I.bp,mar=S.modo==="mar"&&t.forma==="guinche";
     const add=(k,nom,a,b,tens,req,extra={})=>{const pr=cvProp(t,k);const largo=extra.largo!=null?extra.largo:Math.hypot(b.x-a.x,b.y-a.y);
-      const st=!(pr.mbl>0)?"na":pr.mbl>=req?"go":"stop";if(st==="stop")out.ok=false;
-      out.lineas.push({t,k,nom:`${t.slot} · ${nom}`,a,b,tens,req,pr,largo,st,...extra});};
+      let st=!(pr.mbl>0)?"na":pr.mbl>=req?"go":"stop", chk=null;
+      if(extra.imo!=null){ // línea de remolque de mar: operación, carga de trabajo del cable y criterio IMO / DNV
+        req=S.cv.fRP*tens;const m=pr.mbl,pc=(a,b)=>(a/Math.max(b,1e-9)-1)*100,wll=m>0&&pr.fs>0?m/pr.fs:null;
+        chk=[{k:"op",n:`Para la operación (factor ${fmt(S.cv.fRP,1)})`,ok:m>=req,pct:pc(m,req),txt:`${fmt(m,1)} t ≥ ${fmt(S.cv.fRP,1)} × ${fmt(tens,1)} t = ${fmt(req,1)} t`},
+             wll!=null?{k:"wll",n:`Carga de trabajo del cable (1:${fmt(pr.fs,1)})`,ok:tens<=wll,pct:pc(wll,tens),txt:`Tensión ${fmt(tens,1)} t ≤ ${fmt(m,1)} / ${fmt(pr.fs,1)} = ${fmt(wll,1)} t`}:null,
+             {k:"imo",n:"Criterio IMO / DNV",ok:m>=extra.imo,pct:pc(m,extra.imo),txt:`Pide ${fmt(extra.imo,1)} t con ${fmt(bp,0)} t de BP certificado`,ref:true}].filter(Boolean);
+        st=!(m>0)?"na":chk.filter(c=>!c.ref).every(c=>c.ok)?"go":"stop";}
+      if(st==="stop")out.ok=false;
+      out.lineas.push({t,k,nom:`${t.slot} · ${nom}`,a,b,tens,req,pr,largo,st,chk,...extra});};
     const fFib=bp<50?2.3:1.5;
     if(LINEA_FORMAS.includes(t.forma)){
       const legs=t.att.length>1&&t.forma!=="cola";
       const main=t.forma==="guinche"?"Cable de remolque":t.forma==="proa"?"Cabo de proa del remolcador":t.forma==="cola"?"Cabo de cola":"Cabo de remolque (gancho)";
       const reqMain=mar?mblDNV(bp):S.cv.fRP*bp*Math.max(x.k,t.forma==="cola"?.9:0);
-      add("cable",main,g.P,g.apex,x.tens,reqMain,t.forma==="guinche"?{roto:true,largo:cvProp(t,"cable").largo,cat:true}:{});
-      if(t.forma==="guinche"){const pp=cvProp(t,"pennant");add("pennant","Pennant",g.apex,g.apex,x.tens,pp.material==="sintetico"?fFib*reqMain:reqMain,{largo:pp.largo,virtual:true});}
+      add("cable",main,g.P,g.apex,x.tens,reqMain,t.forma==="guinche"?{roto:true,largo:cvProp(t,"cable").largo,cat:true,imo:mar?reqMain:null}:{});
+      if(t.forma==="guinche"){const pp=cvProp(t,"pennant"),ri=pp.material==="sintetico"?fFib*reqMain:reqMain;add("pennant","Pennant",g.apex,g.apex,x.tens,ri,{largo:pp.largo,virtual:true,imo:mar?ri:null});}
       if(legs){t.att.forEach((p,j)=>{const u=unit(g.apex,p),uc=unit(g.apex,g.P);const cosb=Math.abs(u.x*uc.x+u.y*uc.y)||.5;const tl=x.tens/(t.att.length*cosb);
-        const pr=cvProp(t,"brida"+j);add("brida"+j,`Brida ${j===0?"babor":j===t.att.length-1?"estribor":"centro"}`,g.apex,p,tl,mar?(pr.material==="sintetico"?fFib*reqMain:reqMain):S.cv.fRP*tl);});}
+        const pr=cvProp(t,"brida"+j);const ri=pr.material==="sintetico"?fFib*reqMain:reqMain;add("brida"+j,`Brida ${j===0?"babor":j===t.att.length-1?"estribor":"centro"}`,g.apex,p,tl,mar?ri:S.cv.fRP*tl,{imo:mar?ri:null});});}
     }else if(t.forma==="abarloado"){
       const side=Math.sign(g.c.y),yi=side*(v.B/2-Math.min(1.5,v.B*.08)),ytg=g.c.y-side*g.bt*.18,fwd=g.c.x+.36*g.lt,aft=g.c.x-.38*g.lt;
       const bA={x:fwd,y:ytg},bP={x:aft,y:ytg},cl=x0=>({x:Math.max(-v.L/2+1,Math.min(v.L/2-1,x0)),y:yi});
@@ -1101,6 +1109,8 @@ function evaluar(tugs,v,r){
     }
   });
   if(out.lineas.some(l=>l.st==="na"))out.msgs.push("Cargá el MBL de cada línea para verificarla.");
+  for(const l of out.lineas)if(l.chk&&l.pr.mbl>0){const c=l.chk.find(c=>c.k==="imo");if(c&&!c.ok)out.msgs.push(`${l.nom}: no cumple el criterio IMO / DNV (${c.txt.charAt(0).toLowerCase()+c.txt.slice(1)}; le falta ${fmt(-c.pct,1)} %). No cambia el resultado de la operación, pero es el criterio que pide un surveyor de garantía en remolque oceánico.`);
+    if(l.k==="cable"&&l.pr.mbl>0&&!(l.pr.fs>0)&&!l.pr.ideal)out.msgs.push(`${l.nom}: cargá el factor de seguridad del cable en Flota para verificar su carga de trabajo.`);}
   if(out.lineas.some(l=>l.est))out.msgs.push("Las tensiones de spring, cabos de proa y popa del abarloado y de las trincas de empuje son estimaciones (fracción del BP); para el MBL se usan como referencia.");
   return out;
 }
@@ -1256,7 +1266,7 @@ function cvCampos(){
       h+=f("fr","Largo filado en río / canal (m)",numV("filRio",c.filRio,10),"Cable que se larga en el río o el canal. Vacío: el más largo que no toca fondo. Ej.: 150 m.");}
   }else if(S.modo==="rio"&&guin)h+=f("fm","Largo filado (m)",numV("filMar",c.filMar,10),"Cable que se larga. Vacío: el más largo que no toca fondo con la profundidad cargada en Cálculo. Ej.: 150 m.");
   if(tow)h+=f("k","Factor por varios remolcadores",num("kMulti",c.kMulti,.05,.5),"Pérdida por interacción cuando tiran varios del mismo remolcado (estelas y ángulos). Criterio práctico, editable. Ej.: 0,9.");
-  h+=f("r",S.modo==="mar"?"Factor MBL de cabos (no cable de mar)":"Factor de seguridad de líneas (MBL / carga)",num("fRP",c.fRP,.1,1),"Cuántas veces la carga tiene que aguantar el MBL de las líneas que no son el cable de remolque de mar (cabos, brida en río, springs, trincas). Ej.: 2,5.");
+  h+=f("r","Factor de seguridad de la operación (MBL / carga)",num("fRP",c.fRP,.1,1),S.modo==="mar"?"Cuántas veces la tensión de diseño de esta operación tiene que entrar en el MBL de cada línea, cable de remolque incluido. Es propio de la operación, no del cable: el del cable se carga en Flota y se verifica aparte. Ej.: 2,5.":"Cuántas veces la carga tiene que aguantar el MBL de las líneas (cabos, brida, springs, trincas). Ej.: 2,5.");
   $("cvCfg").innerHTML=h;
 }
 function pintarConvoy(opt={}){
@@ -1289,8 +1299,8 @@ function pintarConvoy(opt={}){
     <td>${l.cat?`<input type="number" data-tip="Peso por metro del cable sumergido en agua, para la catenaria. Ej.: cable de acero de 52 mm ≈ 9,5 kg/m." data-ln="peso" value="${l.pr.peso}" step="0.5" min="0" style="width:5em">`:"—"}</td>
     <td>${isFinite(l.tens)?fmt(l.tens,1)+" t":"—"}</td><td>${isFinite(l.req)?fmt(l.req,1)+" t":"—"}</td>
     <td data-tip="Carga de rotura mínima (MBL) del certificado de la línea, en t. Ej.: 180 t."><input type="number" data-ln="mbl" value="${l.pr.mbl||""}" step="1" min="0" placeholder="—" style="width:6em"></td>
-    <td class="txt"><span class="chip ${l.st}">${l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"}</span>${l.k==="cable"&&l.pr.ideal&&!l.pr.manual?' <span class="chip na" data-tip="El remolcador no tiene el cable cargado en Flota: se usa el cable ideal (MBL mínimo DNV / IMO y largo 1800 × BP / MBL). Cargá el real para verificarlo.">Cable ideal</span>':l.k==="cable"&&l.pr.flota&&l.pr.faltan&&l.pr.faltan.length&&!l.pr.manual?' <span class="chip na" data-tip="Faltan datos del cable en Flota; se completan con el ideal.">Completado con el ideal</span>':""}</td></tr>`;}).join("")}</tbody></table>
-    <p class="note" style="margin-top:6px">${S.modo==="mar"?"Cable de remolque de mar: MBL ≥ 3 × BP hasta 40 t, (3,8 − BP/50) × BP de 40 a 90 t y 2 × BP por encima (DNV / IMO MSC/Circ.884). Pennant y brida de acero: igual que el cable; de fibra: 2,3 × MBL del cable si el BP es menor a 50 t, 1,5 × si es mayor. ":""}Demás líneas: factor ${fmt(S.cv.fRP,1)} sobre el BP del remolcador o sobre la tensión estimada.</p>`:`<p class="note">Esta configuración no usa líneas.</p>`;
+    <td class="txt">${l.chk&&l.pr.mbl>0?chkHtml(l):`<span class="chip ${l.st}">${l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"}</span>`}${l.k==="cable"&&l.pr.ideal&&!l.pr.manual?' <span class="chip na" data-tip="El remolcador no tiene el cable cargado en Flota: se usa el cable ideal (MBL mínimo DNV / IMO y largo 1800 × BP / MBL). Cargá el real para verificarlo.">Cable ideal</span>':l.k==="cable"&&l.pr.flota&&l.pr.faltan&&l.pr.faltan.length&&!l.pr.manual?' <span class="chip na" data-tip="Faltan datos del cable en Flota; se completan con el ideal.">Completado con el ideal</span>':""}</td></tr>`;}).join("")}</tbody></table>
+    <p class="note" style="margin-top:6px">${S.modo==="mar"?`Cable, pennant y bridas de mar se verifican tres veces. Para la operación: MBL ≥ factor de la operación (${fmt(S.cv.fRP,1)}) × tensión de diseño; esta es la que define «Alcanza». Carga de trabajo del cable: la tensión no supera MBL / factor propio del cable (se carga en Flota). Criterio IMO / DNV, como referencia: MBL ≥ 3 × BP hasta 40 t, (3,8 − BP/50) × BP de 40 a 90 t y 2 × BP por encima, con el BP certificado; pennant y brida de fibra, 2,3 × con BP menor a 50 t y 1,5 × con BP mayor. `:""}${S.modo==="mar"?"Demás líneas":"Líneas"}: factor ${fmt(S.cv.fRP,1)} sobre el BP del remolcador o sobre la tensión estimada.</p>`:`<p class="note">Esta configuración no usa líneas.</p>`;
   // cable de remolque: pedir el dato si el remolcador de la flota no lo tiene
   const sinCable=S.modo!=="puerto"?ev.tugs.filter(x=>x.t.forma==="guinche"&&x.g.I.f&&!x.g.I.f.cable&&!(S.cv.cabIdeal||{})[x.g.I.f.id]):[];
   $("cvCab").innerHTML=sinCable.map(x=>{const f=x.g.I.f,id=cableIdeal(f.bp);
@@ -1301,7 +1311,8 @@ function pintarConvoy(opt={}){
         <label>Diámetro <i>(mm)</i><input type="number" data-cb="diam" min="0" step="1"></label>
         <label>MBL <i>(t)</i><input type="number" data-cb="mbl" min="0" step="0.1"></label>
         <label>Largo a bordo <i>(m)</i><input type="number" data-cb="largo" min="0" step="1"></label>
-        <label>Peso sumergido <i>(kg/m)</i><input type="number" data-cb="peso" min="0" step="0.1"></label></div>
+        <label>Peso sumergido <i>(kg/m)</i><input type="number" data-cb="peso" min="0" step="0.1"></label>
+        <label>Factor del cable <i>(1:x)</i><input type="number" data-cb="fs" min="1" step="0.1"></label></div>
       <div class="row"><button type="button" class="small" data-cba="guardar">Guardar en la flota</button><button type="button" class="small ghost" data-cba="ideal">Seguir con el ideal</button></div>`
       :`<div class="row"><span class="hint">Tu rol es de solo lectura: pedile a quien administra la flota que lo cargue.</span><button type="button" class="small ghost" data-cba="ideal">Seguir con el ideal</button></div>`}</div>`;}).join("");
   // catenaria
@@ -1317,6 +1328,11 @@ function pintarConvoy(opt={}){
   $("cvAv").innerHTML=ev.msgs.map(m=>`<li>${esc(m)}</li>`).join("");$("cvAvBox").hidden=!ev.msgs.length;
   return ev;
 }
+/* Estado de una línea de remolque de mar: una etiqueta por verificación, con el margen y la cuenta */
+const pctTxt=p=>(p>=0?"+":"−")+fmt(Math.abs(p),Math.abs(p)<10?1:0)+" %";
+function chkHtml(l){return `<div class="stack" style="gap:6px;min-width:15em">${l.chk.map(c=>`<div><span class="hint">${esc(c.n)}</span><br>
+  <span class="chip ${c.ok?"go":c.ref?"warn":"stop"}">${c.ref?(c.ok?"Cumple":"No cumple"):(c.ok?"Alcanza":"No alcanza")} · ${pctTxt(c.pct)}</span>
+  <div class="hint" style="font-size:.78rem">${esc(c.txt)}</div></div>`).join("")}</div>`;}
 function pintarDefensas(ev){
   const box=$("cvDefBox");box.hidden=!(ev.def&&ev.def.length);if(box.hidden)return;const c=S.cv;
   const f=(k,l,val,st,tip)=>`<label data-tip="${esc(tip)}">${esc(l)}<input type="number" data-df="${k}" value="${val}" step="${st}" min="0"></label>`;
@@ -1365,7 +1381,7 @@ $("cvTugs").addEventListener("change",e=>{const k=e.target.dataset.tg;if(!k)retu
 $("cvCab").addEventListener("click",async e=>{const a=e.target.dataset.cba;if(!a)return;const box=e.target.closest("[data-cab]");const id=box.dataset.cab;const f=FLOTA.find(x=>x.id===id);if(!f)return;
   if(a==="ideal"){S.cv.cabIdeal=Object.assign({},S.cv.cabIdeal,{[id]:true});pintarConvoy({keep:true});cvCambio();return;}
   const g=k=>{const el=box.querySelector(`[data-cb="${k}"]`);if(k==="material")return el.value;const x=parseFloat(el.value);return x>0?x:null;};
-  const cab={material:g("material"),diam:g("diam"),mbl:g("mbl"),largo:g("largo"),peso:g("peso")};
+  const cab={material:g("material"),diam:g("diam"),mbl:g("mbl"),largo:g("largo"),peso:g("peso"),fs:g("fs")};
   if(!cab.mbl&&!cab.largo&&!cab.peso){toast("Cargá al menos el MBL o el largo del cable");return;}
   try{if(!puedeEscribir())throw new Error("tu rol es de solo lectura");await Almacen.guardarRemolcador(Object.assign({},f,{cable:cab,actualizado:new Date().toISOString()}));await cargarFlota();
     for(const t of S.cv.tugs)if(t.flota===id)delete S.cv.props[cvKey(t,"cable")];toast(`Cable de ${f.nombre} guardado en la flota`);pintarConvoy({keep:true});cvCambio();}
@@ -1424,11 +1440,11 @@ function pintarFlota(){if(typeof pintarImport==="function")pintarImport();
 }
 /* cable de remolque del remolcador: lo que se cargó en Flota, o null */
 function cableDelForm(){const n=id=>{const x=parseFloat($(id).value);return x>0?x:null;};
-  const c={material:$("tCabMat").value,diam:n("tCabDiam"),mbl:n("tCabMbl"),largo:n("tCabLargo"),peso:n("tCabPeso")};
+  const c={material:$("tCabMat").value,diam:n("tCabDiam"),mbl:n("tCabMbl"),largo:n("tCabLargo"),peso:n("tCabPeso"),fs:n("tCabFs")};
   return c.mbl||c.largo||c.peso||c.diam?c:null;}
-function cableAlForm(c){c=c||{};$("tCabMat").value=c.material||"acero";for(const [id,k] of [["tCabDiam","diam"],["tCabMbl","mbl"],["tCabLargo","largo"],["tCabPeso","peso"]])$(id).value=c[k]||"";}
+function cableAlForm(c){c=c||{};$("tCabMat").value=c.material||"acero";for(const [id,k] of [["tCabDiam","diam"],["tCabMbl","mbl"],["tCabLargo","largo"],["tCabPeso","peso"],["tCabFs","fs"]])$(id).value=c[k]||"";}
 function cableTxt(c){if(!c)return "Cable de remolque sin cargar (se usa el ideal)";
-  return "Cable: "+[c.material==="sintetico"?"sintético":"acero",c.diam?`Ø ${fmt(c.diam,0)} mm`:"",c.mbl?`MBL ${fmt(c.mbl,1)} t`:"",c.largo?`${fmt(c.largo,0)} m a bordo`:"",c.peso?`${fmt(c.peso,1)} kg/m sum.`:""].filter(Boolean).join(" · ");}
+  return "Cable: "+[c.material==="sintetico"?"sintético":"acero",c.diam?`Ø ${fmt(c.diam,0)} mm`:"",c.mbl?`MBL ${fmt(c.mbl,1)} t`:"",c.largo?`${fmt(c.largo,0)} m a bordo`:"",c.peso?`${fmt(c.peso,1)} kg/m sum.`:"",c.fs?`factor 1:${fmt(c.fs,1)} (trabajo ${c.mbl?fmt(c.mbl/c.fs,1)+" t":"—"})`:""].filter(Boolean).join(" · ");}
 function limpiarForm(){$("tugForm").reset();$("tId").value="";$("tugFormTit").textContent="Agregar remolcador";$("tCancelar").hidden=true;$("tCertAct").textContent="";}
 $("tCancelar").addEventListener("click",limpiarForm);
 $("tugForm").addEventListener("submit",async e=>{
@@ -1563,7 +1579,7 @@ async function informePdf(){
     doc.addImage(ic.url,"JPEG",12+(186-wc)/2,y,wc,hc);y+=hc+4;
     if(msg){doc.setFontSize(8.5);doc.text(doc.splitTextToSize(pdfT(msg),186),12,y);y+=6;}
     doc.autoTable({startY:y,head:[["Posición","Remolcador","BP (t)","Forma de trabajo","Ángulo","Aporte (t)","Necesita (t)","Tensión (t)"]],body:ev.tugs.map(x=>[x.t.slot,x.g.I.nombre,fmt(x.g.I.bp,1),FORMAS[x.t.forma].n,fmt(x.ang,0)+"°",fmt(x.aporte,1),fmt(x.need,1),isFinite(x.tens)?fmt(x.tens,1):"-"]).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8,cellPadding:1.3},headStyles:{fillColor:[15,34,48]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+4;
-    if(ev.lineas.length){doc.autoTable({startY:y,head:[["Línea","Material","Largo (m)","Tensión (t)","MBL req. (t)","MBL (t)","Estado"]],body:ev.lineas.map(l=>[l.nom+(l.est?" (estimada)":""),l.pr.material==="acero"?"Acero":"Sintético",fmt(l.largo,0),isFinite(l.tens)?fmt(l.tens,1):"-",fmt(l.req,1),l.pr.mbl?fmt(l.pr.mbl,1):"-",l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"]).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8,cellPadding:1.3},headStyles:{fillColor:[15,34,48]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+4;}
+    if(ev.lineas.length){doc.autoTable({startY:y,head:[["Línea","Material","Largo (m)","Tensión (t)","MBL req. (t)","MBL (t)","Estado"]],body:ev.lineas.map(l=>[l.nom+(l.est?" (estimada)":""),l.pr.material==="acero"?"Acero":"Sintético",fmt(l.largo,0),isFinite(l.tens)?fmt(l.tens,1):"-",fmt(l.req,1),l.pr.mbl?fmt(l.pr.mbl,1):"-",l.chk&&l.pr.mbl>0?l.chk.map(c=>`${c.k==="op"?"Operación":c.k==="wll"?"Trabajo del cable":"IMO / DNV"}: ${c.ref?(c.ok?"cumple":"no cumple"):(c.ok?"alcanza":"no alcanza")} ${pctTxt(c.pct)}`).join("\n"):l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"]).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8,cellPadding:1.3},headStyles:{fillColor:[15,34,48]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+4;}
     for(const l of ev.lineas.filter(l=>l.catd)){const c=l.catd;
       const txt=`${l.nom}: cable a bordo ${fmt(l.pr.largo,0)} m${l.pr.ideal&&!l.pr.manual?" (cable ideal, no cargado en Flota)":""}, mínimo IMO / DNV ${fmt(c.lmin,0)} m (${c.abordoOk?"alcanza":"corto"}). `+(l.pr.peso>0?c.tramos.map(t=>`${t.n}: filado ${fmt(t.fil,0)} m, profundidad mínima ${fmt(t.prof,0)} m, flecha ${t.cc?fmt(t.cc.flecha,1):"-"} m con ${fmt(c.Hc,1)} t (${!t.largoOk?"más largo que el cable a bordo":t.fondoOk?"no toca fondo":"riesgo de tocar fondo"}).`).join(" "):"");
       const ls=doc.splitTextToSize(pdfT(txt),186);if(y+ls.length*4>285){doc.addPage();y=16;}doc.setFontSize(8.5);doc.text(ls,12,y);y+=ls.length*4+3;}

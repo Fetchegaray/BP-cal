@@ -11,6 +11,18 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.3.0] · 2026-12-21
+### Agregado
+- **Factor de seguridad del cable en Flota:** el propio de cada cable (por ejemplo, 1:5), que define su carga de trabajo, MBL ÷ factor.
+- **Tres verificaciones de las líneas de remolque de mar,** cada una con su margen en % y la cuenta: para la operación, carga de trabajo del cable y criterio IMO / DNV.
+### Cambiado
+- El cable de mar (y su pennant y bridas) ya no se da por bueno o malo solo con el criterio IMO / DNV, que depende del BP certificado. Ahora alcanza si cumple el **factor de seguridad de la operación** sobre la tensión de diseño y si la tensión no supera la **carga de trabajo del cable**. El criterio IMO / DNV queda como referencia y aviso.
+- El factor de seguridad del convoy pasa a llamarse «Factor de seguridad de la operación» y en mar se aplica también al cable de remolque.
+### Base de datos
+- Sin cambios: el factor del cable se guarda en `datos`, junto con el resto del cable.
+### Servidor
+- Sin cambios.
+
 ## [2.2.0] · 2026-12-21
 ### Agregado
 - **Cable de remolque en Flota:** cada remolcador guarda el cable de su guinche (material, diámetro, MBL, largo a bordo y peso sumergido).
