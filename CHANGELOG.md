@@ -146,6 +146,7 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 | Versión | Commit |
 |---|---|
+| 2.4.0 | 52290c6 |
 | 2.3.0 | 15181bd |
 | 2.2.0 | 54f9402 |
 | 2.1.1 | 49b55d6 |
