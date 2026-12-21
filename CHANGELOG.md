@@ -11,6 +11,23 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.2.0] · 2026-12-21
+### Agregado
+- **Cable de remolque en Flota:** cada remolcador guarda el cable de su guinche (material, diámetro, MBL, largo a bordo y peso sumergido).
+- **Pedido del cable en el convoy:** si un remolcador de la flota trabaja con guinche y no tiene el cable cargado, el convoy lo pide. Se carga ahí mismo y queda guardado en la flota, o se sigue con el **cable ideal** (MBL mínimo DNV / IMO, largo 1800 × BP / MBL y peso sumergido estimado). Sin dato, siempre se usa el ideal y se marca.
+- **Largo filado por tramo:** mar / costa y, opcional, río / canal, cada uno con su profundidad mínima. Sin filado cargado se toma el más largo que no toca fondo, hasta el cable a bordo.
+- **Puerto, cantidad de remolcadores según manga y eslora:** 2 (proa y popa); 3 cuando la manga supera 48 m o la eslora supera 300 m, con el tercero empujando de través. Límites editables.
+### Cambiado
+- **Cable de mar:** el mínimo 1800 × BP / MBL se verifica contra el cable a bordo y la catenaria contra el largo filado de cada tramo. Antes se usaba el largo total para la catenaria, y por eso el cable parecía siempre largo y con riesgo de tocar fondo. El dibujo muestra el largo filado.
+- **Maniobra de puerto:** los remolcadores de proa y popa toman por los panamá de proa y popa y tiran a unos 90° desde la banda de afuera. En punteado se dibuja su posición en línea durante la aproximación. El de través empuja desde afuera y toma un tercio de la fuerza. Ya no se propone empujar con proa y popa: si viento y corriente alejan el buque del muelle, se avisa que lo arriman sus cabos y máquinas (o el de través).
+- Las flechas de fuerza en puerto quedan separadas del dibujo y de sus textos.
+### Corregido
+- Al editar un remolcador en Flota ya no se pierden datos guardados aparte (por ejemplo, el enlace con el buque de Previsión meteorológica).
+### Base de datos
+- Sin cambios: el cable se guarda en la columna `datos` del remolcador.
+### Servidor
+- Sin cambios.
+
 ## [2.1.1] · 2026-12-17
 ### Corregido
 - El panel de ayuda ya no queda unos píxeles cortado a la izquierda en pantallas angostas.

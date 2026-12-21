@@ -18,7 +18,7 @@ Es una herramienta de planificación. No reemplaza el cálculo aprobado por la s
 ## Pestañas
 - **Cálculo:** datos del remolcado, condiciones de diseño y coeficientes. El resultado se actualiza solo. Muestra el BP mínimo, los casos verificados, la tabla de fuerzas, los gráficos y qué remolcadores de la flota alcanzan. Desde acá se guarda el cálculo y se arma el informe PDF.
 - **Convoy:** dibujo a escala en planta. Con «Propuesta automática», la herramienta elige maniobra, cantidad de remolcadores y cuáles de la flota usar. Con «Manual» elegís todo vos. Los remolcadores y los puntos de amarre (círculos naranja) se pueden arrastrar; al mover algo, la configuración pasa a manual. «Rehacer propuesta» vuelve a la automática.
-- **Flota:** alta, edición y baja de remolcadores, con su BP certificado, fechas y el certificado adjunto (PDF o imagen, hasta 15 MB). Desde la lista se ve o se descarga. Si también usás Previsión meteorológica, desde acá traés sus buques (ver «Traer buques de Previsión meteorológica»). También está el respaldo: descargar y cargar un archivo con la flota, los certificados y los cálculos.
+- **Flota:** alta, edición y baja de remolcadores, con su BP certificado, fechas y el certificado adjunto (PDF o imagen, hasta 15 MB) y el **cable de remolque** del guinche (material, diámetro, MBL, largo a bordo y peso sumergido). Desde la lista se ve o se descarga. Si también usás Previsión meteorológica, desde acá traés sus buques (ver «Traer buques de Previsión meteorológica»). También está el respaldo: descargar y cargar un archivo con la flota, los certificados y los cálculos.
 - **Guardados:** cálculos guardados, para abrir, sacar el PDF o borrar.
 - **Método:** resumen de las fórmulas y criterios.
 - **Herramientas:** cuenta y usuarios: sesión, empresa, cambio de contraseña, empresas de BP-cal (administrador de la plataforma), usuarios de la empresa y últimos movimientos (titular y administrador).
@@ -54,7 +54,10 @@ Es una herramienta de planificación. No reemplaza el cálculo aprobado por la s
   - B, sostener posición.
   - Margen por defecto: 15 %, para gobierno en curvas.
 - **Puerto:**
-  - A, sostener el buque de través, con margen dinámico (PIANC: 20 a 25 %) y eficiencia de la maniobra (0,9 para ASD o tractor empujando, 0,75 para convencional tirando). El resultado es la **suma** de BP, repartida entre proa y popa.
+  - A, sostener el buque de través, con margen dinámico (PIANC: 20 a 25 %) y eficiencia de la maniobra (0,9 para ASD o tractor empujando, 0,75 para convencional tirando). El resultado es la **suma** de BP, repartida entre los remolcadores.
+  - Cantidad de remolcadores: por defecto **según manga y eslora**: 2 (proa y popa); 3 cuando la manga supera 48 m o la eslora supera 300 m, con el tercero empujando de través donde lo pida el práctico. Los dos límites se editan. También se puede fijar a mano de 1 a 4.
+  - Reparto: los de proa y popa tiran desde la banda de afuera y alejan el buque del muelle; el de través empuja desde afuera y lo acerca. Cuando trabajan los tres, el de través toma un tercio y proa y popa el resto, según «Parte que toma el de proa». Con los remolcadores en las puntas, ese porcentaje es la posición del centro de presión de viento y corriente (50 % en el medio).
+  - Si viento y corriente alejan el buque del muelle y no hay remolcador de través, los de proa y popa no ayudan a acercarlo: el buque se arrima con sus cabos y sus máquinas, y la herramienta lo avisa.
   - B (opcional), frenar el buque desde una velocidad en una distancia dada, por energía cinética, con 10 % de masa agregada.
 
 ### Eficiencia Te
@@ -81,7 +84,7 @@ Verificalos con la edición vigente de DNV-ST-N001 y editalos si corresponde. En
 
 ### Propuesta automática
 - Mar: guinche. Río: gancho.
-- Puerto: tiro de proa (ASD o tractor) o con gancho (convencional). Si el ambiente aleja el buque del muelle, se tira desde afuera. Si lo lleva contra el muelle, se empuja desde afuera.
+- Puerto: un remolcador en el **panamá de proa** y otro en el **panamá de popa**, con tiro de proa (ASD o tractor) o con gancho (convencional), abiertos a unos 90° desde la banda de afuera, que es la posición para sostener el buque frente al muelle. En punteado se ve dónde van en la aproximación: en línea, el de proa adelante y el de popa atrás, frenando y gobernando (el frenado se verifica con «Verificar frenado del buque»). Si van 3, el tercero empuja de través en el medio, desde afuera.
 - Busca la menor cantidad de remolcadores de la flota que alcanza, con el menor BP total, hasta 4. Si no hay combinación, propone remolcadores genéricos con el BP necesario.
 
 ### Aporte de cada remolcador
@@ -94,8 +97,10 @@ BP × Te (en remolque) × forma de trabajo × coseno del ángulo de su línea re
   - Pennant y brida de acero: igual que el cable. De fibra: 2,3 × MBL del cable con BP menor a 50 t, 1,5 × con BP mayor.
   - Demás líneas: factor de seguridad editable (2,5 por defecto) sobre el BP del remolcador o la tensión estimada.
 - **Cable de mar:**
-  - Largo mínimo de referencia: `1800 × BP / MBL` (reglas DNV para remolcadores).
-  - Catenaria con el peso sumergido del cable: la flecha se calcula con la tensión mínima y con la de diseño. Se pide que quede por debajo del 80 % de la profundidad mínima de la ruta (en río, la del canal).
+  - Los datos salen de **Flota** (cable de remolque del remolcador). Si el remolcador no lo tiene cargado, el convoy lo pide: lo cargás ahí mismo y queda guardado en la flota, o seguís con el **cable ideal**: MBL mínimo DNV / IMO, largo `1800 × BP / MBL` redondeado a 10 m y peso sumergido estimado en 0,05 kg/m por t de MBL (acero, aproximado). Lo que cambies en la tabla de líneas vale solo para ese cálculo.
+  - **Cable a bordo:** se verifica contra el largo mínimo `1800 × BP / MBL` (IMO MSC/Circ.884, reglas DNV para remolcadores). Es lo que tiene que haber en el guinche, no lo que se larga.
+  - **Largo filado por tramo:** mar / costa y, si lo marcás, río / canal, cada uno con su profundidad mínima. Si dejás el filado vacío, la herramienta toma el más largo que no toca fondo, hasta el cable a bordo. El filado real lo decide el capitán según el tramo y el estado del mar.
+  - Catenaria de cada tramo con el peso sumergido del cable: la flecha se calcula con la tensión mínima y con la de diseño. Se pide que quede por debajo del 80 % de la profundidad mínima del tramo. En remolque de río hay un solo tramo, con la profundidad cargada en Cálculo.
 
 ### Defensas de cubierta (abarloado)
 - **Energía de contacto:** ½ × masa reducida × v² × 0,5, con masa agregada lateral 1 + 2T/B en cada casco, × 1,5 por contacto anormal (PIANC WG33, OCIMF STS). Dos cubiertas en contacto tienen que absorberla. Velocidad de contacto por defecto: 0,15 m/s con calma.

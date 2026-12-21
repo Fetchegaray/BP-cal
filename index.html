@@ -316,7 +316,7 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
     <p class="hint">Arrastrá los remolcadores y los puntos de amarre (círculos naranja). Al mover algo, la configuración pasa a manual. Líneas: verde, el MBL alcanza; rojo, no alcanza; oscuro, falta cargar el MBL; punteadas, tensión estimada. Flechas de colores: fuerzas del ambiente; naranja: tiro de cada remolcador.</p>
   </section>
   <section class="panel stack"><h3>Remolcadores</h3><div class="tbl" id="cvTugs"></div></section>
-  <section class="panel stack"><h3>Líneas</h3><div class="tbl" id="cvLin"></div><div id="cvCat" class="inst"></div></section>
+  <section class="panel stack"><h3>Líneas</h3><div id="cvCab" class="inst"></div><div class="tbl" id="cvLin"></div><div id="cvCat" class="inst"></div></section>
   <section class="panel stack" id="cvDefBox" hidden>
     <h3>Defensas de cubierta (abarloado)</h3>
     <div class="fgrid" id="cvDefCfg" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))"></div>
@@ -342,6 +342,12 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
         <label data-tip="Fecha del ensayo de bollard pull que figura en el certificado.">Fecha de la prueba<input type="date" id="tFecha"></label>
         <label data-tip="Fecha de vencimiento del certificado. La herramienta avisa 60 días antes y cuando vence.">Vence<input type="date" id="tVence"></label>
         <label data-tip="Cualquier dato útil: casa clasificadora, guinche, gancho, observaciones. Ej.: Guinche de remolque 60 t, BV." class="w2">Notas<input type="text" id="tNotas" maxlength="200"></label>
+        <div class="w2 lbl" style="margin-top:4px" data-tip="El cable del guinche de remolque. Se usa en el remolque de mar para verificar el MBL, el largo mínimo a bordo y la catenaria. Si no lo cargás, la herramienta usa el cable ideal según DNV / IMO para el BP del remolcador.">Cable de remolque (guinche)</div>
+        <label data-tip="Cable de acero o cabo sintético. Ej.: acero.">Material<select id="tCabMat"><option value="acero">Cable de acero</option><option value="sintetico">Sintético</option></select></label>
+        <label data-tip="Diámetro nominal del cable, solo para identificarlo. Ej.: 52 mm.">Diámetro <i>(mm)</i><input type="number" id="tCabDiam" min="0" step="1"></label>
+        <label data-tip="Carga de rotura mínima del certificado del cable, en t. Ej.: 180 t.">MBL <i>(t)</i><input type="number" id="tCabMbl" min="0" step="0.1"></label>
+        <label data-tip="Largo total del cable en el guinche, en m. Ej.: 700 m.">Largo a bordo <i>(m)</i><input type="number" id="tCabLargo" min="0" step="1"></label>
+        <label data-tip="Peso por metro del cable sumergido, para la catenaria. Ej.: cable de acero de 52 mm ≈ 9,5 kg/m.">Peso sumergido <i>(kg/m)</i><input type="number" id="tCabPeso" min="0" step="0.1"></label>
         <label data-tip="Archivo del certificado (PDF o foto) para guardarlo junto al remolcador y descargarlo cuando haga falta. Hasta 15 MB." class="w2">Certificado de bollard pull <i>(PDF o imagen, hasta 15 MB)</i><input type="file" id="tCert" accept="application/pdf,image/*"></label>
       </div>
       <div class="hint" id="tCertAct"></div>
@@ -420,17 +426,17 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
     <ul>
       <li><b>Mar:</b> (A) mantener velocidad cero sobre el fondo con viento, corriente de proa y olas de diseño, el criterio de DNV-ST-N001 (ex GL Noble Denton 0030/ND). Para mar abierto la referencia es 20 m/s de viento, 0,5 m/s de corriente y Hs 5 m. (B) Alcanzar la velocidad de tránsito con mar calma.</li>
       <li><b>Río:</b> (A) remontar a la velocidad sobre el fondo pedida, contra corriente y viento. (B) Mantener la posición contra corriente y viento. Las dos con corrección por poca profundidad.</li>
-      <li><b>Puerto:</b> sostener el buque de través contra viento y corriente, con un margen dinámico (PIANC recomienda 20 a 25 %), repartido entre proa y popa. Opcionalmente, frenar el buque desde una velocidad dada en una distancia dada.</li>
+      <li><b>Puerto:</b> sostener el buque de través contra viento y corriente, con un margen dinámico (PIANC recomienda 20 a 25 %), repartido entre los remolcadores. Por defecto van 2 (proa y popa) y 3 cuando la manga supera 48 m o la eslora supera 300 m, con el tercero empujando de través; los límites se editan. Opcionalmente, frenar el buque desde una velocidad dada en una distancia dada.</li>
     </ul>
     <h3>Eficiencia del remolcador (Te)</h3>
     <p>El BP certificado se mide a punto fijo con mar calma. Con olas, el remolcador entrega menos: la tabla de Te por BP y altura de ola trae valores por defecto aproximados a los de GL Noble Denton 0030/ND (80 % en calma; con Hs 2 m, 50 % + BP hasta 80 %; con Hs 5 m, cae fuerte en remolcadores chicos). <b>Verificalos con la edición vigente de DNV-ST-N001 y editalos si corresponde</b>, en «Coeficientes y eficiencia». En puerto se usa la eficiencia de empuje o tiro del remolcador en la maniobra (0,9 para ASD o tractor empujando).</p>
     <h3>Convoy y líneas</h3>
     <ul>
-      <li><b>Propuesta automática:</b> en mar usa tiro de popa con guinche; en río, tiro de popa con gancho; en puerto, tiro de proa (ASD o tractor) o con gancho (convencional), o empuje cuando hay que llevar el buque hacia el muelle. Busca la menor cantidad de remolcadores de la flota que alcanza, con el menor BP total. Si no hay combinación, propone remolcadores genéricos con el BP necesario.</li>
+      <li><b>Propuesta automática:</b> en mar usa tiro de popa con guinche; en río, tiro de popa con gancho; en puerto, un remolcador en el panamá de proa y otro en el de popa, con tiro de proa (ASD o tractor) o con gancho (convencional), abiertos a unos 90° desde la banda de afuera (en punteado, su posición en línea durante la aproximación); si van 3, el tercero empuja de través desde afuera y toma un tercio de la fuerza. Busca la menor cantidad de remolcadores de la flota que alcanza, con el menor BP total. Si no hay combinación, propone remolcadores genéricos con el BP necesario.</li>
       <li><b>Aporte de cada remolcador:</b> BP × Te (remolque) × forma de trabajo × coseno del ángulo de su línea respecto de la dirección en que hay que tirar. Forma de trabajo: tiro de popa y empuje 1; tiro de proa 0,9 (convencional 0,5); abarloado 0,85; remolcador de cola 0 (gobierna y frena). Con varios remolcadores tirando del mismo remolcado se aplica un factor por interacción (0,9 por defecto, editable).</li>
       <li><b>Tensión de las líneas:</b> la parte de la fuerza que le toca a cada remolcador dividida por el coseno del ángulo; en la brida, repartida entre las patas según su ángulo. En el abarloado, el spring toma el tiro y los cabos de proa y popa se estiman en 25 % del BP; en el empuje, cada trinca en 35 % del BP.</li>
       <li><b>MBL:</b> cable de remolque de mar según DNV / IMO MSC/Circ.884 (3 × BP hasta 40 t; (3,8 − BP/50) × BP de 40 a 90 t; 2 × BP por encima). Pennant y brida de acero, igual que el cable; de fibra, 2,3 × el MBL del cable con BP menor a 50 t y 1,5 × con BP mayor. Demás líneas: factor de seguridad editable (2,5 por defecto) sobre el BP del remolcador o la tensión estimada.</li>
-      <li><b>Largo del cable y catenaria:</b> largo mínimo de referencia <code>1800 × BP / MBL</code> (reglas DNV para remolcadores). La flecha sale de la catenaria con el peso sumergido del cable y la tensión horizontal, con la tensión mínima (la de los casos más livianos) y con la de diseño; se pide que la flecha quede por debajo del 80 % de la profundidad mínima.</li>
+      <li><b>Largo del cable y catenaria:</b> el cable sale de Flota; si el remolcador no lo tiene, se usa el ideal (MBL mínimo DNV / IMO, largo <code>1800 × BP / MBL</code> y peso sumergido estimado en 0,05 kg/m por t de MBL, aproximado). El cable a bordo se verifica contra el mínimo <code>1800 × BP / MBL</code> (IMO MSC/Circ.884, reglas DNV para remolcadores). Por separado, cada tramo de la ruta (mar / costa y río / canal) tiene su largo filado y su profundidad mínima: la flecha sale de la catenaria con el peso sumergido del cable y la tensión horizontal, con la tensión mínima (la de los casos más livianos) y con la de diseño, y se pide que quede por debajo del 80 % de la profundidad del tramo. Sin filado cargado, se toma el más largo que no toca fondo.</li>
     </ul>
     <h3>Defensas de cubierta (abarloado)</h3>
     <ul>
@@ -449,7 +455,7 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
 
 <script>
 "use strict";
-const APP_VERSION="2.1.1";
+const APP_VERSION="2.2.0";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const G=9.80665, RHO_AIR=1.225, KN=0.514444, NU=1.19e-6;
@@ -572,11 +578,10 @@ function calcular(modo,v){
     ];
     const F=items.reduce((a,b)=>a+b.kN,0);
     const tot=toT(F)*(1+v.marg/100)/v.eta;
-    const n=Math.max(1,Math.round(v.ntug));
-    let pos;
-    if(n===1)pos=[{n:"Remolcador único",need:tot}];
-    else if(n===2)pos=[{n:"Proa",need:tot*v.proa/100},{n:"Popa",need:tot*(1-v.proa/100)}];
-    else pos=Array.from({length:n},(_,i)=>({n:`Remolcador ${i+1}`,need:tot/n}));
+    const n=nTug(v), rp=repartoPuerto(v,n,reqPuerto(v).dir);
+    const pos=rp.map(x=>({n:x.nom,need:tot*x.share}));
+    if(n>=3&&v.ntug==="auto")av.push(`${v.B>v.mang3?`Manga ${fmt(v.B,1)} m, mayor a ${fmt(v.mang3,0)} m`:`Eslora ${fmt(v.L,1)} m, mayor a ${fmt(v.esl3,0)} m`}: van 3 remolcadores, proa, popa y uno empujando de través.`);
+    if(rp.sinTiro)av.push(rp.sinTiro);
     const A={id:"A",tit:"Sostener de través",desc:"Viento y corriente de través con margen dinámico",items,F,Ft:tot,bp:tot,pos};
     const casos=[A];
     if(v.fren){
@@ -635,8 +640,10 @@ const F_COND={
     {k:"ac",l:"Ángulo de la corriente",u:"°",d:90,st:5,tip:"De dónde viene la corriente respecto de la proa, como el viento. Ej.: 90° de través."},
     {k:"h",l:"Profundidad en el muelle",u:"m",d:12,st:.1,tip:"Profundidad al pie del muelle. Con poca agua bajo la quilla la fuerza de la corriente de través crece mucho. Ej.: 12 m."},
     {k:"agua",l:"Agua",t:"sel",opts:()=>[["mar","De mar (1025)"],["salobre","Salobre (1012)"],["dulce","Dulce (1000)"]],d:"salobre",tip:"Densidad del agua en kg/m³. Puerto de Buenos Aires: dulce o salobre; Bahía Blanca: de mar."},
-    {k:"ntug",l:"Remolcadores en la maniobra",d:2,st:1,tip:"Cantidad de remolcadores para repartir la fuerza. Ej.: 2 (proa y popa)."},
-    {k:"proa",l:"Parte que toma el de proa",u:"%",d:55,st:1,show:v=>Math.round(v.ntug)===2,tip:"Reparto entre proa y popa. El centro de presión del viento suele quedar a proa del medio. Ej.: 55 %."},
+    {k:"ntug",l:"Remolcadores en la maniobra",t:"sel",opts:()=>[["auto","Según manga y eslora"],["1","1"],["2","2 (proa y popa)"],["3","3 (proa, popa y través)"],["4","4"]],d:"auto",tip:"Según manga y eslora: 2 remolcadores (proa y popa); 3 cuando el buque supera la manga o la eslora límite, con el tercero empujando de través donde lo pida el práctico. Ej.: según manga y eslora."},
+    {k:"mang3",l:"Manga desde la que van 3",u:"m",d:48,st:1,show:v=>v.ntug==="auto",tip:"Con una manga mayor a este valor se usan 3 remolcadores. Ej.: 48 m."},
+    {k:"esl3",l:"Eslora desde la que van 3",u:"m",d:300,st:1,show:v=>v.ntug==="auto",tip:"Con una eslora mayor a este valor se usan 3 remolcadores. Ej.: 300 m."},
+    {k:"proa",l:"Parte que toma el de proa",u:"%",d:55,st:1,show:v=>nTug(v)>=2,tip:"Reparto entre los remolcadores de proa y de popa. Con los dos en las puntas, es la posición del centro de presión de viento y corriente: 50 % en el medio, más si queda a proa (castillo, superestructura a proa). Ej.: 55 %."},
     {k:"eta",l:"Eficiencia del remolcador en la maniobra",d:.9,st:.05,tip:"Qué parte de su BP entrega el remolcador en esta maniobra. Ej.: 0,9 ASD o tractor empujando; 0,75 convencional tirando."},
     {k:"marg",l:"Margen dinámico",u:"%",d:25,st:1,tip:"Margen por ráfagas, inercia del buque e interacción con el muelle (PIANC: 20 a 25 %). Ej.: 25 %."},
     {k:"fren",l:"Verificar frenado del buque",t:"chk",d:false,w2:1,tip:"Calcula también la fuerza para frenar el buque en una distancia dada."},
@@ -668,7 +675,7 @@ function aplicarDesp(){const v=vModo();if(!(v.desp>0&&v.L>0&&v.B>0&&v.T>0))retur
 function campo(f,v){
   if(f.show&&!f.show(v))return "";
   const val=v[f.k], cls=f.w2?' class="w2"':"", tip=f.tip?` data-tip="${esc(f.tip)}"`:"";
-  if(f.t==="sel")return `<label${cls}${tip}>${esc(f.l)}<select data-k="${f.k}">${f.opts().map(([k,n])=>`<option value="${esc(k)}"${k===val?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+  if(f.t==="sel")return `<label${cls}${tip}>${esc(f.l)}<select data-k="${f.k}">${f.opts().map(([k,n])=>`<option value="${esc(k)}"${String(k)===String(val)?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
   if(f.t==="chk")return `<label class="w2" style="display:flex;gap:8px;align-items:center"${tip}><input type="checkbox" data-k="${f.k}"${val?" checked":""} style="width:auto"> ${esc(f.l)}</label>`;
   return `<label${cls}${tip}>${esc(f.l)}${f.u?` <i>(${esc(f.u)})</i>`:""}<input type="number" data-k="${f.k}" step="${f.st||"any"}" value="${val==null?"":val}"></label>`;
 }
@@ -831,7 +838,7 @@ function gVelocidad(modo,v,P,flota){
             {n:`Viento ${fmt(v.vw,0)} kn y Hs ${fmt(v.hs,1)} m`,c:P.accent,ys:xs.map(V=>bpPara(toT(F(V,v.vw,v.hs))*(1+v.marg/100),v.hs))}];
     xmark=modo==="mar"?v.vt:v.vs+v.vc;
   }
-  const refs=modo==="puerto"?(()=>{const n=Math.max(1,Math.round(v.ntug));const top=(flota||[]).map(x=>x.bp).sort((a,b)=>b-a).slice(0,n);return top.length?[{n:`Flota: ${top.length} mejores (${fmt(top.reduce((a,b)=>a+b,0),0)} t)`,bp:top.reduce((a,b)=>a+b,0)}]:[];})():(flota||[]).slice(0,5).map(x=>({n:`${x.nombre} (${fmt(x.bp,0)} t)`,bp:x.bp}));
+  const refs=modo==="puerto"?(()=>{const n=nTug(v);const top=(flota||[]).map(x=>x.bp).sort((a,b)=>b-a).slice(0,n);return top.length?[{n:`Flota: ${top.length} mejores (${fmt(top.reduce((a,b)=>a+b,0),0)} t)`,bp:top.reduce((a,b)=>a+b,0)}]:[];})():(flota||[]).slice(0,5).map(x=>({n:`${x.nombre} (${fmt(x.bp,0)} t)`,bp:x.bp}));
   const all=series.flatMap(s=>s.ys).filter(isFinite);
   const Y=niceMax(Math.max(...all,...refs.map(r=>r.bp),1)*1.05), X=xs[xs.length-1];
   const px=x=>l+x/X*pw, py=y=>t+ph-Math.min(y,Y)/Y*ph;
@@ -871,6 +878,7 @@ function onInput(e){
   if(k==="preset"&&PRESETS_MAR[val]){const p=PRESETS_MAR[val];S.v._mar=Object.assign(S.v._mar||{},{vw:p.vw,vc:p.vc,hs:p.hs});rep=true;}
   if(S.modo==="mar"&&["vw","vc","hs"].includes(k)&&S.v.preset!=="pers"){S.v.preset="pers";const s=document.querySelector('[data-k="preset"]');if(s)s.value="pers";}
   if(["hel","fren","ntug"].includes(k))rep=true;
+  if(k==="ntug"&&S.modo==="puerto")S.cv.auto=true;
   recalcular(rep&&e.type==="change"||rep&&el.tagName==="SELECT"||rep&&el.type==="checkbox");
 }
 for(const id of ["fRem","fCond","fCoef","teBox"]){$(id).addEventListener("input",onInput);$(id).addEventListener("change",e=>{if(["SELECT"].includes(e.target.tagName)||e.target.type==="checkbox"||e.target.dataset.k==="ntug")onInput(e);});}
@@ -894,7 +902,7 @@ const FORMAS={
 const LINEA_FORMAS=["guinche","gancho","proa","cola"];
 function kForma(f,tipoTug){if(f==="proa")return /Convencional/.test(tipoTug||"")?.5:.9;if(f==="abarloado")return .85;if(f==="cola")return 0;return 1;}
 const mblDNV=bp=>bp<=40?3*bp:bp<=90?(3.8-bp/50)*bp:2*bp;
-function cvDefaults(){return {auto:true,maniobra:null,n:1,arreglo:"paralelo",lado:"ninguno",banda:"estribor",prof:60,fRP:2.5,kMulti:.9,tugs:[],props:{},vCont:.15,mu:.6,kDef:.35,dMax:1.9,defD:1.3};}
+function cvDefaults(){return {auto:true,maniobra:null,n:1,arreglo:"paralelo",lado:"ninguno",banda:"estribor",prof:60,fRP:2.5,kMulti:.9,tugs:[],props:{},filMar:null,rio:false,profRio:10,filRio:null,cabIdeal:{},vCont:.15,mu:.6,kDef:.35,dMax:1.9,defD:1.3};}
 const gapDef=()=>.7*((S.cv&&S.cv.defD)||1.3);
 /* ---- defensas de cubierta (abarloado) ---- */
 const DEF_D=[.9,1.1,1.3,1.5,1.7,1.9,2.1];
@@ -963,7 +971,16 @@ function tugGeom(t,v){
   return {I,lt,bt,P,apex,hdg,c};
 }
 function cvKey(t,k){return t.slot+":"+k;}
-function cvProp(t,k){const p=S.cv.props[cvKey(t,k)]||{};const d={cable:{material:"acero",largo:600,peso:9},pennant:{material:"acero",largo:30,peso:9},brida:{material:"acero",peso:9},cabo:{material:"sintetico",peso:0},spring:{material:"sintetico"},proa_l:{material:"sintetico"},popa_l:{material:"sintetico"},trinca:{material:"acero"}}[k.replace(/[0-9]+$/,"")]||{material:"sintetico"};return Object.assign({},d,p);}
+/* Cable ideal para un BP: MBL mínimo DNV / IMO, largo mínimo 1800 × BP / MBL redondeado a 10 m
+   y peso sumergido estimado para cable de acero (≈ 0,05 kg/m por t de MBL; aproximado). */
+function cableIdeal(bp){const mbl=Math.round(mblDNV(bp)*10)/10;return {material:"acero",mbl,largo:Math.ceil(1800*bp/Math.max(mbl,1e-9)/10)*10,peso:Math.round(.05*mbl*10)/10,ideal:true};}
+/* Cable del remolcador: el de la flota completado con el ideal en lo que falte. */
+function cableTug(t){const I=tugInfo(t),id=cableIdeal(I.bp),c=I.f&&I.f.cable;if(!c)return id;
+  const o={material:c.material||"acero",diam:c.diam||null,mbl:c.mbl||id.mbl,largo:c.largo||id.largo,peso:c.peso||(c.mbl?Math.round(.05*c.mbl*10)/10:id.peso),flota:true};
+  o.faltan=["mbl","largo","peso"].filter(k=>!c[k]);return o;}
+function cvProp(t,k){const p=S.cv.props[cvKey(t,k)]||{};
+  if(k==="cable"&&t.forma==="guinche"){const c=cableTug(t);const o=Object.assign({},c,p);for(const x of ["mbl","largo","peso"])if(o[x]==null)o[x]=c[x];o.manual=Object.keys(p).some(x=>p[x]!=null);return o;}
+  const d={cable:{material:"acero",largo:600,peso:9},pennant:{material:"acero",largo:30,peso:9},brida:{material:"acero",peso:9},cabo:{material:"sintetico",peso:0},spring:{material:"sintetico"},proa_l:{material:"sintetico"},popa_l:{material:"sintetico"},trinca:{material:"acero"}}[k.replace(/[0-9]+$/,"")]||{material:"sintetico"};return Object.assign({},d,p);}
 
 /* ---- disposición propuesta ---- */
 function attDefault(v,f,i,n){
@@ -990,20 +1007,35 @@ function generar(cfg,v,asign){
       tugs.push(t);}
     if(cola){const t={slot:"R"+n,forma:"cola",flota:asign[n-1]?asign[n-1].id:"",bpGen:asign[n-1]?0:cfg.bpGen||0,att:[{x:-v.L/2,y:0}]};t.x=-v.L/2-45;t.y=0;tugs.push(t);}
   }else{
-    const R=reqPuerto(v), sgn=R.dir>=0?1:-1;
-    const xs=n===1?[0]:n===2?[.34,-.34]:n===3?[.36,0,-.36]:Array.from({length:n},(_,i)=>.4-.8*i/(n-1));
-    xs.forEach((fx,i)=>{const a=asign[i];const t={slot:n===2?(i?"Popa":"Proa"):n===1?"Centro":"R"+(i+1),flota:a?a.id:"",bpGen:a?0:(cfg.bpGenPos?cfg.bpGenPos[i]:cfg.bpGen)||0};
-      const pull=puedeTirar(cfg,sgn);
-      t.forma=cfg.manual&&cfg.maniobra&&cfg.maniobra!=="auto"?cfg.maniobra:(pull?(/Convencional/.test(tugInfo(t).tipo)?"gancho":"proa"):"empuje");
-      const sp=snapHull(v,{x:fx*v.L,y:(t.forma==="empuje"?-sgn:sgn)*v.B});
-      if(LINEA_FORMAS.includes(t.forma)){t.att=[sp];const d=t.forma==="proa"?30:40;t.x=sp.x;t.y=sp.y+sgn*d;}
-      else{t.att=[];t.x=sp.x;t.y=t.forma==="empuje"?-sgn:sgn;}
+    const R=reqPuerto(v), sgn=R.dir>=0?1:-1, m=ladoMuelle(), afuera=m?-m:sgn; // afuera: banda opuesta al muelle
+    const rp=repartoPuerto(v,n,sgn), man=cfg.manual&&cfg.maniobra&&cfg.maniobra!=="auto"?cfg.maniobra:null, nt=rp.filter(x=>x.tipo==="traves").length;let it=0;
+    rp.forEach((x,i)=>{const a=asign[i];const t={slot:x.slot,flota:a?a.id:"",bpGen:a?0:(cfg.bpGenPos?cfg.bpGenPos[i]:cfg.bpGen)||0};
+      const conv=/Convencional/.test(tugInfo(t).tipo), tiro=conv?"gancho":"proa";
+      const empuja=x.tipo==="traves"||man==="empuje"||(x.tipo==="centro"&&!man&&m!==0&&sgn===m);
+      if(empuja){t.forma="empuje";const fx=x.tipo==="traves"?(nt===1?0:.2-.4*(it++)/(nt-1)):x.tipo==="proa"?.34:x.tipo==="popa"?-.34:0;
+        const side=m?-m:-sgn, sp=snapHull(v,{x:fx*v.L,y:side*v.B});t.att=[];t.x=sp.x;t.y=side;}
+      else if(x.tipo==="centro"){t.forma=man||tiro;const sp=snapHull(v,{x:0,y:afuera*v.B});t.att=[sp];t.x=sp.x;t.y=sp.y+afuera*35;}
+      else{t.forma=man||tiro;const d=x.tipo==="proa"?1:-1,sp=snapHull(v,{x:d*v.L/2,y:0});t.att=[sp];t.x=sp.x+d*Math.max(6,.2*v.B);t.y=afuera*(v.B/2+35);}
       tugs.push(t);});
   }
   return tugs;
 }
-function puedeTirar(cfg,sgn){ // con muelle del lado hacia donde hay que llevar el buque, no se puede tirar desde ahí
-  if(cfg.lado==="babor")return sgn<0; if(cfg.lado==="estribor")return sgn>0; return true;}
+/* Cantidad de remolcadores en puerto: la elegida, o según manga y eslora (3 si supera alguna de las dos, si no 2) */
+function nTug(v){if(v.ntug==null||v.ntug==="auto")return (v.B>(v.mang3||48)||v.L>(v.esl3||300))?3:2;return Math.max(1,Math.min(8,Math.round(+v.ntug)||2));}
+/* Lado del muelle: +1 a babor, -1 a estribor, 0 sin muelle */
+const ladoMuelle=()=>S.cv.lado==="babor"?1:S.cv.lado==="estribor"?-1:0;
+/* Reparto de la fuerza de través. Proa y popa toman por los panamá y tiran desde afuera (alejan el buque del muelle);
+   los de través empujan desde afuera (lo llevan hacia el muelle). sgn: hacia dónde hay que llevar el buque (+ babor). */
+function repartoPuerto(v,n,sgn){const m=ladoMuelle(),p=v.proa/100;
+  const tiran=m===0||sgn===-m, empujan=m===0||sgn===m;
+  if(n===1)return [{slot:"Centro",nom:"Remolcador único",tipo:"centro",share:1}];
+  const out=[{slot:"Proa",nom:"Proa (panamá de proa)",tipo:"proa",share:0},{slot:"Popa",nom:"Popa (panamá de popa)",tipo:"popa",share:0}];
+  for(let i=0;i<n-2;i++)out.push({slot:n===3?"Través":"Través "+(i+1),nom:n===3?"Través (empuje)":`Través ${i+1} (empuje)`,tipo:"traves",share:0});
+  const nt=n-2, kt=nt&&empujan?(tiran?1/3:1):0, kl=tiran?1-kt:0;
+  out.forEach(x=>{if(x.tipo==="proa")x.share=kl*p;else if(x.tipo==="popa")x.share=kl*(1-p);else x.share=nt?kt/nt:0;});
+  if(!tiran&&!nt)out.sinTiro="Viento y corriente alejan el buque del muelle: los remolcadores de proa y popa tiran desde afuera y no ayudan a acercarlo. El buque se arrima con sus cabos y sus máquinas.";
+  else if(!tiran)out.sinTiro="Viento y corriente alejan el buque del muelle: lo acerca el remolcador de través empujando; los de proa y popa controlan las puntas.";
+  return out;}
 function reqPuerto(v){const sw=Math.sin(rad(v.aw)),sc=Math.sin(rad(v.ac)),g=geo(v),ht=v.h>v.T?v.h/v.T:6,cdc=lerp(CD_CORR_HT,CD_CORR,ht);
   const fw=Rviento(v.cdL,g.AL,v.vw*KN*Math.abs(sw))*Math.sign(sw), fc=.5*v.rho*cdc*v.L*v.T*Math.pow(v.vc*KN*sc,2)/1000*Math.sign(sc);
   const Fy=fw+fc; // empuje del ambiente hacia babor (+)
@@ -1028,7 +1060,7 @@ function evaluar(tugs,v,r){
     if(tugs.some(t=>t.forma==="cola"))out.msgs.push("El remolcador de cola no suma tiro hacia adelante: gobierna y frena. Se dimensiona aparte.");
   }else{
     const R=reqPuerto(v), n=tugs.length, sgn=R.dir;
-    const shares=n===2?[v.proa/100,1-v.proa/100]:tugs.map(()=>1/n);
+    const rp=repartoPuerto(v,n,sgn), shares=tugs.map((t,i)=>rp[i]?rp[i].share:0);
     let tot=0;
     tugs.forEach((t,i)=>{const g=geoms[i];let cosA;
       if(LINEA_FORMAS.includes(t.forma)){const u=unit(g.apex,g.P);cosA=u.y*sgn;}
@@ -1037,7 +1069,8 @@ function evaluar(tugs,v,r){
       tot+=cap;out.tugs.push({t,g,ang:deg(Math.acos(Math.max(-1,Math.min(1,cosA)))),aporte:cap,need,tens,k,ok:cap>=need-1e-9});});
     out.ok=out.tugs.every(x=>x.ok);out.req=[R.Ft];out.tot=tot;out.R=R;
     if(S.cv.lado!=="ninguno")tugs.forEach((t,i)=>{const g=geoms[i];const bs=S.cv.lado==="babor"?1:-1;if(g.c.y*bs>v.B/2)out.msgs.push(`${t.slot}: queda del lado del muelle.`);});
-    out.msgs.push("En puerto se verifica la fuerza de través; la longitudinal la toman las máquinas del buque y el remolcador de popa.");
+    if(rp.sinTiro)out.msgs.push(rp.sinTiro);
+    out.msgs.push("En puerto se verifica la fuerza de través, con el buque parado frente al muelle y los remolcadores abiertos a unos 90°. En la aproximación van en línea (dibujo punteado): el de popa frena y gobierna; la fuerza para frenar se verifica con «Verificar frenado del buque».");
   }
   // líneas
   tugs.forEach((t,i)=>{const x=out.tugs[i],g=x.g,bp=g.I.bp,mar=S.modo==="mar"&&t.forma==="guinche";
@@ -1073,6 +1106,18 @@ function evaluar(tugs,v,r){
 }
 /* Catenaria del cable de remolque: span y flecha para una tensión horizontal H (t) */
 function catenaria(largo,pesoKgM,Ht){const w=pesoKgM*G/1000;if(!(w>0)||!(largo>0))return null;const H=Math.max(Ht*G,.01);const a=H/w;const x=2*a*Math.asinh(largo/(2*a));return {span:x,flecha:a*(Math.cosh(x/(2*a))-1)};}
+/* Largo filado más largo (múltiplo de 10 m, hasta el cable a bordo) cuya flecha queda bajo el 80 % de la profundidad */
+function filadoMax(abordo,peso,H,prof){const ok=L=>{const c=catenaria(L,peso,H);return !c||c.flecha<=.8*prof;};
+  if(ok(abordo))return abordo;let lo=0,hi=abordo;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m;}return Math.floor(lo/10)*10;}
+/* Tramos de la ruta para el cable de remolque: profundidad mínima y largo filado de cada uno */
+function tramosRuta(v){const c=S.cv;if(S.modo!=="mar")return [{k:"filMar",n:"Río",prof:v.h,fil:c.filMar}];
+  const t=[{k:"filMar",n:"Mar / costa",prof:c.prof,fil:c.filMar}];if(c.rio)t.push({k:"filRio",n:"Río / canal",prof:c.profRio||10,fil:c.filRio});return t;}
+/* Cable a bordo contra el mínimo IMO / DNV, y catenaria de cada tramo con el largo filado */
+function catCable(l,ev,r,v){const bp=tugInfo(l.t).bp,pr=l.pr,mbl=pr.mbl||l.req,lmin=1800*bp/Math.max(mbl,1e-9);
+  const ftMin=Math.min(...r.casos.map(c=>c.Ft)),fDom=ev.dom?ev.dom.Ft:ftMin,Hc=l.tens*ftMin/Math.max(fDom,1e-9),Hd=l.tens;
+  const tramos=tramosRuta(v).map(tr=>{const max=pr.peso>0?filadoMax(pr.largo,pr.peso,Hc,tr.prof):pr.largo;const fil=tr.fil>0?tr.fil:max;
+    const cc=catenaria(fil,pr.peso,Hc),cd=catenaria(fil,pr.peso,Hd);return Object.assign({},tr,{max,fil,auto:!(tr.fil>0),cc,cd,largoOk:fil<=pr.largo+1e-9,fondoOk:!cc||cc.flecha<=.8*tr.prof});});
+  return {lmin,abordoOk:pr.largo>=lmin-1e-9,Hc,Hd,tramos};}
 
 /* ---- propuesta automática ---- */
 function* combis(arr,k,start=0,cur=[]){if(cur.length===k){yield cur.slice();return;}for(let i=start;i<arr.length;i++){cur.push(arr[i]);yield* combis(arr,k,i+1,cur);cur.pop();}}
@@ -1089,12 +1134,14 @@ function autoConvoy(v,r){
     cfg.n=1;cfg.bpGen=Math.ceil(r.bpReq*10)/10;
     return {cfg,tugs:generar(cfg,v,[]),msg:FLOTA.length?`Ninguna combinación de hasta 4 remolcadores de la flota alcanza: se propone uno genérico de ${fmt(cfg.bpGen,1)} t.`:`Sin flota cargada: se propone un remolcador genérico de ${fmt(cfg.bpGen,1)} t.`};
   }
-  const n0=Math.max(1,Math.round(v.ntug));
+  const n0=nTug(v);
   for(let n=n0;n<=Math.max(n0,Math.min(4,FLOTA.length));n++){if(FLOTA.length<n)break;let best=null;cfg.n=n;
     for(const p of perms(FLOTA,n)){const tg=generar(cfg,v,p);const e=evaluar(tg,v,r);if(e.tugs.every(x=>x.ok)){const s=p.reduce((a,b)=>a+b.bp,0);if(!best||s<best.s)best={s,tg};}}
     if(best)return {cfg,tugs:best.tg,msg:n>n0?`Con ${n0} remolcadores de la flota no alcanza: se proponen ${n}.`:null};}
-  cfg.n=n0;const R=reqPuerto(v);const sh=n0===2?[v.proa/100,1-v.proa/100]:Array(n0).fill(1/n0);
-  const tmp=generar(Object.assign({},cfg,{bpGen:1}),v,[]);cfg.bpGenPos=tmp.map((t,i)=>Math.ceil(R.Ft*sh[i]/kForma(t.forma,"ASD")*10)/10);
+  cfg.n=n0;const R=reqPuerto(v);
+  const tmp=generar(Object.assign({},cfg,{bpGen:1,bpGenPos:null}),v,[]),et=evaluar(tmp,v,r);
+  const bpx=et.tugs.map(x=>x.need>0&&x.aporte>.05?Math.ceil(x.need/x.aporte*10)/10:0),ref=Math.max(...bpx,Math.ceil(R.Ft/2*10)/10);
+  cfg.bpGenPos=bpx.map(b=>b||ref);
   return {cfg,tugs:generar(cfg,v,[]),msg:FLOTA.length?"Ninguna combinación de la flota alcanza: se proponen remolcadores genéricos con el BP necesario en cada posición.":"Sin flota cargada: se proponen remolcadores genéricos con el BP necesario en cada posición."};
 }
 
@@ -1105,6 +1152,8 @@ function dibujoConvoy(v,ev,P,opt={}){
   const pts=[...hullPoly(v).map(p=>({x:p[0],y:p[1]}))];
   ev.tugs.forEach(x=>{const g=x.g;pts.push(g.c,{x:g.c.x+g.lt*.6,y:g.c.y+g.lt*.6},{x:g.c.x-g.lt*.6,y:g.c.y-g.lt*.6});if(g.P)pts.push(g.P);});
   if(S.modo==="puerto"&&S.cv.lado!=="ninguno"){const s=S.cv.lado==="babor"?1:-1;pts.push({x:-.8*L,y:s*(B/2+22)},{x:.8*L,y:s*(B/2+22)});}
+  const GH=S.modo==="puerto"?ev.tugs.filter(x=>(x.t.slot==="Proa"||x.t.slot==="Popa")&&LINEA_FORMAS.includes(x.t.forma)&&x.t.att[0]).map(x=>{const d=x.t.slot==="Proa"?1:-1,a=x.t.att[0],lt=x.g.lt;return {d,a,lt,c:{x:a.x+d*(25+lt/2),y:a.y}};}):[];
+  for(const gh of GH)pts.push({x:gh.c.x+gh.d*gh.lt*.6,y:gh.c.y+gh.lt*.4},{x:gh.c.x,y:gh.c.y-gh.lt*.4});
   const VEC=opt.vectores===false?[]:vecLayout(v,ev,P);
   for(const f of VEC)pts.push(f.st,f.en,{x:f.lp.x+(f.a==="middle"?0:f.lab.length*Math.max(L,B)/75),y:f.lp.y});
   let x0=Math.min(...pts.map(p=>p.x)),x1=Math.max(...pts.map(p=>p.x)),y0=Math.min(...pts.map(p=>p.y)),y1=Math.max(...pts.map(p=>p.y)),pad;
@@ -1126,6 +1175,11 @@ function dibujoConvoy(v,ev,P,opt={}){
   s+=txt(L/2-fs*.6,Y(0)-fs*.5,"PROA",{fs:fs*.8,a:"end",fill:P.muted,fw:600});
   // vectores
   for(const f of VEC){s+=flecha(f.st,f.en,f.col,sw*f.w)+txt(f.lp.x,Y(f.lp.y)+fs*.3,f.lab,{fs:fs*.8,fill:f.col,fw:600,a:f.a||"start"});}
+  // posición en la aproximación (puerto): proa y popa en línea, punteado
+  for(const gh of GH){const lt=gh.lt,bt=lt*.37,c=gh.c,loc=[[.5,0],[.32,.5],[-.5,.5],[-.5,-.5],[.32,-.5]].map(([a,b])=>({x:c.x+gh.d*a*lt,y:c.y+b*bt}));
+    s+=sv("line",{x1:gh.a.x,y1:Y(gh.a.y),x2:c.x-gh.d*lt/2,y2:Y(c.y),stroke:P.muted,"stroke-width":sw*1.5,"stroke-dasharray":`${sw*6} ${sw*4}`});
+    s+=sv("polygon",{points:loc.map(pt).join(" "),fill:"none",stroke:P.muted,"stroke-width":sw*1.5,"stroke-dasharray":`${sw*6} ${sw*4}`},"<title>Posición del remolcador en la aproximación</title>");
+    s+=txt(c.x,Y(c.y-bt*.5)+fs*1.1,"aproximación",{fs:fs*.75,a:"middle",fill:P.muted,halo:P.bg});}
   // remolcadores
   ev.tugs.forEach((x,i)=>{const g=x.g,h=rad(g.hdg),c=Math.cos(h),sn=Math.sin(h),lt=g.lt,bt=g.bt;
     const loc=[[.5,0],[.32,.5],[-.5,.5],[-.5,-.5],[.32,-.5]].map(([a,b])=>({x:g.c.x+a*lt*c-b*bt*sn,y:g.c.y+a*lt*sn+b*bt*c}));
@@ -1142,9 +1196,10 @@ function dibujoConvoy(v,ev,P,opt={}){
     s+=sv("line",{x1:l.a.x,y1:Y(l.a.y),x2:l.b.x,y2:Y(l.b.y),stroke:col,"stroke-width":sw*3.2,"stroke-linecap":"round","stroke-dasharray":l.est?`${sw*7} ${sw*3.5}`:"none"});
     for(const q of [l.a,l.b])s+=sv("circle",{cx:q.x,cy:Y(q.y),r:fs*.22,fill:col});
     if(l.tag){const fr={1:.28,2:.55,3:.72,4:.55}[l.tag]||.5,m={x:l.a.x+(l.b.x-l.a.x)*fr,y:l.a.y+(l.b.y-l.a.y)*fr};s+=sv("circle",{cx:m.x,cy:Y(m.y),r:fs*.6,fill:col,stroke:P.bg,"stroke-width":sw*1.5})+txt(m.x,Y(m.y)+fs*.3,l.tag,{fs:fs*.8,a:"middle",fill:"#fff",fw:700});}
-    if(l.roto&&l.largo>Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)+1){const m={x:(l.a.x+l.b.x)/2,y:(l.a.y+l.b.y)/2},u=unit(l.a,l.b),nx=-u.y,ny=u.x,k=fs*.7;
+    const lf=l.catd?l.catd.tramos[0].fil:l.largo;
+    if(l.roto&&lf>Math.hypot(l.b.x-l.a.x,l.b.y-l.a.y)+1){const m={x:(l.a.x+l.b.x)/2,y:(l.a.y+l.b.y)/2},u=unit(l.a,l.b),nx=-u.y,ny=u.x,k=fs*.7;
       for(const o of [-.35,.35])s+=sv("line",{x1:m.x+u.x*o*k-nx*k,y1:Y(m.y+u.y*o*k-ny*k),x2:m.x+u.x*o*k+nx*k,y2:Y(m.y+u.y*o*k+ny*k),stroke:P.bg,"stroke-width":sw*5})+sv("line",{x1:m.x+u.x*o*k-nx*k,y1:Y(m.y+u.y*o*k-ny*k),x2:m.x+u.x*o*k+nx*k,y2:Y(m.y+u.y*o*k+ny*k),stroke:col,"stroke-width":sw*1.5});
-      s+=txt(m.x+nx*fs*1.4,Y(m.y+ny*fs*1.4),`${fmt(l.largo,0)} m`,{fs:fs*.85,a:"middle",fill:col,fw:600,halo:P.bg});}});
+      s+=txt(m.x+nx*fs*1.4,Y(m.y+ny*fs*1.4),`${fmt(lf,0)} m filados`,{fs:fs*.85,a:"middle",fill:col,fw:600,halo:P.bg});}});
   // referencias de cabos numerados
   const tags=ev.lineas.filter(l=>l.tag&&!l.virtual);
   if(tags.length){let yy=-y1+pad*.5;const xx=x1-pad*.2;tags.forEach((l,k)=>{const col=l.st==="stop"?P.stop:l.st==="go"?P.go:PAL_L[(+l.tag-1)%PAL_L.length];
@@ -1159,6 +1214,7 @@ function convoyEval(v,r,keep){let msg=null;
   else{if(!S.cv.tugs.length)S.cv.tugs=generar(Object.assign({},S.cv,{manual:true,bpGen:r.bpReq}),v,FLOTA.slice(0,S.cv.n));msg=S.cv.auto?S.cv.msg:null;}
   let ev=evaluar(S.cv.tugs,v,r);ev.def=calcDefensas(ev,v);
   if(ev.def.length&&Math.abs(ev.def[0].D-(S.cv.defD||0))>.01){S.cv.defD=ev.def[0].D;ev=evaluar(S.cv.tugs,v,r);ev.def=calcDefensas(ev,v);}
+  ev.lineas.filter(l=>l.cat).forEach(l=>{l.catd=catCable(l,ev,r,v);});
   return {ev,msg};}
 function vecLayout(v,ev,P){
   const L=v.L,B=v.B,out=[];
@@ -1169,7 +1225,7 @@ function vecLayout(v,ev,P){
   const tugF=ev.tugs.filter(x=>x.aporte>0&&x.need>0).map(x=>{const g=x.g;let u;if(LINEA_FORMAS.includes(x.t.forma))u=unit(g.apex,g.P);else{const h=rad(g.hdg);u={x:Math.cos(h),y:Math.sin(h)};}return {x,u,kN:x.need*G};});
   const mt=Math.hypot(tot.fx,tot.fy), mx=Math.max(mt,...tugF.map(t=>t.kN),1e-6), sc=.5*L/mx;
   const vis=comps.filter(c=>Math.hypot(c.fx,c.fy)>=mt*.03);if(vis.length>1)vis.push(tot);
-  if(S.modo==="puerto"){const gap=Math.max(f0*3.2,L*.07);vis.forEach((c,k)=>{const m=Math.hypot(c.fx,c.fy),uy=Math.sign(c.fy)||1,xk=-L/2-gap*(k+1)+gap*.4,len=m*sc,st={x:xk,y:-uy*len/2},en={x:xk,y:uy*len/2};
+  if(S.modo==="puerto"){const gap=Math.max(f0*.5*Math.max(...vis.map(c=>c.n.length+7)),L*.08),pp=ev.tugs.find(x=>x.t.slot==="Popa"&&LINEA_FORMAS.includes(x.t.forma)),off=pp?pp.g.lt+30:0;vis.forEach((c,k)=>{const m=Math.hypot(c.fx,c.fy),uy=Math.sign(c.fy)||1,xk=-L/2-off-gap*(k+1)+gap*.4,len=m*sc,st={x:xk,y:-uy*len/2},en={x:xk,y:uy*len/2};
       out.push({st,en,col:c===tot?P.ink:colItem(c.n),w:c===tot?5:4,lab:`${c.n} ${fmt(toT(m),1)} t`,lp:{x:xk,y:en.y+uy*f0*1.1},a:"middle"});});}
   else{const lado=[1,-1].map(sg=>ev.tugs.filter(x=>x.g.c.y*sg>B/2).reduce((a,x)=>Math.max(a,x.g.bt+1),0));
     const sg=lado[0]<=lado[1]?1:-1, ext=Math.min(lado[0],lado[1]), gap=Math.max(f0*1.9,B*.15);
@@ -1185,19 +1241,27 @@ function cvCampos(){
   const c=S.cv, tow=S.modo!=="puerto", f=(k,l,inp,tip)=>`<label data-tip="${esc(tip||"")}">${esc(l)}${inp}</label>`;
   const sel=(k,opts,val)=>`<select data-cv-k="${k}">${opts.map(([a,b])=>`<option value="${esc(a)}"${a===val?" selected":""}>${esc(b)}</option>`).join("")}</select>`;
   const num=(k,val,st,mn)=>`<input type="number" data-cv-k="${k}" value="${val}" step="${st}" min="${mn}">`;
-  let h=f("m","Maniobra",sel("maniobra",(tow?CV_MAN_TOW:CV_MAN_PTO).map(m=>[m,m==="auto"?"Según el lado del muelle":FORMAS[m].n]),c.maniobra||(tow?"guinche":"auto")),"Cómo trabajan los remolcadores. Tiro de popa con guinche: remolque de mar con cable largo. Con gancho: río y puerto con cabo corto. Tiro de proa: el cabo sale de la proa del remolcador (ASD). Abarloado: al costado. Empuje: empujando. Ej.: guinche para Ramallo → Mar del Plata.");
+  let h=f("m","Maniobra",sel("maniobra",(tow?CV_MAN_TOW:CV_MAN_PTO).map(m=>[m,m==="auto"?"Proa y popa por los panamá (automática)":FORMAS[m].n]),c.maniobra||(tow?"guinche":"auto")),"Cómo trabajan los remolcadores. Tiro de popa con guinche: remolque de mar con cable largo. Con gancho: río y puerto con cabo corto. Tiro de proa: el cabo sale de la proa del remolcador (ASD). Abarloado: al costado. Empuje: empujando. Ej.: guinche para Ramallo → Mar del Plata.");
   h+=f("n","Cantidad de remolcadores",num("n",c.n,1,1),"Cuántos remolcadores trabajan. Al cambiarlo, la configuración pasa a manual. Ej.: 2.");
   if(tow)h+=f("a","Disposición",sel("arreglo",[["paralelo","En paralelo (abanico)"],["cola","Con remolcador de cola"]],c.arreglo),"En paralelo: todos tiran adelante, abiertos en abanico. Con remolcador de cola: el último va atado a la popa para gobernar y frenar, y no suma tiro.");
   if(tow&&(c.maniobra==="abarloado"||c.tugs.some(t=>t.forma==="abarloado")))h+=f("b","Banda del abarloado",sel("banda",[["estribor","Estribor del remolcado"],["babor","Babor del remolcado"]],c.banda||"estribor"),"De qué costado del remolcado va el remolcador abarloado. Con 2 remolcadores, el segundo va del otro lado. También podés arrastrar el remolcador al otro costado.");
-  if(!tow)h+=f("l","Muelle",sel("lado",[["ninguno","Sin muelle (fondeo, boya)"],["babor","Muelle a babor"],["estribor","Muelle a estribor"]],c.lado),"De qué lado queda el muelle. Define si los remolcadores tiran desde afuera o tienen que empujar. Ej.: muelle a babor.");
-  if(S.modo==="mar")h+=f("p","Profundidad mínima de la ruta (m)",num("prof",c.prof,1,1),"Profundidad más chica del recorrido, para verificar que la catenaria del cable no toque fondo. Ej.: 20 m en el canal de acceso.");
+  if(!tow)h+=f("l","Muelle",sel("lado",[["ninguno","Sin muelle (fondeo, boya)"],["babor","Muelle a babor"],["estribor","Muelle a estribor"]],c.lado),"De qué lado queda el muelle. Los remolcadores de proa y popa tiran desde la banda de afuera y el de través empuja desde afuera hacia el muelle. Ej.: muelle a babor.");
+  const numV=(k,val,st)=>`<input type="number" data-cv-k="${k}" value="${val>0?val:""}" step="${st}" min="0" placeholder="Automático">`;
+  const guin=S.modo!=="puerto"&&(c.maniobra==="guinche"||c.tugs.some(t=>t.forma==="guinche"));
+  if(S.modo==="mar"&&guin){
+    h+=f("p","Profundidad mínima en mar / costa (m)",num("prof",c.prof,1,1),"Profundidad más chica del tramo de mar abierto o costero, para verificar que la catenaria del cable no toque fondo. Ej.: 20 m.");
+    h+=f("fm","Largo filado en mar / costa (m)",numV("filMar",c.filMar,10),"Cable que se larga en ese tramo. Vacío: el más largo que no toca fondo (hasta el cable a bordo). Ej.: 400 m.");
+    h+=`<label style="display:flex;gap:8px;align-items:center" data-tip="Agrega un tramo de río o canal con menos profundidad, donde se navega con el cable más corto. Ej.: Paraná y Río de la Plata antes de salir al mar."><input type="checkbox" data-cv-k="rio"${c.rio?" checked":""} style="width:auto"> Hay tramo de río o canal</label>`;
+    if(c.rio){h+=f("pr","Profundidad mínima en río / canal (m)",num("profRio",c.profRio||10,.5,1),"Profundidad más chica del tramo de río o canal. Ej.: 10 m.");
+      h+=f("fr","Largo filado en río / canal (m)",numV("filRio",c.filRio,10),"Cable que se larga en el río o el canal. Vacío: el más largo que no toca fondo. Ej.: 150 m.");}
+  }else if(S.modo==="rio"&&guin)h+=f("fm","Largo filado (m)",numV("filMar",c.filMar,10),"Cable que se larga. Vacío: el más largo que no toca fondo con la profundidad cargada en Cálculo. Ej.: 150 m.");
   if(tow)h+=f("k","Factor por varios remolcadores",num("kMulti",c.kMulti,.05,.5),"Pérdida por interacción cuando tiran varios del mismo remolcado (estelas y ángulos). Criterio práctico, editable. Ej.: 0,9.");
   h+=f("r",S.modo==="mar"?"Factor MBL de cabos (no cable de mar)":"Factor de seguridad de líneas (MBL / carga)",num("fRP",c.fRP,.1,1),"Cuántas veces la carga tiene que aguantar el MBL de las líneas que no son el cable de remolque de mar (cabos, brida en río, springs, trincas). Ej.: 2,5.");
   $("cvCfg").innerHTML=h;
 }
 function pintarConvoy(opt={}){
   const v=vModo(), r=calcular(S.modo,v);
-  if(r.err){$("cvVerd").className="verdict stop";$("cvVerd").innerHTML=`<b>Faltan datos</b><span>${esc(r.err)}</span>`;$("cvDib").innerHTML="";$("cvTugs").innerHTML="";$("cvLin").innerHTML="";return null;}
+  if(r.err){$("cvVerd").className="verdict stop";$("cvVerd").innerHTML=`<b>Faltan datos</b><span>${esc(r.err)}</span>`;$("cvDib").innerHTML="";$("cvTugs").innerHTML="";$("cvLin").innerHTML="";$("cvCab").innerHTML="";$("cvCat").innerHTML="";return null;}
   const {ev,msg}=convoyEval(v,r,opt.keep);CV={ev,v,r,msg};
   if(!opt.soloDibujo){for(const b of $("cvModo").children)b.setAttribute("aria-pressed",String((b.dataset.cv==="auto")===!!S.cv.auto));cvCampos();}
   const req=Math.max(...ev.req), tow=S.modo!=="puerto";
@@ -1214,31 +1278,41 @@ function pintarConvoy(opt={}){
     return `<tr data-i="${i}"><td class="txt"><b>${esc(t.slot)}</b></td><td class="txt" data-tip="Remolcador de la flota para esta posición, o Genérico para cargar un BP a mano."><select data-tg="flota">${fOpts(t)}</select></td>
     <td>${t.flota?fmt(g.I.bp,1)+" t":`<input type="number" data-tip="BP del remolcador genérico, en t. Ej.: 40." data-tg="bpGen" value="${t.bpGen||0}" step="0.5" min="0" style="width:6em">`}</td>
     <td class="txt" data-tip="Forma de trabajo de este remolcador: guinche, gancho, proa, abarloado, empuje o cola. Cambia su eficiencia y su posición en el dibujo."><select data-tg="forma">${forms.map(f=>`<option value="${f}"${f===t.forma?" selected":""}>${esc(FORMAS[f].c)}</option>`).join("")}</select></td>
-    <td>${fmt(x.ang,0)}°</td><td>${fmt(x.aporte,1)} t</td><td>${fmt(x.need,1)} t</td><td>${isFinite(x.tens)?fmt(x.tens,1)+" t":"—"}</td>
-    <td class="txt">${t.forma==="cola"?'<span class="chip na">Gobierno</span>':tow?(x.aporte>0?'<span class="chip go">Tira</span>':'<span class="chip stop">No aporta</span>'):(x.ok?'<span class="chip go">Alcanza</span>':'<span class="chip stop">'+(isFinite(x.tens)?"No alcanza":"Mal orientado")+'</span>')}${(()=>{const vg=g.I.f&&vigencia(g.I.f);return vg==="stop"?' <span class="chip stop">Cert. vencido</span>':""})()}</td></tr>`;}).join("")}</tbody></table>
+    <td>${!tow&&!(x.need>0)&&!(x.aporte>0)?"—":fmt(x.ang,0)+"°"}</td><td>${fmt(x.aporte,1)} t</td><td>${fmt(x.need,1)} t</td><td>${isFinite(x.tens)?fmt(x.tens,1)+" t":"—"}</td>
+    <td class="txt">${t.forma==="cola"?'<span class="chip na">Gobierno</span>':tow?(x.aporte>0?'<span class="chip go">Tira</span>':'<span class="chip stop">No aporta</span>'):(!(x.need>0)?'<span class="chip na" data-tip="En esta condición no le toca fuerza de través: controla la punta o queda listo para empujar.">Controla</span>':x.ok?'<span class="chip go">Alcanza</span>':'<span class="chip stop">'+(isFinite(x.tens)?"No alcanza":"Mal orientado")+'</span>')}${(()=>{const vg=g.I.f&&vigencia(g.I.f);return vg==="stop"?' <span class="chip stop">Cert. vencido</span>':""})()}</td></tr>`;}).join("")}</tbody></table>
     <p class="note" style="margin-top:6px">${tow?"Aporte: BP × eficiencia Te con las olas del peor caso × forma de trabajo × coseno del ángulo de la línea"+(ev.km<1?` × ${fmt(ev.km,2)} por varios remolcadores`:"")+". Necesita: la parte de la fuerza total que le toca en el caso que manda.":"Aporte: BP × forma de trabajo × coseno del ángulo entre la línea (o el empuje) y la dirección en que hay que llevar el buque. Necesita: su parte de la fuerza de través con margen."} Forma de trabajo: proa 0,9 (convencional 0,5), abarloado 0,85.</p>`;
   // líneas
   $("cvLin").innerHTML=ev.lineas.length?`<table><thead><tr><th>Línea</th><th style="text-align:left">Material</th><th>Largo (m)</th><th>Peso sum. (kg/m)</th><th>Tensión</th><th>MBL requerido</th><th>MBL (t)</th><th style="text-align:left">Estado</th></tr></thead><tbody>${ev.lineas.map((l,j)=>{const ed=l.k==="cable"&&l.t.forma==="guinche"||l.k==="pennant";
     return `<tr data-j="${j}"><td class="txt">${esc(l.nom)}${l.est?' <span class="muted">(estimada)</span>':""}</td>
     <td class="txt" data-tip="Cable de acero o cabo sintético. En pennant y brida de mar, el sintético pide más MBL (DNV)."><select data-ln="material"><option value="acero"${l.pr.material==="acero"?" selected":""}>Cable de acero</option><option value="sintetico"${l.pr.material==="sintetico"?" selected":""}>Sintético</option></select></td>
-    <td>${ed?`<input type="number" data-tip="Largo de la línea en metros. Ej.: cable de remolque 600 m; pennant 30 m." data-ln="largo" value="${l.pr.largo}" step="5" min="1" style="width:6em">`:fmt(l.largo,0)}</td>
+    <td>${ed?`<input type="number" data-tip="${l.k==="cable"?"Largo total del cable en el guinche (a bordo), en m. Viene de Flota o, si no está cargado, del ideal. El largo filado de cada tramo va abajo, en la catenaria. Ej.: 700 m.":"Largo de la línea en metros. Ej.: pennant 30 m."}" data-ln="largo" value="${l.pr.largo}" step="5" min="1" style="width:6em">`:fmt(l.largo,0)}</td>
     <td>${l.cat?`<input type="number" data-tip="Peso por metro del cable sumergido en agua, para la catenaria. Ej.: cable de acero de 52 mm ≈ 9,5 kg/m." data-ln="peso" value="${l.pr.peso}" step="0.5" min="0" style="width:5em">`:"—"}</td>
     <td>${isFinite(l.tens)?fmt(l.tens,1)+" t":"—"}</td><td>${isFinite(l.req)?fmt(l.req,1)+" t":"—"}</td>
     <td data-tip="Carga de rotura mínima (MBL) del certificado de la línea, en t. Ej.: 180 t."><input type="number" data-ln="mbl" value="${l.pr.mbl||""}" step="1" min="0" placeholder="—" style="width:6em"></td>
-    <td class="txt"><span class="chip ${l.st}">${l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"}</span></td></tr>`;}).join("")}</tbody></table>
+    <td class="txt"><span class="chip ${l.st}">${l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"}</span>${l.k==="cable"&&l.pr.ideal&&!l.pr.manual?' <span class="chip na" data-tip="El remolcador no tiene el cable cargado en Flota: se usa el cable ideal (MBL mínimo DNV / IMO y largo 1800 × BP / MBL). Cargá el real para verificarlo.">Cable ideal</span>':l.k==="cable"&&l.pr.flota&&l.pr.faltan&&l.pr.faltan.length&&!l.pr.manual?' <span class="chip na" data-tip="Faltan datos del cable en Flota; se completan con el ideal.">Completado con el ideal</span>':""}</td></tr>`;}).join("")}</tbody></table>
     <p class="note" style="margin-top:6px">${S.modo==="mar"?"Cable de remolque de mar: MBL ≥ 3 × BP hasta 40 t, (3,8 − BP/50) × BP de 40 a 90 t y 2 × BP por encima (DNV / IMO MSC/Circ.884). Pennant y brida de acero: igual que el cable; de fibra: 2,3 × MBL del cable si el BP es menor a 50 t, 1,5 × si es mayor. ":""}Demás líneas: factor ${fmt(S.cv.fRP,1)} sobre el BP del remolcador o sobre la tensión estimada.</p>`:`<p class="note">Esta configuración no usa líneas.</p>`;
+  // cable de remolque: pedir el dato si el remolcador de la flota no lo tiene
+  const sinCable=S.modo!=="puerto"?ev.tugs.filter(x=>x.t.forma==="guinche"&&x.g.I.f&&!x.g.I.f.cable&&!(S.cv.cabIdeal||{})[x.g.I.f.id]):[];
+  $("cvCab").innerHTML=sinCable.map(x=>{const f=x.g.I.f,id=cableIdeal(f.bp);
+    return `<div class="card" data-cab="${esc(f.id)}"><div class="lbl">Falta el cable de remolque de ${esc(f.nombre)}</div>
+      <span>No está cargado en Flota. Mientras tanto se calcula con el <b>cable ideal</b> para ${fmt(f.bp,0)} t de BP: MBL ${fmt(id.mbl,1)} t, ${fmt(id.largo,0)} m a bordo y ${fmt(id.peso,1)} kg/m sumergido (estimado).</span>
+      ${puedeEscribir()?`<div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+        <label>Material<select data-cb="material"><option value="acero">Cable de acero</option><option value="sintetico">Sintético</option></select></label>
+        <label>Diámetro <i>(mm)</i><input type="number" data-cb="diam" min="0" step="1"></label>
+        <label>MBL <i>(t)</i><input type="number" data-cb="mbl" min="0" step="0.1"></label>
+        <label>Largo a bordo <i>(m)</i><input type="number" data-cb="largo" min="0" step="1"></label>
+        <label>Peso sumergido <i>(kg/m)</i><input type="number" data-cb="peso" min="0" step="0.1"></label></div>
+      <div class="row"><button type="button" class="small" data-cba="guardar">Guardar en la flota</button><button type="button" class="small ghost" data-cba="ideal">Seguir con el ideal</button></div>`
+      :`<div class="row"><span class="hint">Tu rol es de solo lectura: pedile a quien administra la flota que lo cargue.</span><button type="button" class="small ghost" data-cba="ideal">Seguir con el ideal</button></div>`}</div>`;}).join("");
   // catenaria
-  const cats=ev.lineas.filter(l=>l.cat);
-  const prof=S.modo==="mar"?S.cv.prof:v.h;
-  $("cvCat").innerHTML=cats.map(l=>{const bp=l.t.flota?tugInfo(l.t).bp:l.t.bpGen||0;const mbl=l.pr.mbl||l.req;const lmin=1800*bp/mbl;
-    const ftMin=Math.min(...r.casos.map(c=>c.Ft)),fDom=ev.dom?ev.dom.Ft:ftMin;
-    const Hc=l.tens*ftMin/Math.max(fDom,1e-9), Hd=l.tens;
-    const cc=catenaria(l.pr.largo,l.pr.peso,Hc), cd=catenaria(l.pr.largo,l.pr.peso,Hd);
-    const ok=cc&&cc.flecha<prof*.8;
-    return `<div class="card"><div class="lbl">Catenaria · ${esc(l.nom)}</div>
-      <span>Largo cargado <b class="mono">${fmt(l.pr.largo,0)} m</b> · mínimo DNV <b class="mono">${fmt(lmin,0)} m</b> (1800 × BP / MBL) ${l.pr.largo>=lmin?'<span class="chip go">Alcanza</span>':'<span class="chip stop">Corto</span>'}</span>
-      ${cc?`<span>Flecha con la tensión mínima (${fmt(Hc,1)} t): <b class="mono">${fmt(cc.flecha,1)} m</b> · con la tensión de diseño (${fmt(Hd,1)} t): <b class="mono">${fmt(cd.flecha,1)} m</b></span>
-      <span>Profundidad mínima ${fmt(prof,0)} m ${ok?'<span class="chip go">El cable no toca fondo</span>':'<span class="chip stop">Riesgo de tocar fondo</span>'}<span class="hint"> (se pide flecha menor al 80 % de la profundidad)</span></span>`:`<span class="hint">Cargá el peso sumergido del cable para calcular la catenaria.</span>`}</div>`;}).join("");
+  const cats=ev.lineas.filter(l=>l.catd);
+  $("cvCat").innerHTML=cats.map(l=>{const c=l.catd,pr=l.pr;
+    return `<div class="card"><div class="lbl">Cable de remolque · ${esc(l.nom)}${pr.ideal&&!pr.manual?" · cable ideal":""}</div>
+      <span>Cable a bordo <b class="mono">${fmt(pr.largo,0)} m</b> · mínimo IMO / DNV <b class="mono">${fmt(c.lmin,0)} m</b> (1800 × BP / MBL, con MBL ${fmt(pr.mbl||l.req,1)} t) ${c.abordoOk?'<span class="chip go">Alcanza</span>':'<span class="chip stop">Corto</span>'}</span>
+      <span class="hint">Es el largo que tiene que haber en el guinche para remolque de mar, no el que se larga. El filado lo decide el capitán según el tramo, la profundidad y el estado del mar.</span>
+      ${pr.peso>0?c.tramos.map(t=>`<span><b>${esc(t.n)}</b> · profundidad mínima ${fmt(t.prof,0)} m · filado <b class="mono">${fmt(t.fil,0)} m</b>${t.auto?" (el máximo sin tocar fondo)":` · máximo sin tocar fondo ${fmt(t.max,0)} m`}${t.cc?` · flecha ${fmt(t.cc.flecha,1)} m con ${fmt(c.Hc,1)} t y ${fmt(t.cd.flecha,1)} m con ${fmt(c.Hd,1)} t`:""}
+        ${!t.largoOk?'<span class="chip stop">Más largo que el cable a bordo</span>':t.fondoOk?'<span class="chip go">No toca fondo</span>':'<span class="chip stop">Riesgo de tocar fondo</span>'}</span>`).join(""):`<span class="hint">Cargá el peso sumergido del cable para calcular la catenaria.</span>`}
+      <span class="hint">La flecha se pide menor al 80 % de la profundidad, con la tensión mínima (la del caso más liviano), que es cuando más cuelga.</span></div>`;}).join("");
   pintarDefensas(ev);
   $("cvAv").innerHTML=ev.msgs.map(m=>`<li>${esc(m)}</li>`).join("");$("cvAvBox").hidden=!ev.msgs.length;
   return ev;
@@ -1269,7 +1343,10 @@ function cvCambio(){clearTimeout(guardT);guardT=setTimeout(guardarUltimo,600);}
 $("cvModo").addEventListener("click",e=>{const m=e.target.dataset.cv;if(!m)return;S.cv.auto=m==="auto";if(!S.cv.auto&&!S.cv.tugs.length)S.cv.tugs=[];pintarConvoy({keep:!S.cv.auto});cvCambio();});
 $("cvRehacer").addEventListener("click",()=>{S.cv.auto=true;pintarConvoy();cvCambio();});
 $("cvVec").addEventListener("change",()=>pintarConvoy({keep:true,soloDibujo:true}));
-$("cvCfg").addEventListener("change",e=>{const k=e.target.dataset.cvK;if(!k)return;let val=e.target.tagName==="SELECT"?e.target.value:parseFloat(e.target.value);if(e.target.type==="number"&&!isFinite(val))return;
+$("cvCfg").addEventListener("change",e=>{const k=e.target.dataset.cvK;if(!k)return;
+  if(e.target.type==="checkbox"){S.cv[k]=e.target.checked;pintarConvoy({keep:true});cvCambio();return;}
+  if(k==="filMar"||k==="filRio"){const x=parseFloat(e.target.value);S.cv[k]=x>0?x:null;pintarConvoy({keep:true});cvCambio();return;}
+  let val=e.target.tagName==="SELECT"?e.target.value:parseFloat(e.target.value);if(e.target.type==="number"&&!isFinite(val))return;
   if(k==="n")val=Math.max(1,Math.min(8,Math.round(val)));S.cv[k]=val;
   if(k==="banda"&&S.cv.maniobra!=="abarloado"){S.cv.auto=false;const sb=val==="babor"?1:-1;let i=0;for(const t of S.cv.tugs)if(t.forma==="abarloado")t.y=(i++%2?-sb:sb);pintarConvoy({keep:true});cvCambio();return;}
   if(["maniobra","n","arreglo","lado","banda"].includes(k)){
@@ -1280,11 +1357,19 @@ $("cvCfg").addEventListener("change",e=>{const k=e.target.dataset.cvK;if(!k)retu
   }
   pintarConvoy({keep:true});cvCambio();});
 $("cvTugs").addEventListener("change",e=>{const k=e.target.dataset.tg;if(!k)return;const i=+e.target.closest("tr").dataset.i;const t=S.cv.tugs[i];if(!t)return;S.cv.auto=false;
-  if(k==="flota"){const old=tugInfo(t).bp;t.flota=e.target.value;if(!t.flota)t.bpGen=old;}
+  if(k==="flota"){const old=tugInfo(t).bp;t.flota=e.target.value;if(!t.flota)t.bpGen=old;delete S.cv.props[cvKey(t,"cable")];}
   if(k==="bpGen")t.bpGen=Math.max(0,parseFloat(e.target.value)||0);
   if(k==="forma"&&e.target.value==="cola"){const v=vModo();Object.assign(t,{forma:"cola",att:[{x:-v.L/2,y:0}],x:-v.L/2-45,y:0,phi:0});}
   else if(k==="forma"){const v=vModo();const nt=generar(Object.assign({},S.cv,{manual:true,maniobra:e.target.value,arreglo:"paralelo"}),v,[]);const src=nt[Math.min(i,nt.length-1)];Object.assign(t,{forma:e.target.value,att:src.att,x:src.x,y:src.y,phi:src.phi||0});}
   pintarConvoy({keep:true});cvCambio();});
+$("cvCab").addEventListener("click",async e=>{const a=e.target.dataset.cba;if(!a)return;const box=e.target.closest("[data-cab]");const id=box.dataset.cab;const f=FLOTA.find(x=>x.id===id);if(!f)return;
+  if(a==="ideal"){S.cv.cabIdeal=Object.assign({},S.cv.cabIdeal,{[id]:true});pintarConvoy({keep:true});cvCambio();return;}
+  const g=k=>{const el=box.querySelector(`[data-cb="${k}"]`);if(k==="material")return el.value;const x=parseFloat(el.value);return x>0?x:null;};
+  const cab={material:g("material"),diam:g("diam"),mbl:g("mbl"),largo:g("largo"),peso:g("peso")};
+  if(!cab.mbl&&!cab.largo&&!cab.peso){toast("Cargá al menos el MBL o el largo del cable");return;}
+  try{if(!puedeEscribir())throw new Error("tu rol es de solo lectura");await Almacen.guardarRemolcador(Object.assign({},f,{cable:cab,actualizado:new Date().toISOString()}));await cargarFlota();
+    for(const t of S.cv.tugs)if(t.flota===id)delete S.cv.props[cvKey(t,"cable")];toast(`Cable de ${f.nombre} guardado en la flota`);pintarConvoy({keep:true});cvCambio();}
+  catch(err){toast("No se pudo guardar el cable: "+errTxt(err));}});
 $("cvDefCfg").addEventListener("change",e=>{const k=e.target.dataset.df;if(!k)return;const x=parseFloat(e.target.value);if(!(x>=0))return;S.cv[k]=x;pintarConvoy({keep:true});cvCambio();});
 $("cvLin").addEventListener("change",e=>{const k=e.target.dataset.ln;if(!k)return;const l=CV.ev.lineas[+e.target.closest("tr").dataset.j];if(!l)return;const key=cvKey(l.t,l.k);const p=S.cv.props[key]=S.cv.props[key]||{};
   p[k]=k==="material"?e.target.value:(e.target.value===""?null:parseFloat(e.target.value));pintarConvoy({keep:true});cvCambio();});
@@ -1331,11 +1416,19 @@ function pintarFlota(){if(typeof pintarImport==="function")pintarImport();
       <span>BP certificado <b class="mono" style="font-size:1rem">${fmt(t.bp,1)} t</b></span>
       <span class="hint">Prueba ${fechaAR(t.fecha)} · vence ${fechaAR(t.vence)} ${vg?`<span class="chip ${vg}">${vg==="stop"?"Vencido":vg==="warn"?"Vence pronto":"Vigente"}</span>`:""}</span>
       ${t.notas?`<span class="hint">${esc(t.notas)}</span>`:""}
+      <span class="hint">${esc(cableTxt(t.cable))}</span>
       <span class="hint">${t.cert?`Certificado: ${esc(t.cert.nombre)} (${fmt(t.cert.tam/1048576,2)} MB)`:"Sin certificado cargado"}</span></div>
       <div class="stack" style="gap:6px">${t.cert?`<button type="button" class="small" data-acc="ver">Ver certificado</button><button type="button" class="small ghost" data-acc="bajar">Descargar</button>`:""}
       ${puedeEscribir()?`<button type="button" class="small ghost" data-acc="editar">Editar</button><button type="button" class="small danger" data-acc="borrar">Borrar</button>`:""}</div></div>`;}).join("")
     :`<p class="note">Sin remolcadores cargados.</p>`;
 }
+/* cable de remolque del remolcador: lo que se cargó en Flota, o null */
+function cableDelForm(){const n=id=>{const x=parseFloat($(id).value);return x>0?x:null;};
+  const c={material:$("tCabMat").value,diam:n("tCabDiam"),mbl:n("tCabMbl"),largo:n("tCabLargo"),peso:n("tCabPeso")};
+  return c.mbl||c.largo||c.peso||c.diam?c:null;}
+function cableAlForm(c){c=c||{};$("tCabMat").value=c.material||"acero";for(const [id,k] of [["tCabDiam","diam"],["tCabMbl","mbl"],["tCabLargo","largo"],["tCabPeso","peso"]])$(id).value=c[k]||"";}
+function cableTxt(c){if(!c)return "Cable de remolque sin cargar (se usa el ideal)";
+  return "Cable: "+[c.material==="sintetico"?"sintético":"acero",c.diam?`Ø ${fmt(c.diam,0)} mm`:"",c.mbl?`MBL ${fmt(c.mbl,1)} t`:"",c.largo?`${fmt(c.largo,0)} m a bordo`:"",c.peso?`${fmt(c.peso,1)} kg/m sum.`:""].filter(Boolean).join(" · ");}
 function limpiarForm(){$("tugForm").reset();$("tId").value="";$("tugFormTit").textContent="Agregar remolcador";$("tCancelar").hidden=true;$("tCertAct").textContent="";}
 $("tCancelar").addEventListener("click",limpiarForm);
 $("tugForm").addEventListener("submit",async e=>{
@@ -1344,7 +1437,8 @@ $("tugForm").addEventListener("submit",async e=>{
   if(file&&file.size>15*1048576){msg.className="err";msg.textContent="El certificado supera los 15 MB.";return;}
   if(file&&!/^(application\/pdf|image\/)/.test(file.type)){msg.className="err";msg.textContent="El certificado tiene que ser PDF o imagen.";return;}
   const id=$("tId").value||uid(); const prev=FLOTA.find(t=>t.id===id);
-  const t={id,nombre:$("tNom").value.trim(),tipo:$("tTipo").value,bp:parseFloat($("tBp").value),matricula:$("tMat").value.trim(),eslora:parseFloat($("tEsl").value)||null,desp:parseFloat($("tDesp").value)||null,fecha:$("tFecha").value||null,vence:$("tVence").value||null,notas:$("tNotas").value.trim(),cert:prev?prev.cert:null,actualizado:new Date().toISOString()};
+  const cab=cableDelForm();
+  const t=Object.assign({},prev||{},{id,nombre:$("tNom").value.trim(),tipo:$("tTipo").value,bp:parseFloat($("tBp").value),matricula:$("tMat").value.trim(),eslora:parseFloat($("tEsl").value)||null,desp:parseFloat($("tDesp").value)||null,fecha:$("tFecha").value||null,vence:$("tVence").value||null,notas:$("tNotas").value.trim(),cert:prev?prev.cert:null,cable:cab,actualizado:new Date().toISOString()});
   if(!t.nombre||!(t.bp>0)){msg.className="err";msg.textContent="Falta el nombre o el BP.";return;}
   try{
     if(!puedeEscribir())throw new Error("tu rol es de solo lectura");
@@ -1363,7 +1457,7 @@ $("tugList").addEventListener("click",async e=>{
   const acc=e.target.dataset.acc;if(!acc)return;const id=e.target.closest(".tug").dataset.id;const t=FLOTA.find(x=>x.id===id);if(!t)return;
   if(acc==="ver")abrirCert(id,false);
   if(acc==="bajar")abrirCert(id,true);
-  if(acc==="editar"){$("tId").value=t.id;$("tNom").value=t.nombre;$("tTipo").value=t.tipo;$("tBp").value=t.bp;$("tMat").value=t.matricula||"";$("tEsl").value=t.eslora||"";$("tDesp").value=t.desp||"";$("tFecha").value=t.fecha||"";$("tVence").value=t.vence||"";$("tNotas").value=t.notas||"";
+  if(acc==="editar"){$("tId").value=t.id;$("tNom").value=t.nombre;$("tTipo").value=t.tipo;$("tBp").value=t.bp;$("tMat").value=t.matricula||"";$("tEsl").value=t.eslora||"";$("tDesp").value=t.desp||"";$("tFecha").value=t.fecha||"";$("tVence").value=t.vence||"";$("tNotas").value=t.notas||"";cableAlForm(t.cable);
     $("tugFormTit").textContent="Editar "+t.nombre;$("tCancelar").hidden=false;$("tCertAct").textContent=t.cert?`Certificado actual: ${t.cert.nombre}. Si elegís otro archivo, lo reemplaza.`:"";window.scrollTo(0,0);}
   if(acc==="borrar"){
     if(e.target.dataset.conf!=="1"){e.target.dataset.conf="1";e.target.textContent="¿Seguro? Tocá de nuevo";setTimeout(()=>{if(e.target.isConnected){e.target.dataset.conf="";e.target.textContent="Borrar";}},4000);return;}
@@ -1470,8 +1564,9 @@ async function informePdf(){
     if(msg){doc.setFontSize(8.5);doc.text(doc.splitTextToSize(pdfT(msg),186),12,y);y+=6;}
     doc.autoTable({startY:y,head:[["Posición","Remolcador","BP (t)","Forma de trabajo","Ángulo","Aporte (t)","Necesita (t)","Tensión (t)"]],body:ev.tugs.map(x=>[x.t.slot,x.g.I.nombre,fmt(x.g.I.bp,1),FORMAS[x.t.forma].n,fmt(x.ang,0)+"°",fmt(x.aporte,1),fmt(x.need,1),isFinite(x.tens)?fmt(x.tens,1):"-"]).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8,cellPadding:1.3},headStyles:{fillColor:[15,34,48]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+4;
     if(ev.lineas.length){doc.autoTable({startY:y,head:[["Línea","Material","Largo (m)","Tensión (t)","MBL req. (t)","MBL (t)","Estado"]],body:ev.lineas.map(l=>[l.nom+(l.est?" (estimada)":""),l.pr.material==="acero"?"Acero":"Sintético",fmt(l.largo,0),isFinite(l.tens)?fmt(l.tens,1):"-",fmt(l.req,1),l.pr.mbl?fmt(l.pr.mbl,1):"-",l.st==="go"?"Alcanza":l.st==="stop"?"No alcanza":"Falta MBL"]).map(r=>r.map(pdfT)),theme:"grid",styles:{fontSize:8,cellPadding:1.3},headStyles:{fillColor:[15,34,48]},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+4;}
-    for(const l of ev.lineas.filter(l=>l.cat)){const bp=tugInfo(l.t).bp,mbl=l.pr.mbl||l.req,ftMin=Math.min(...r.casos.map(c=>c.Ft)),Hc=l.tens*ftMin/Math.max(ev.dom.Ft,1e-9),cc=catenaria(l.pr.largo,l.pr.peso,Hc),cd=catenaria(l.pr.largo,l.pr.peso,l.tens),pr=S.modo==="mar"?S.cv.prof:v.h;
-      doc.setFontSize(8.5);doc.text(doc.splitTextToSize(pdfT(`${l.nom}: largo ${fmt(l.pr.largo,0)} m, mínimo DNV ${fmt(1800*bp/mbl,0)} m. ${cc?`Flecha ${fmt(cc.flecha,1)} m con ${fmt(Hc,1)} t y ${fmt(cd.flecha,1)} m con ${fmt(l.tens,1)} t; profundidad mínima ${fmt(pr,0)} m (${cc.flecha<pr*.8?"no toca fondo":"riesgo de tocar fondo"}).`:""}`),186),12,y);y+=8;}
+    for(const l of ev.lineas.filter(l=>l.catd)){const c=l.catd;
+      const txt=`${l.nom}: cable a bordo ${fmt(l.pr.largo,0)} m${l.pr.ideal&&!l.pr.manual?" (cable ideal, no cargado en Flota)":""}, mínimo IMO / DNV ${fmt(c.lmin,0)} m (${c.abordoOk?"alcanza":"corto"}). `+(l.pr.peso>0?c.tramos.map(t=>`${t.n}: filado ${fmt(t.fil,0)} m, profundidad mínima ${fmt(t.prof,0)} m, flecha ${t.cc?fmt(t.cc.flecha,1):"-"} m con ${fmt(c.Hc,1)} t (${!t.largoOk?"más largo que el cable a bordo":t.fondoOk?"no toca fondo":"riesgo de tocar fondo"}).`).join(" "):"");
+      const ls=doc.splitTextToSize(pdfT(txt),186);if(y+ls.length*4>285){doc.addPage();y=16;}doc.setFontSize(8.5);doc.text(ls,12,y);y+=ls.length*4+3;}
     for(const d of (ev.def||[])){if(y>250){doc.addPage();y=16;}doc.setFontSize(10);doc.text(pdfT(`Defensas ${d.t.slot} · ${d.nombre}: ${d.ok?"se recomiendan":"no alcanza con el diámetro disponible:"} ${d.n} cubiertas de Ø ${fmt(d.D,1)} m cada ${fmt(d.sep,1)} m`),12,y);y+=2;
       doc.autoTable({startY:y,body:[["Energía de contacto (x1,5)",fmt(d.Ed,1)+" kJ"],["Energía de 2 cubiertas",fmt(2*d.Ef,1)+" kJ"],["Compresión de cabos (con olas)",fmt(d.Fcd,1)+" t"],["Reacción por cubierta al 70 %",fmt(.7*d.Rf,1)+" t"],["Roce posible (no contar con él)",fmt(d.fric,1)+" t"],["Amarre de cada defensa, MBL >=",fmt(d.trinca,1)+" t"]].map(r=>r.map(pdfT)),theme:"plain",styles:{fontSize:8,cellPadding:1},columnStyles:{0:{cellWidth:70}},margin:{left:12,right:12}});y=doc.lastAutoTable.finalY+4;}
     if(ev.msgs.length){doc.setFontSize(8);doc.setTextColor(90);doc.text(doc.splitTextToSize(pdfT(ev.msgs.join(" ")),186),12,y);doc.setTextColor(0);y+=12;}
