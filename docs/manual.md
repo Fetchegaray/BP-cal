@@ -127,7 +127,7 @@ BP × Te (en remolque) × forma de trabajo × coseno del ángulo de su línea re
 
 ### Ingresar
 BP-cal usa la misma cuenta que Previsión meteorológica: el mismo correo, la misma contraseña y el mismo segundo factor (el código de 6 números de la app de autenticación del celular).
-- **Si ya usás Previsión meteorológica:** entrá con tus datos de siempre. La primera vez, BP-cal te arma tu empresa con el mismo rol que tenés allá (el capitán pasa a planificador, y quien está en lectura o demo pasa a lectura).
+- **Si ya usás otra app:** entrá con tus datos de siempre. El acceso a BP-cal te lo da el administrador de tu empresa, o el de la plataforma: estar en otra app no alcanza.
 - **Si no la usás:** el titular o el administrador de tu empresa te da de alta en **Herramientas → Usuarios** con una contraseña inicial. Al primer ingreso activás el segundo factor (escaneás el QR con Google Authenticator, Microsoft Authenticator u otra) y elegís tu propia contraseña: 10 caracteres o más, con letras y números.
 - **Mantener la sesión en este equipo:** si lo tildás, la sesión sigue abierta al cerrar el navegador. La sesión se cierra sola después de 8 horas sin uso.
 - **Seguir sin iniciar sesión:** la app funciona igual, pero todo queda solo en ese navegador.
@@ -142,17 +142,14 @@ La sesión de BP-cal es independiente de la de Previsión meteorológica: salir 
 
 ### Usuarios de la empresa (Herramientas → Usuarios)
 Lo ven el titular y el administrador. Se puede:
-- Dar de alta con correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. Un compañero que ya usa Previsión meteorológica en la misma empresa se suma con su cuenta de siempre, sin contraseña inicial. Un correo que ya tiene cuenta en otra empresa solo lo suma el administrador de la plataforma.
+- Dar de alta con correo, nombre, rol y contraseña inicial («Generar contraseña»). Pasale los datos por un canal seguro. Un compañero que ya usa otra app en la misma empresa se suma con su cuenta de siempre, sin contraseña inicial. Un correo que ya tiene cuenta en otra empresa solo lo suma el administrador de la plataforma.
 - Cambiar el nombre y el rol.
+- Elegir qué **módulos** usa cada persona: Remolque en mar, Remolque en río, Maniobra en puerto y Remolcadores (la flota). Solo se pueden repartir los que tiene habilitados la empresa, y eso lo define el administrador de la plataforma. Lo que no está habilitado no aparece en el menú. Los cálculos guardados de ese tipo se ven en la lista, pero no se abren ni se borran. Sin «Remolcadores», la flota se puede usar en los cálculos, pero no se cambia.
 - Poner una contraseña inicial nueva y, si perdió el celular, reiniciar el segundo factor. Si la cuenta también se usa en Previsión meteorológica o en otra empresa, eso lo hace el administrador de la plataforma, porque cambia la cuenta en todos lados.
-- Dar de baja: lo saca de la empresa. Si no le queda ninguna empresa (ni en BP-cal ni en Previsión meteorológica), la cuenta queda bloqueada pero no se borra. La empresa tiene que tener al menos un titular.
+- Dar de baja: le quita solo BP-cal; en las otras apps sigue igual. Si no le queda ninguna app, la cuenta queda bloqueada pero no se borra. La empresa tiene que tener al menos un titular.
 
-### Empresas (Herramientas → Empresas de BP-cal)
-Solo para el administrador de la plataforma, igual que en Previsión meteorológica:
-- Crear una empresa con su titular (correo, nombre y contraseña inicial si todavía no tiene usuario).
-- Cambiar el nombre, el máximo de usuarios y las notas.
-- **Usuarios:** abre los usuarios de esa empresa, para darlos de alta, cambiarles el rol, ponerles una contraseña inicial nueva o darlos de baja. Arriba de la tabla de usuarios también se elige la empresa.
-- Darla de baja (sus usuarios dejan de entrar; los datos se conservan) y, ya dada de baja, borrarla con todos sus datos escribiendo el nombre exacto.
+### Empresas
+Las empresas, su límite de personas y sus módulos habilitados los maneja el administrador de la plataforma en la Consola master. Arriba de la tabla de usuarios también puede elegir de qué empresa ver los usuarios.
 
 ### Últimos movimientos (Herramientas)
 Debajo de los usuarios, el titular, el administrador y el administrador de la plataforma ven los últimos movimientos de la empresa: altas, bajas y cambios de rol de usuarios, contraseñas iniciales nuevas (y si se reinició el segundo factor), cambios de la empresa y remolcadores o cálculos borrados, con fecha y quién lo hizo.

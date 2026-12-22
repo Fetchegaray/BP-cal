@@ -221,7 +221,7 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
 <div class="login" id="login" hidden>
   <div class="card">
     <div><div class="lbl">BP-cal · bollard pull</div><h2 style="margin:0">Ingresar</h2></div>
-    <p class="note" style="margin:0">Con el mismo usuario de Previsión meteorológica, o con el que te dio el administrador de tu empresa.</p>
+    <p class="note" style="margin:0">Con el mismo usuario de las otras apps, o con el que te dio el administrador de tu empresa.</p>
     <form id="auCred" class="stack">
       <label class="lbl" for="auEmail">Correo<input type="email" id="auEmail" autocomplete="username" required></label>
       <label class="lbl" for="auPw">Contraseña<input type="password" id="auPw" autocomplete="current-password" required></label>
@@ -417,7 +417,7 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
   <section class="panel stack" id="cuSes"></section>
   <form class="panel stack" id="cuPw" hidden autocomplete="off">
     <h3>Cambiar mi contraseña</h3>
-    <p class="note">Es la misma cuenta de Previsión meteorológica: si la cambiás acá, cambia en las dos.</p>
+    <p class="note">Es la misma cuenta en todas las apps: si la cambiás acá, cambia en todas.</p>
     <div class="fgrid">
       <label>Contraseña nueva (10 caracteres o más, con letras y números)<input type="password" id="cuPw1" autocomplete="new-password" minlength="10" required></label>
       <label>Repetir<input type="password" id="cuPw2" autocomplete="new-password" minlength="10" required></label>
@@ -477,7 +477,7 @@ input[type=search]{font:500 .95rem var(--f-body);padding:7px 9px;border:1px soli
 
 <script>
 "use strict";
-const APP_VERSION="2.6.0";
+const APP_VERSION="2.7.0";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const G=9.80665, RHO_AIR=1.225, KN=0.514444, NU=1.19e-6;
@@ -1680,6 +1680,7 @@ async function pintarGuardados(){
   let l;try{l=(await Almacen.listarCalculos()).sort((a,b)=>Date.parse(b.fecha)-Date.parse(a.fecha));}catch(err){$("guardList").innerHTML=`<p class="err">No se pudieron leer los cálculos: ${esc(errTxt(err))}</p>`;return;}
   $("guardList").innerHTML=l.length?`<table><thead><tr><th>Nombre</th><th style="text-align:left">Tipo</th><th>Fecha</th><th>BP req.</th><th></th></tr></thead><tbody>${l.map(c=>`<tr data-id="${esc(c.id)}"><td class="txt">${esc(c.nombre)}</td><td class="txt">${esc((MODOS[c.modo]||{}).n||c.modo)}</td><td>${new Date(c.fecha).toLocaleDateString("es-AR")}${c.autor?`<div class="hint">${esc(c.autor)}</div>`:""}</td><td>${isFinite(c.bp)?fmt(c.bp,1)+" t":"—"}</td><td><button type="button" class="small" data-acc="abrir">Abrir</button> <button type="button" class="small ghost" data-acc="pdf">PDF</button>${puedeEscribir()?` <button type="button" class="small danger" data-acc="borrar">Borrar</button>`:""}</td></tr>`).join("")}</tbody></table>`:`<p class="note">Todavía no guardaste cálculos.</p>`;
   $("guardList").onclick=async e=>{const acc=e.target.dataset.acc;if(!acc)return;const id=e.target.closest("tr").dataset.id;const c=l.find(x=>x.id===id);if(!c)return;
+    if((acc==="abrir"||acc==="pdf")&&!modOk(c.modo)){toast(`«${MODOS[c.modo].n}» no está habilitado para tu usuario.`);return;}
     if(acc==="abrir"||acc==="pdf"){S.modo=c.modo;S.v=JSON.parse(JSON.stringify(c.v));S.cvs=c.cvs?JSON.parse(JSON.stringify(c.cvs)):{};modeDefaults();if(c.te)TE=c.te;$("calcNom").value=c.nombre;pintarModo();pintarEntradas();ir("calc");if(acc==="pdf")informePdf();}
     if(acc==="borrar"){if(e.target.dataset.conf!=="1"){e.target.dataset.conf="1";e.target.textContent="¿Seguro?";return;}try{await Almacen.borrarCalculo(id);}catch(err){toast("No se pudo borrar: "+errTxt(err));}pintarGuardados();}};
 }
@@ -1772,6 +1773,14 @@ const rpcErr=e=>{const m=String((e&&(e.message||""))||e||"");return /could not f
 async function rpc(fn,args){const {data,error}=await SB.c.rpc(fn,args||{});if(error)throw error;return data;}
 const sinFuncion=e=>{const m=String((e&&(e.code||"")+" "+(e.message||""))||"");return /PGRST202|42883|Could not find the function|does not exist/i.test(m);};
 const puedeEscribir=()=>!Almacen.remoto||(SB.emp&&["owner","admin","planner"].includes(SB.emp.rol))||(SB.ctx&&SB.ctx.platform_admin);
+/* módulos habilitados: el tope de la empresa menos lo que le quitaron a la persona (Consola master). Sin sesión, todos */
+const MODS={mar:"Remolque en mar",rio:"Remolque en río",puerto:"Maniobra en puerto",remolcadores:"Remolcadores"};
+const modOk=m=>!Almacen.remoto||!SB.emp||!Array.isArray(SB.emp.mods)||SB.emp.mods.includes(m);
+function aplicarMods(){const ms=Object.keys(MODOS).filter(modOk),nav=v=>$("appNav").querySelector(`[data-view="${v}"]`);
+  for(const b of $("modoSeg").children)b.hidden=!modOk(b.dataset.modo);
+  nav("calc").hidden=nav("convoy").hidden=!ms.length;nav("flota").hidden=!modOk("remolcadores");
+  if(ms.length&&!modOk(S.modo)){S.modo=ms[0];modeDefaults();pintarModo();pintarEntradas();}
+  const act=[...$("appNav").children].find(b=>b.hasAttribute("aria-current"));if(act&&act.hidden){ir(ms.length?"calc":"guard");if(!ms.length)toast("Tu usuario no tiene habilitado ningún tipo de cálculo. Consultá con el administrador de tu empresa.");}}
 const puedeAdmin=()=>Almacen.remoto&&SB.emp&&(["owner","admin"].includes(SB.emp.rol)||(SB.ctx&&SB.ctx.platform_admin));
 
 function AlmacenSupabase(emp){
@@ -1809,7 +1818,7 @@ async function recargarDatos(){
   try{await cargarFlota();}catch(err){FLOTA=[];toast("No se pudo leer la flota: "+errTxt(err));}
   pintarSesion();HELP.kb=null;if(!$("helpDlg").hidden)helpVis();
   const vw=Object.keys(VISTAS).find(k=>!$(VISTAS[k]).hidden)||"calc";
-  if(vw==="calc")pintarTe();ir(vw);
+  if(vw==="calc")pintarTe();ir(vw);aplicarMods();
 }
 function pintarSesion(){
   const r=Almacen.remoto;
@@ -1924,15 +1933,15 @@ const genPw=()=>{const a="abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ",d="2
   let s=[...r].map((x,i)=>i===0?a[x%a.length]:i===1?d[x%d.length]:all[x%all.length]).join("");return s;};
 function pintarCuenta(){
   const r=Almacen.remoto;
-  if(!r){$("cuAud").hidden=true;$("cuSes").innerHTML=`<h3>Sesión</h3><p class="note">${SB.sinBase?"La base de BP-cal todavía no está instalada en Supabase. Mientras tanto, todo se guarda en este navegador.":"Estás usando BP-cal sin iniciar sesión: todo se guarda solo en este navegador. Ingresá con tu usuario de Previsión meteorológica o con el que te dio el administrador de tu empresa para guardar en la base y compartir con tu equipo."}</p>
+  if(!r){$("cuAud").hidden=true;$("cuSes").innerHTML=`<h3>Sesión</h3><p class="note">${SB.sinBase?"La base de BP-cal todavía no está instalada en Supabase. Mientras tanto, todo se guarda en este navegador.":"Estás usando BP-cal sin iniciar sesión: todo se guarda solo en este navegador. Ingresá con el mismo usuario de las otras apps o con el que te dio el administrador de tu empresa para guardar en la base y compartir con tu equipo."}</p>
     ${SB.c&&!SB.sinBase?`<div class="row"><button type="button" id="cuIn">Ingresar</button></div>`:""}`;
     $("cuPw").hidden=true;$("cuUsr").hidden=true;$("cuEmp").hidden=true;return;}
   const c=SB.ctx,e=SB.emp;
   $("cuSes").innerHTML=`<h3>Sesión</h3>
     <div class="inst"><div class="card"><div class="lbl">Usuario</div><b>${esc(c.email)}</b>${c.full_name?`<span class="hint">${esc(c.full_name)}</span>`:""}${c.platform_admin?`<span class="chip go">Administrador de la plataforma</span>`:""}</div>
     <div class="card"><div class="lbl">Empresa</div>${c.empresas.length>1?`<select id="cuEmpSel">${c.empresas.map(x=>`<option value="${esc(x.id)}"${x.id===e.id?" selected":""}>${esc(x.nombre)}</option>`).join("")}</select>`:`<b>${esc(e.nombre)}</b>`}
-      <span class="hint">Rol: ${esc(ROLES[e.rol]||e.rol)}${e.meteo?" · vinculada a Previsión meteorológica":""}</span></div></div>
-    <p class="note">Mismo usuario, contraseña y segundo factor que Previsión meteorológica. Los datos de BP-cal se guardan aparte.</p>
+      <span class="hint">Rol: ${esc(ROLES[e.rol]||e.rol)}</span><span class="hint">Módulos: ${esc(Object.keys(MODS).filter(modOk).map(k=>MODS[k]).join(", ")||"ninguno")}</span></div></div>
+    <p class="note">Mismo usuario, contraseña y segundo factor en todas las apps. Los datos de BP-cal se guardan aparte.</p>
     <div class="row"><button type="button" class="ghost" id="cuOut">Salir</button>${puedeEscribir()?`<button type="button" class="ghost" id="cuSubir">Subir los datos de este navegador…</button>`:""}<span class="hint" id="cuSubMsg"></span></div>`;
   $("cuPw").hidden=false;$("cuPwMsg").textContent="";
   $("cuEmp").hidden=!c.platform_admin;$("cuUsr").hidden=!puedeAdmin();$("cuAud").hidden=!puedeAdmin();
@@ -1953,14 +1962,14 @@ async function pintarUsuarios(){
   const sel=plat0&&ADM.emps&&ADM.emps.length>1?`<label class="flbl" style="max-width:420px">Empresa<select id="uEmpSel">${ADM.emps.map(x=>`<option value="${esc(x.id)}"${x.id===emp.id?" selected":""}>${esc(x.nombre)}${x.activa?"":" (dada de baja)"}</option>`).join("")}</select></label>`:"";
   box.innerHTML=`<h3>Usuarios de ${esc(emp.nombre)}</h3>${sel}<p class="hint">Cargando…</p>`;
   let l;try{l=await rpc("bpcal_adm_usuarios",{p_emp:emp.id});}catch(err){box.innerHTML=`<h3>Usuarios</h3><p class="err">${esc(errTxt(err))}</p>`;return;}
-  const yo=SB.ctx.user_id,plat=plat0,opts=cur=>Object.entries(ROLES).filter(([k])=>k!=="owner"||emp.rol==="owner"||plat||cur==="owner").map(([k,n])=>`<option value="${k}"${k===cur?" selected":""}>${n}</option>`).join("");
+  const tope=((l[0]||{}).tope||SB.emp.tope||[]).filter(k=>MODS[k]),conMods=!!(SB.ctx.master&&tope.length);const yo=SB.ctx.user_id,plat=plat0,opts=cur=>Object.entries(ROLES).filter(([k])=>k!=="owner"||emp.rol==="owner"||plat||cur==="owner").map(([k,n])=>`<option value="${k}"${k===cur?" selected":""}>${n}</option>`).join("");
   box.innerHTML=`<h3>Usuarios de ${esc(emp.nombre)}</h3>${sel}
-    <p class="note">Los usuarios de Previsión meteorológica entran con su misma cuenta. Para alguien que no la tiene, el alta le crea el usuario con una contraseña inicial: al primer ingreso activa el segundo factor y la cambia.</p>
-    <div class="tbl"><table class="utbl"><thead><tr><th>Usuario</th><th style="text-align:left">Nombre</th><th style="text-align:left">Rol</th><th style="text-align:left">Estado</th><th></th></tr></thead><tbody>
+    <p class="note">${conMods?`Podés repartir los módulos que tiene habilitados la empresa: ${esc(tope.map(k=>MODS[k]).join(", "))}. `:""}Un compañero que ya usa otra app en tu empresa se suma con su misma cuenta. Para alguien nuevo, el alta le crea el usuario con una contraseña inicial: al primer ingreso activa el segundo factor y la cambia. Una baja de acá quita solo BP-cal.</p>
+    <div class="tbl"><table class="utbl"><thead><tr><th>Usuario</th><th style="text-align:left">Nombre</th><th style="text-align:left">Rol</th>${conMods?`<th style="text-align:left">Módulos</th>`:""}<th style="text-align:left">Estado</th><th></th></tr></thead><tbody>
     ${l.map(u=>`<tr data-u="${esc(u.user_id)}"><td class="txt">${esc(u.email)}</td>
       <td class="txt"><input type="text" data-k="nom" value="${esc(u.nombre||"")}" maxlength="120"${u.compartida&&!plat?" disabled title=\"Cuenta compartida: el nombre lo cambia el administrador de la plataforma\"":""}></td>
-      <td class="txt"><select data-k="rol"${u.user_id===yo&&!plat?" disabled":""}>${opts(u.rol)}</select></td>
-      <td class="txt">${u.mfa?`<span class="chip go">2.º factor activo</span>`:`<span class="chip warn">Sin 2.º factor</span>`} ${u.must_change_pw?`<span class="chip warn">Contraseña inicial</span>`:""} ${u.meteo?`<span class="chip na">También en meteo</span>`:u.compartida?`<span class="chip na">Otra empresa</span>`:""}</td>
+      <td class="txt"><select data-k="rol"${u.user_id===yo&&!plat?" disabled":""}>${opts(u.rol)}</select></td>${conMods?`<td class="txt">${tope.map(k=>`<label class="chk" style="margin:2px 0;white-space:nowrap"><input type="checkbox" style="width:auto;min-width:0;margin:0 6px 0 0" data-um="${k}"${(u.mods_off||[]).includes(k)?"":" checked"}${(u.user_id===yo&&!plat)||(u.rol==="owner"&&emp.rol!=="owner"&&!plat)?" disabled":""}> ${MODS[k]}</label>`).join("")}</td>`:""}
+      <td class="txt">${u.mfa?`<span class="chip go">2.º factor activo</span>`:`<span class="chip warn">Sin 2.º factor</span>`} ${u.must_change_pw?`<span class="chip warn">Contraseña inicial</span>`:""} ${u.compartida||u.meteo?`<span class="chip na">Usa otras apps</span>`:""}</td>
       <td class="txt"><button type="button" class="small" data-acc="guardar">Guardar</button>${u.user_id!==yo&&(!u.compartida||plat)&&!(u.platform_admin&&!plat)?` <button type="button" class="small ghost" data-acc="clave">Nueva contraseña…</button>`:""}${u.user_id!==yo?` <button type="button" class="small danger" data-acc="baja">Dar de baja</button>`:""}</td></tr>`).join("")}
     </tbody></table></div>
     <form class="stack" id="uClaveF" hidden autocomplete="off"><h3 id="uClaveTit">Nueva contraseña inicial</h3><input type="hidden" id="uClaveId">
@@ -1969,19 +1978,22 @@ async function pintarUsuarios(){
       <div class="row"><button type="button" class="ghost small" id="uClaveGen">Generar</button><button type="submit">Cargar contraseña</button><button type="button" class="ghost" id="uClaveNo">Cancelar</button></div></form>
     <form class="stack" id="uAltaF" autocomplete="off"><h3>Dar de alta un usuario</h3>
       <div class="fgrid"><label>Correo<input type="email" id="uMail" required maxlength="200"></label><label>Nombre y apellido<input type="text" id="uNom" maxlength="120"></label>
-      <label>Rol<select id="uRol">${opts("planner")}</select></label><label>Contraseña inicial <i>(no hace falta si ya usa Previsión meteorológica en tu empresa)</i><input type="text" id="uPw" minlength="10"></label></div>
+      <label>Rol<select id="uRol">${opts("planner")}</select></label><label>Contraseña inicial <i>(no hace falta si ya usa otra app en tu empresa)</i><input type="text" id="uPw" minlength="10"></label></div>
       <div class="row"><button type="button" class="ghost small" id="uGen">Generar contraseña</button><button type="submit">Dar de alta</button></div></form>
     <p class="hint" id="uMsg" role="status"></p>`;
   pintarRegistro(emp);
 }
+$("cuUsr").addEventListener("change",async e=>{const k=e.target.dataset.um;if(!k)return;const tr=e.target.closest("tr"),m=$("uMsg"),c=e.target;
+  const ver=[...tr.querySelectorAll("[data-um]")].filter(x=>!x.checked).map(x=>x.dataset.um);m.className="hint";m.textContent="Guardando…";
+  try{const d=await rpc("bpcal_adm_usuario_modulos",{p_emp:admEmp().id,p_user:tr.dataset.u,p_off:ver});m.className="ok";m.textContent=d.msg;}catch(err){c.checked=!c.checked;m.className="err";m.textContent=errTxt(err);}});
 $("cuUsr").addEventListener("change",e=>{if(e.target.id==="uEmpSel"){const x=(ADM.emps||[]).find(y=>y.id===e.target.value);if(x){ADM.emp={id:x.id,nombre:x.nombre,rol:"owner"};pintarUsuarios();}}});
 // últimos movimientos (registro de la empresa)
-const ACC_TXT={"insert memberships":"Alta de usuario","update memberships":"Cambio de rol","delete memberships":"Baja de usuario","clave usuario":"Contraseña inicial nueva",
+const ACC_TXT={"insert memberships":"Alta de usuario","update memberships":"Cambio de permisos","delete memberships":"Baja de usuario","clave usuario":"Contraseña inicial nueva",
   "insert organizations":"Empresa creada","update organizations":"Empresa modificada","delete organizations":"Empresa borrada","delete bpcal_remolcadores":"Remolcador borrado","delete bpcal_calculos":"Cálculo borrado"};
 async function pintarRegistro(emp){const box=$("cuAud");box.hidden=false;box.innerHTML=`<h3>Últimos movimientos de ${esc(emp.nombre)}</h3><p class="hint">Cargando…</p>`;
   let l;try{l=await rpc("bpcal_adm_registro",{p_emp:emp.id,p_n:30});}catch(err){box.innerHTML=`<h3>Últimos movimientos</h3><p class="err">${esc(rpcErr(err))}</p>`;return;}
   box.innerHTML=`<h3>Últimos movimientos de ${esc(emp.nombre)}</h3><div class="tbl"><table><thead><tr><th>Cuándo</th><th style="text-align:left">Movimiento</th><th style="text-align:left">Detalle</th><th style="text-align:left">Quién</th></tr></thead><tbody>
-    ${l.map(x=>{const d=x.detalle||{},det=[d.nombre,d.rol_antes&&("antes "+(ROLES[d.rol_antes]||d.rol_antes)),d.rol_despues&&((ROLES[d.rol_despues]||d.rol_despues)),d.origen==="meteo"?"desde Previsión meteorológica":"",d.segundo_factor_reiniciado?"con reinicio del 2.º factor":""].filter(Boolean).join(" · ");
+    ${l.map(x=>{const d=x.detalle||{},det=[d.nombre,d.rol_antes&&("antes "+(ROLES[d.rol_antes]||d.rol_antes)),d.rol_despues&&((ROLES[d.rol_despues]||d.rol_despues)),d.origen==="meteo"?"desde Previsión meteorológica":"",d.segundo_factor_reiniciado?"con reinicio del 2.º factor":"",d.modulos_quitados?(d.modulos_quitados.length?"sin "+d.modulos_quitados.map(k=>MODS[k]||k).join(", "):"todos los módulos"):""].filter(Boolean).join(" · ");
       return `<tr><td>${new Date(x.fecha).toLocaleString("es-AR",{hour12:false,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td class="txt">${esc(ACC_TXT[x.accion+" "+x.entidad]||x.accion+" "+x.entidad)}</td><td class="txt">${esc(det)}</td><td class="txt">${esc(x.quien||"sistema")}</td></tr>`;}).join("")||`<tr><td colspan="4" class="txt hint">Sin movimientos.</td></tr>`}
     </tbody></table></div>`;}
 $("cuUsr").addEventListener("click",async e=>{
@@ -2009,6 +2021,7 @@ async function pintarEmpresas(){
   const box=$("cuEmp");box.innerHTML=`<h3>Empresas de BP-cal</h3><p class="hint">Cargando…</p>`;
   let l;try{l=await rpc("bpcal_adm_empresas");}catch(err){box.innerHTML=`<h3>Empresas de BP-cal</h3><p class="err">${esc(errTxt(err))}</p>`;return;}
   ADM.emps=l;
+  if(SB.ctx.master){box.innerHTML=`<h3>Empresas</h3><p class="note">Las altas, las bajas y las apps y módulos habilitados de cada empresa se manejan en la Consola master.</p><div class="row"><a href="https://fetchegaray.github.io/master/" target="_blank" rel="noopener">Abrir la Consola master</a></div>`;return;}
   box.innerHTML=`<h3>Empresas de BP-cal</h3>
     <p class="note">Solo las ve el administrador de la plataforma. Las que salen de Previsión meteorológica se crean solas cuando alguien de esa empresa entra por primera vez.</p>
     <div class="tbl"><table class="utbl"><thead><tr><th>Empresa</th><th style="text-align:left">Activa</th><th>Usuarios</th><th>Máx.</th><th>Remolc.</th><th>Cálculos</th><th style="text-align:left">Notas</th><th></th></tr></thead><tbody>

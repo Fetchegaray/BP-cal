@@ -11,6 +11,18 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.7.0] · 2026-12-22
+### Agregado
+- **Módulos por usuario:** el administrador de la empresa elige qué usa cada persona (Remolque en mar, en río, Maniobra en puerto y Remolcadores), dentro de lo que tiene habilitado la empresa.
+### Cambiado
+- Los permisos salen de la **Consola master**. Todos conservan el acceso que tenían.
+- Estar en Previsión meteorológica ya no da acceso solo a BP-cal: se da por separado.
+- Las empresas se crean y se cambian solo en la Consola master.
+### Seguridad
+- La base también controla los módulos al guardar y borrar cálculos y remolcadores.
+### Base de datos
+- `020_master_bpcal_meteo.sql` (repositorio `prevision-datos`).
+
 ## [2.6.0] · 2026-12-21
 ### Agregado
 - **Número y color propios para cada cabo,** iguales en el dibujo, la lista y el informe PDF (en el PDF, la tabla lleva el número).
