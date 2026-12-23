@@ -7,7 +7,7 @@ Es una herramienta de planificación. No reemplaza el cálculo aprobado por la s
 
 ## Ayudas y referencias
 - **Ayuda:** el botón «?» abajo a la derecha (en el celular, «Ayuda» en el menú) abre el panel de ayuda, con cuatro partes:
-  - **Asistente:** escribí la pregunta como te salga. Con la sesión iniciada responde un asistente con IA que usa este manual, lo que fue aprendiendo y la pestaña que estás viendo; puede proponer botones para ir directo a una pestaña o a una parte del manual. Sin sesión, o si la IA no está disponible, busca en el manual. Hay un límite de 60 preguntas por día a la IA.
+  - **Asistente:** escribí la pregunta como te salga. Con la sesión iniciada responde un asistente con IA que usa este manual, lo que fue aprendiendo y la pestaña que estás viendo; puede proponer botones para ir directo a una pestaña o a una parte del manual. Sin sesión, o si la IA no está disponible, busca en el manual. Hay un límite de 60 preguntas por día y por persona a la IA, y un cupo general que se renueva a las 21 h. Las preguntas sugeridas se contestan con el manual y no gastan cupo.
   - **👍 Sirvió / 👎 No sirvió:** con 👍 la respuesta queda como conocimiento para las próximas consultas. Con 👎 podés escribir lo que esperabas y queda para que el administrador la revise.
   - **Manual:** este mismo manual, con índice y buscador. También se puede descargar.
   - **Novedades:** qué cambió en cada versión.
@@ -33,6 +33,11 @@ Es una herramienta de planificación. No reemplaza el cálculo aprobado por la s
 
 ## Cómo calcula
 `BP requerido = (Σ resistencias / Te) × (1 + margen)`
+
+El bollard pull (BP) requerido se calcula sumando las resistencias, dividiendo por la eficiencia Te y agregando el margen. En mar y en río se calcula más de un caso y manda el que pide más BP (caso dominante): en mar, sostener con temporal o llegar a la velocidad de tránsito. Se ve en la pestaña **Cálculo**, con la tabla de fuerzas. Ver «Resistencias», «Casos» y «Eficiencia Te».
+
+### ¿Puedo remolcar con el BP que tengo?
+En **Cálculo**, cargá los datos del remolcado (buque, barcaza o pontón) y las condiciones de diseño. El **BP mínimo** es el que hace falta para remolcarlo, y ahí mismo se ve qué remolcadores de la flota alcanzan. Si el BP certificado del remolcador es menor que el BP mínimo, no alcanza para ese cálculo. Además de alcanzar el BP, las líneas tienen que cumplir: ver «MBL mínimo de cabos y cable».
 
 ### Resistencias
 - **Viento:** `½ · 1,225 · Cd · A · V²`.
@@ -101,19 +106,22 @@ BP × Te (en remolque) × forma de trabajo × coseno del ángulo de su línea re
 - **Lista de cabos:** agrupada por remolcador, con lo que necesita cada uno («Necesita»), el campo para cargar su MBL y su estado. Con Tab o Enter pasás al MBL siguiente. «Necesita» es el mayor de los valores que definen si cumple.
 - **Detalle del cabo:** tocá un cabo en la lista o en el dibujo para ver su material, su tensión y una barra por cada criterio, con una marca donde cae tu MBL. Las flechas ‹ › pasan al anterior y al siguiente. En abarloado y empuje, «Copiar material y MBL» los lleva a los otros cabos del mismo remolcador.
 - **Tensión:** la parte de la fuerza de cada remolcador dividida por el coseno del ángulo. En la brida se reparte entre las patas según su ángulo. Es la tensión con la fuerza que necesita la maniobra, no con el BP pleno. Abarloado: el spring de proa toma todo el tiro, el de popa se estima en 70 % y los cabos de proa y popa en 25 % del tiro del remolcador en la maniobra. Empuje: cada trinca, 35 %. Remolcador de cola, y remolcadores de puerto que en esa condición no toman fuerza: se usa su BP, porque no hay una fuerza de maniobra calculada. Las estimadas se marcan en el dibujo con línea punteada.
-- **MBL requerido:** el mismo criterio para todas las líneas (cable, pennant, bridas, cabos, springs y trincas) y en los tres modos. El detalle de cada cabo muestra todos los valores.
-  - Verificaciones, cada una con su margen en % (MBL ÷ requerido − 1):
-    - **Para la maniobra:** MBL ≥ factor de seguridad de la operación × tensión de la línea. El factor es de cada cálculo («Factor de seguridad de la operación» en el convoy, 2,5 por defecto). Es la que define si la línea alcanza.
-    - **Carga de trabajo del cable:** la tensión de diseño no supera MBL ÷ factor propio del cable, el que se carga en Flota (por ejemplo, 1:5). También define si alcanza. Si el cable no tiene el factor cargado, no se verifica y se avisa.
-    - **Criterio IMO / DNV (MSC/Circ.884):** 3 × BP hasta 40 t; (3,8 − BP/50) × BP de 40 a 90 t; 2 × BP por encima, con el BP certificado del remolcador. Pennant y brida de acero: igual que el cable; de fibra, 2,3 × con BP menor a 50 t y 1,5 × con BP mayor. Se muestra como referencia y, si no cumple, como aviso: no cambia el resultado de la operación, pero es el criterio que pide un surveyor de garantía en remolque oceánico.
-    - **Cabos del abarloado y trincas:** la norma no da fórmula para ellos. Se aplica por analogía la misma relación MBL / BP a su tensión con el remolcador a BP pleno. Es un criterio propio, no normativo, y se marca «por analogía».
-  - **BP pleno en abarloado y trincas:** además del MBL por la maniobra, el MBL tiene que superar la tensión con el remolcador a BP pleno, para que el cabo no se corte si se usa toda la potencia. También define si alcanza. No lleva factor de seguridad (criterio propio): si se va a trabajar a pleno, tomá como mínimo el MBL IMO / DNV.
-  - Las defensas del abarloado se siguen calculando con los cabos a BP pleno.
-- **Cable de mar:**
-  - Los datos salen de **Flota** (cable de remolque del remolcador). Si el remolcador no lo tiene cargado, el convoy lo pide: lo cargás ahí mismo y queda guardado en la flota, o seguís con el **cable ideal**: MBL mínimo DNV / IMO, largo `1800 × BP / MBL` redondeado a 10 m y peso sumergido estimado en 0,05 kg/m por t de MBL (acero, aproximado). Lo que cambies en la tabla de líneas vale solo para ese cálculo.
-  - **Cable a bordo:** se verifica contra el largo mínimo `1800 × BP / MBL` (IMO MSC/Circ.884, reglas DNV para remolcadores). Es lo que tiene que haber en el guinche, no lo que se larga.
-  - **Largo filado por tramo:** mar / costa y, si lo marcás, río / canal, cada uno con su profundidad mínima. Si dejás el filado vacío, la herramienta toma el más largo que no toca fondo, hasta el cable a bordo. El filado real lo decide el capitán según el tramo y el estado del mar.
-  - Catenaria de cada tramo con el peso sumergido del cable: la flecha se calcula con la tensión mínima y con la de diseño. Se pide que quede por debajo del 80 % de la profundidad mínima del tramo. En remolque de río hay un solo tramo, con la profundidad cargada en Cálculo.
+
+### MBL mínimo de cabos y cable
+El MBL requerido usa el mismo criterio para todas las líneas (cable, pennant, bridas, cabos, springs y trincas) y en los tres modos. El detalle de cada cabo muestra todos los valores.
+- Verificaciones, cada una con su margen en % (MBL ÷ requerido − 1):
+  - **Para la maniobra:** MBL ≥ factor de seguridad de la operación × tensión de la línea. El factor es de cada cálculo («Factor de seguridad de la operación» en el convoy, 2,5 por defecto). Es la que define si la línea alcanza.
+  - **Carga de trabajo del cable:** la tensión de diseño no supera MBL ÷ factor propio del cable, el que se carga en Flota (por ejemplo, 1:5). También define si alcanza. Si el cable no tiene el factor cargado, no se verifica y se avisa.
+  - **Criterio IMO / DNV (MSC/Circ.884):** 3 × BP hasta 40 t; (3,8 − BP/50) × BP de 40 a 90 t; 2 × BP por encima, con el BP certificado del remolcador. Pennant y brida de acero: igual que el cable; de fibra, 2,3 × con BP menor a 50 t y 1,5 × con BP mayor. Se muestra como referencia y, si no cumple, como aviso: no cambia el resultado de la operación, pero es el criterio que pide un surveyor de garantía en remolque oceánico.
+  - **Cabos del abarloado y trincas:** la norma no da fórmula para ellos. Se aplica por analogía la misma relación MBL / BP a su tensión con el remolcador a BP pleno. Es un criterio propio, no normativo, y se marca «por analogía».
+- **BP pleno en abarloado y trincas:** además del MBL por la maniobra, el MBL tiene que superar la tensión con el remolcador a BP pleno, para que el cabo no se corte si se usa toda la potencia. También define si alcanza. No lleva factor de seguridad (criterio propio): si se va a trabajar a pleno, tomá como mínimo el MBL IMO / DNV.
+- Las defensas del abarloado se siguen calculando con los cabos a BP pleno.
+
+### Cable de remolque de mar: largo, filado y catenaria
+- Los datos salen de **Flota** (cable de remolque del remolcador). Si el remolcador no lo tiene cargado, el convoy lo pide: lo cargás ahí mismo y queda guardado en la flota, o seguís con el **cable ideal**: MBL mínimo DNV / IMO, largo `1800 × BP / MBL` redondeado a 10 m y peso sumergido estimado en 0,05 kg/m por t de MBL (acero, aproximado). Lo que cambies en la tabla de líneas vale solo para ese cálculo.
+- **Cable a bordo:** se verifica contra el largo mínimo `1800 × BP / MBL` (IMO MSC/Circ.884, reglas DNV para remolcadores). Es lo que tiene que haber en el guinche, no lo que se larga.
+- **Largo filado por tramo:** mar / costa y, si lo marcás, río / canal, cada uno con su profundidad mínima. Si dejás el filado vacío, la herramienta toma el más largo que no toca fondo, hasta el cable a bordo. El filado real lo decide el capitán según el tramo y el estado del mar.
+- Catenaria de cada tramo con el peso sumergido del cable: la flecha se calcula con la tensión mínima y con la de diseño. Se pide que quede por debajo del 80 % de la profundidad mínima del tramo. En remolque de río hay un solo tramo, con la profundidad cargada en Cálculo.
 
 ### Defensas de cubierta (abarloado)
 - **Energía de contacto:** ½ × masa reducida × v² × 0,5, con masa agregada lateral 1 + 2T/B en cada casco, × 1,5 por contacto anormal (PIANC WG33, OCIMF STS). Dos cubiertas en contacto tienen que absorberla. Velocidad de contacto por defecto: 0,15 m/s con calma.

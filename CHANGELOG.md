@@ -11,6 +11,22 @@ El commit de cada versión figura al final, en «Commits de cada versión».
 
 ---
 
+## [2.8.0] · 2026-12-23
+### Agregado
+- **Preguntas sugeridas** en el Asistente, según lo que tenés abierto. Se contestan con el manual y no gastan cupo de IA.
+### Cambiado
+- El asistente usa **Cloudflare Workers AI** (plan gratuito, modelo Gemma 4 26B). El cupo de la IA es uno solo para Previsión meteorológica, BP-cal y Stab, y se renueva a las 21 h.
+- A la IA se le manda lo mínimo: las secciones del manual que tienen que ver con la pregunta, la pantalla resumida y la conversación anterior solo si la pregunta la continúa.
+- La búsqueda en el manual entiende sinónimos y da más peso a las palabras que importan. Si no encuentra una respuesta clara, lo dice y sugiere secciones parecidas.
+- Las preguntas que ya tienen una respuesta aprendida igual se contestan sin usar la IA. Si la IA no responde, la ayuda busca en el manual.
+- Manual: «Líneas» se dividió en tres secciones, y se agregaron cómo se calcula el BP y cómo ver si alcanza el de un remolcador.
+### Seguridad
+- A la IA ya no se le manda el nombre de la empresa.
+### Servidor
+- Función `ayuda-bpcal` nueva (repositorio `prevision-datos`), publicada en Supabase. Usa `CF_ACCOUNT_ID` y `CF_API_TOKEN`.
+### Base de datos
+- Sin cambios.
+
 ## [2.7.0] · 2026-12-22
 ### Agregado
 - **Módulos por usuario:** el administrador de la empresa elige qué usa cada persona (Remolque en mar, en río, Maniobra en puerto y Remolcadores), dentro de lo que tiene habilitado la empresa.
